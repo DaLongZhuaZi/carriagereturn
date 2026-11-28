@@ -179,7 +179,9 @@ export struct TriMark26 {
 }
 
 // ---------------------------------------------------------------------------
-// 顶区（黑区 0–104）：黄铜铭牌／返回拨杆／边铃／出纸槽／库与菜单
+// 顶区（黑区 0–104）：黄铜铭牌／出纸槽／库与菜单
+// 2026-11-29 拉链灯批：左上角返回拨杆已拆除（页面返回只走系统全面屏手势／Index.onBackPress），
+// 原位置改由 Stage26 的 chainZone 挂 PullChain26（拉链灯开关）；顶区本身只留右侧出纸槽。
 // ---------------------------------------------------------------------------
 @Component
 export struct TopZone26 {
@@ -193,36 +195,14 @@ export struct TopZone26 {
   @Prop guideEnabled: boolean = true;
   /** 成就解锁高亮（铭牌亮起）。 */
   @Prop achGlow: boolean = false;
-  onBack: () => void = (): void => {};
   onExportSlot: () => void = (): void => {};
 
   build() {
-    // 批 64（T8）：顶栏改 flex 行——返回拨杆在左、出纸槽在右（Blank 撑开），两者顶边都落在 48·sy
-    // （批 63 实测：y=14·sy 会被画到状态栏底下，节点 y≈76px、屏上不可见）。
+    // 批 64（T8）：顶栏改 flex 行——左侧留给拉链灯（Stage26 chainZone 覆盖层），出纸槽在右（Blank 撑开），
+    // 两者顶边都落在 48·sy（批 63 实测：y=14·sy 会被画到状态栏底下，节点 y≈76px、屏上不可见）。
     // 右内距 = 机器宽 − 350·sx，使槽口左缘仍落在 300·sx（N6 的 (1170,149) 不变）。
     Column() {
       Row() {
-        // 这里保持最简结构：视觉件本体挂 onClick，不再套热区壳。
-        // 返回拨杆（竖钢拨杆＋球头，与边铃横向错开）
-        Stack({ alignContent: Alignment.TopStart }) {
-          Column().width(4 * this.sx).height(24 * this.sy)
-            .linearGradient({ direction: GradientDirection.Right, colors: [[STEEL_HI, 0.0], [STEEL, 0.5], ['#4a4a4d', 1.0]] })
-            .borderRadius(2)
-            .rotate({ angle: 16 })
-            .position({ x: 8 * this.sx, y: 5 * this.sy })
-          Column().width(9 * this.sx).height(9 * this.sx)
-            .backgroundColor(BRASS_HI)
-            .border({ width: 1, color: '#5a4520' })
-            .borderRadius(5 * this.sx)
-            .position({ x: 4 * this.sx, y: 0 })
-        }
-        // E4/I-1：热区放大到 ≥44×44vp（原 16×32vp 太小）；拨杆造型与枢轴位置不动
-        .width(44 * Math.max(1, this.sx)).height(44 * Math.max(1, this.sy))
-        .id('typewriter__lever')
-        .accessibilityText('返回')
-        .accessibilityLevel('yes')
-        .onClick(() => { this.onBack(); })
-
         Blank()
 
         // 出纸槽（行内右侧子项；点按行为＝导出 txt ＋ 300ms 纸片滑出，hilog 三连可证）
@@ -284,6 +264,15 @@ export struct Lid26 {
   @Prop sx: number = 1;
   @Prop sy: number = 1;
   @Prop topVp: number = 104;
+  /**
+   * 2026-11-29 拉链灯批：机身侧灯光氛围（暖黄／冷暗）。
+   * 这一层在机身盖上，纸上与 UI 铬件（顶栏／键盘）都在它上面，所以只染机身、不挡任何交互。
+   * 纸面那一半光池由 PaperPanel26 内部同参数绘制（两者同一张预渲染贴图、同一中心）。
+   */
+  @Prop lampOn: boolean = true;
+  @Prop lampCenterXVp: number = 0;
+  @Prop lampCenterYVp: number = 0;
+  @Prop lampSizeVp: number = 300;
 
   /** 批 78：选图打点（每次盖板组件创建一次，供真机取证）。 */
   aboutToAppear(): void {
@@ -348,6 +337,23 @@ export struct Lid26 {
       // 批 40（任务 1）：机盖柔光改预渲染贴图（真机 radial/blur 会出黄块，一律走 PNG 叠加）；
       // 批 78：按盖板盒宽高比选画幅＋Contain（盒比＝图比 1:1，铺满不拉伸，取消 Fill 例外）。
       this.sheen()
+
+      // 2026-11-29 拉链灯：机身侧光池（暖黄↔冷暗，300ms；预渲染 PNG，真机 radial 会出黄块）。
+      // 层序：柔光贴图之上、倒角线／螺丝之下——灯光只染机身，不盖机件细节。
+      Image($rawfile('ui-parts/lamp-glow-warm.png'))
+        .width(this.lampSizeVp).height(this.lampSizeVp)
+        .objectFit(ImageFit.Fill)
+        .position({ x: this.lampCenterXVp - this.lampSizeVp / 2, y: this.lampCenterYVp - this.lampSizeVp / 2 })
+        .opacity(this.lampOn ? 1 : 0)
+        .animation({ duration: 300, curve: Curve.EaseInOut })
+        .hitTestBehavior(HitTestMode.None)
+      Image($rawfile('ui-parts/lamp-glow-cool.png'))
+        .width(this.lampSizeVp).height(this.lampSizeVp)
+        .objectFit(ImageFit.Fill)
+        .position({ x: this.lampCenterXVp - this.lampSizeVp / 2, y: this.lampCenterYVp - this.lampSizeVp / 2 })
+        .opacity(this.lampOn ? 0 : 1)
+        .animation({ duration: 300, curve: Curve.EaseInOut })
+        .hitTestBehavior(HitTestMode.None)
 
       // 批 38 §1b：边缘倒角线（最上层，1.5vp、比 token 亮 L+0.08，沿盖面边缘一圈）
       Column().width('100%').height('100%')
@@ -916,6 +922,11 @@ export struct PaperPanel26 {
   @Prop contentOpacity: number = 1;
   /** 批 39 任务 8：打击相位 0..1（字杆影／色带影同步）。 */
   @Prop strikePhase: number = 0;
+  /** 2026-11-29 拉链灯：纸面侧光池（纸局部坐标，由 Carriage26 换算；裁到纸幅，文字在它上面）。 */
+  @Prop lampOn: boolean = true;
+  @Prop lampCenterXVp: number = 0;
+  @Prop lampCenterYVp: number = 0;
+  @Prop lampSizeVp: number = 300;
 
   private textW(): number {
     return this.widthVp - this.marginLVp - this.marginRVp;
@@ -952,6 +963,26 @@ export struct PaperPanel26 {
     Stack({ alignContent: Alignment.TopStart }) {
       Column().width('100%').height('100%').backgroundColor('#faf8f2')
       this.texture()
+      // 2026-11-29 拉链灯：纸面侧光池——裁到纸幅，压在纸纹之上、横线／文字之下。
+      Stack() {
+        Image($rawfile('ui-parts/lamp-glow-warm.png'))
+          .width(this.lampSizeVp).height(this.lampSizeVp)
+          .objectFit(ImageFit.Fill)
+          .position({ x: this.lampCenterXVp - this.lampSizeVp / 2, y: this.lampCenterYVp - this.lampSizeVp / 2 })
+          .opacity(this.lampOn ? 1 : 0)
+          .animation({ duration: 300, curve: Curve.EaseInOut })
+          .hitTestBehavior(HitTestMode.None)
+        Image($rawfile('ui-parts/lamp-glow-cool.png'))
+          .width(this.lampSizeVp).height(this.lampSizeVp)
+          .objectFit(ImageFit.Fill)
+          .position({ x: this.lampCenterXVp - this.lampSizeVp / 2, y: this.lampCenterYVp - this.lampSizeVp / 2 })
+          .opacity(this.lampOn ? 0 : 1)
+          .animation({ duration: 300, curve: Curve.EaseInOut })
+          .hitTestBehavior(HitTestMode.None)
+      }
+      .width('100%').height('100%')
+      .clip(true)
+      .hitTestBehavior(HitTestMode.None)
       // 批 62（任务 3）：横线（与纸自定义预览同口径：每 lineHeightVp 一条，从上内边距起）
       if (this.ruledOn) {
         ForEach(new Array(Math.max(1, Math.floor((this.heightVp - this.marginTVp) / this.lineHeightVp))),

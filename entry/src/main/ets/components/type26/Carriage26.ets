@@ -71,6 +71,14 @@ export struct Carriage26 {
   @Prop pageNo: string = '';
   @Prop strikePhase: number = 0;
   /**
+   * 2026-11-29 拉链灯：纸面光池（机器坐标，由 Index 传入）。
+   * 机身侧光池在 Lid26；这里换算成纸局部坐标交给 PaperPanel26，两层同一贴图／同一中心。
+   */
+  @Prop lampOn: boolean = true;
+  @Prop lampCenterXVp: number = 0;
+  @Prop lampCenterYVp: number = 0;
+  @Prop lampSizeVp: number = 300;
+  /**
    * 批 68（任务 2）：用户拖动纸的位移（vp）。0＝落字位；＞0＝纸被向下拉、露出上半截。
    * 上界由 Index 按「纸高 − 视口高」钳制（自适应，不写死）。
    */
@@ -113,6 +121,20 @@ export struct Carriage26 {
   /** 可见纸高（clamp ≥0；装纸时从 0 长出来）。 */
   private paperH(): number {
     return this.paperHVp > 0 ? this.paperHVp : 0;
+  }
+
+  /** 拉链灯光池中心 x（纸局部坐标）：机器 x − 纸左缘。 */
+  private lampLocalX(): number {
+    return this.lampCenterXVp - this.paperLeft();
+  }
+
+  /**
+   * 拉链灯光池中心 y（纸局部坐标）。
+   * 纸视口顶部在屏 0（负 margin 上移到屏顶），纸底贴视口底，纸顶 = 视口底 − 可见纸高。
+   */
+  private lampLocalY(): number {
+    const viewportBottom: number = this.paperAreaH() + this.topBarHVp;
+    return this.lampCenterYVp - (viewportBottom - this.paperH());
   }
 
   /** 落字指针 x（字车组局部坐标；不再乘 k、不再加 61 魔法数）。 */
@@ -183,6 +205,10 @@ export struct Carriage26 {
                 docTitle: this.docTitle,
                 contentOpacity: this.contentOpacity,
                 pageNo: this.pageNo,
+                lampOn: this.lampOn,
+                lampCenterXVp: this.lampLocalX(),
+                lampCenterYVp: this.lampLocalY(),
+                lampSizeVp: this.lampSizeVp,
               })
                 .id('p35_paper')
                 .flexShrink(0)

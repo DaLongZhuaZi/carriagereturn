@@ -454,7 +454,7 @@
     },
     {
       "name": "guide_typewriter_1",
-      "value": "敲键落字；拉下拨杆换行。"
+      "value": "敲键落字；点按或拉一下左上链子开关灯。"
     },
     {
       "name": "guide_typewriter_2",
@@ -463,10 +463,6 @@
     {
       "name": "guide_typewriter_3",
       "value": "离页自动保存，回来还能接着写。"
-    },
-    {
-      "name": "guide_typewriter_4",
-      "value": "左上拨杆＝返回。"
     },
     {
       "name": "guide_onboarding_title",
@@ -1002,7 +998,7 @@
     },
     {
       "name": "guide_onboarding2_p1_body",
-      "value": "敲下去，字就落在纸上；拉拨杆换行。"
+      "value": "敲下去，字就落在纸上；按回车换行。"
     },
     {
       "name": "guide_onboarding2_p2_title",

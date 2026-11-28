@@ -300,6 +300,14 @@ export class AudioService implements AudioEngineExposed {
   }
 
   /**
+   * 2026-11-29 拉链灯批：拉链开关的轻咔哒。
+   * 复用现有最短按键短音（key-alt-01.ogg，0.090s），不新增音效包文件、不动音效致谢表。
+   */
+  playChainClick(): void {
+    this.playByRole(SoundRole.BACKSPACE);
+  }
+
+  /**
    * 第 13 批 ②：定向停掉某角色最新一路流（退行音效拖尾处理；找不到静默返回）。
    * 只动该角色，不影响其它流；playCarriageReset 仍返回 void。
    */

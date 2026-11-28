@@ -89,6 +89,7 @@ import { shiftHexColor, tierTileRawfile, tierToken } from '../model/MachineCatal
 import { KeyWell } from '../components/KeyWell';
 import { TopZone26, Lid26, Basket26, FunctionCaps26, FontPlate26, CandStrip26, TopDeck26, TriMark26 } from '../components/type26/Parts26';
 import { Carriage26 } from '../components/type26/Carriage26';
+import { PullChain26 } from '../components/type26/PullChain26';
 
 import { TypebarLayer } from '../components/TypebarLayer';
 import { TypebarAssembly1920 } from '../machines/1920s/TypebarAssembly1920';
@@ -307,6 +308,8 @@ struct Index {
   @State plateHint: boolean = false;
   /** 批 36：成就解锁铭牌亮起（600ms）。 */
   @State plateGlow: boolean = false;
+  /** 2026-11-29 拉链灯：打字页顶部灯光开关（暖光／冷暗；落盘，下次进页恢复）。 */
+  @State lampOn: boolean = true;
   /** 批 36：出纸槽滑出副本动画进度 0..1（300ms）。 */
   @State slotFly: number = 0;
   @State slotFlyVisible: boolean = false;
@@ -1048,11 +1051,10 @@ struct Index {
     if (page === GUIDE_PAGE_PINYIN_SETTINGS) { return guideStepsForPinyinSettings(); }
     if (page === GUIDE_PAGE_TYPEWRITER) {
       return [
-        { text: $r('app.string.guide_typewriter_1'), anchorId: 'typewriter__lever' },
+        // 2026-11-29 拉链灯批：左上返回拨杆拆除，第 1 步锚点改挂拉链灯；原「左上拨杆＝返回」步骤删除。
+        { text: $r('app.string.guide_typewriter_1'), anchorId: 'typewriter__pullchain' },
         { text: $r('app.string.guide_typewriter_2'), anchorId: 'p26_function_caps' },
         { text: $r('app.string.guide_typewriter_3'), anchorId: 'p35_paper' },
-        // E4/I-1：补一步说明左上拨杆＝返回（热区已放大到 44×44vp）
-        { text: $r('app.string.guide_typewriter_4'), anchorId: 'typewriter__lever' },
       ];
     }
     return [];
@@ -1464,6 +1466,9 @@ struct Index {
     this.volume0to100 = prefToVolume(appPreferences.getNumber(PrefKeys.VOLUME, 0.7));
     this.soundEnabled = appPreferences.getBool(PrefKeys.SOUND_ENABLED, true);
     this.vibrationEnabled = appPreferences.getBool(PrefKeys.VIBRATION_ENABLED, true);
+    // 2026-11-29 拉链灯：灯态落盘，冷启动／重进打字页恢复（默认值只在 PrefRegistry 写一次）
+    this.lampOn = appPreferences.getBool(PrefKeys.TYPING_LAMP_ON,
+      AppPreferences.defaultBool(PrefKeys.TYPING_LAMP_ON));
     this.audioService.setVolume(volumeToPref(this.volume0to100));
     this.audioService.setSoundEnabled(this.soundEnabled);
     this.audioService.setVibrationEnabled(this.vibrationEnabled);
@@ -1560,6 +1565,35 @@ struct Index {
   /** 批 64（T3）：舞台换算表（与 Stage26 同式同参），供纸区等槽位取区高。 */
   private stageLayout26(): StageLayout {
     return new StageLayout(this.stageWidth, this.winHeightVp > 0 ? this.winHeightVp : this.canvasHeightVp());
+  }
+
+  // ---- 2026-11-29 拉链灯：几何（与 PullChain26 内部同式，只用于光池定位）----
+  /** 挂点中心 x：原返回拨杆的 30vp 设计位。 */
+  private chainMountXVp(): number {
+    return 30 * this.xk();
+  }
+
+  /** 链座顶 y（顶栏 48vp 行内）。 */
+  private chainMountYVp(): number {
+    return 46 * this.yk();
+  }
+
+  /** 链尾球中心 y＝挂点底 23sy ＋ 基准链长 170sy ＋ 球半径 12sx。 */
+  private chainBallYVp(): number {
+    return this.chainMountYVp() + (23 + 170) * this.yk() + 12 * this.xk();
+  }
+
+  /** 灯光光池中心／尺寸（与 Lid26、PaperPanel26 同参；两层同一中心）。 */
+  private lampCenterXVp(): number {
+    return this.machineWidth26() * 0.38;
+  }
+
+  private lampCenterYVp(): number {
+    return this.chainBallYVp() + 10 * this.yk();
+  }
+
+  private lampSizeVp(): number {
+    return this.machineWidth26() * 1.05;
   }
 
   private machineOffsetX26(): number {
@@ -4663,6 +4697,18 @@ struct Index {
     this.audioService.setVolume(pref);
   }
 
+  /**
+   * 2026-11-29 拉链灯：开／关顶部灯光。
+   * 触发即落盘（下次进页恢复）；轻咔哒走现有 AudioService 最短短音，不新增音效。
+   */
+  private toggleLamp(): void {
+    this.lampOn = !this.lampOn;
+    appPreferences.setBool(PrefKeys.TYPING_LAMP_ON, this.lampOn);
+    this.audioService.playChainClick();
+    this.audioService.vibrate();
+    hilog.info(DOMAIN, TAG, 'pullchain lamp on=%{public}s', this.lampOn ? '1' : '0');
+  }
+
   /** 第 6 批 F6：设置页回显本地化机名（原来直接显示 kind id）。 */
   private machineLabelText(): string {
     if (this.machineKind === MachineKind.PORTABLE_1930S) { return this.resolveString($r('app.string.machine_name_1930s')); }
@@ -4774,7 +4820,7 @@ struct Index {
 
   // ===== 批 64（T2）：Stage26 的槽位注入 =====
   // 槽位 builder 必须单个根节点；组件内仍用各自既有的 sx/sy 换算，逐步改为 flex。
-  /** topBarZone：顶栏（返回拨杆／边铃／出纸槽／铭牌／机身顶带）。 */
+  /** topBarZone：顶栏（出纸槽；左上拉链灯由 chainZone 覆盖层负责）。 */
   @Builder
   stageTopBar() {
     TopZone26({
@@ -4787,10 +4833,23 @@ struct Index {
       soundOn: this.soundEnabled,
       guideEnabled: this.guideEnabled,
       achGlow: this.plateGlow,
-      onBack: (): void => { this.leaveTyping(); },
       onExportSlot: (): void => { this.onExportSlot(); },
     })
       .id('p26_top_zone')
+  }
+
+  /** chainZone 槽位（2026-11-29）：左上角拉链灯开关（替代已拆除的返回拨杆）。 */
+  @Builder
+  stageChain() {
+    PullChain26({
+      sx: this.xk(),
+      sy: this.yk(),
+      mountXVp: this.chainMountXVp(),
+      mountYVp: this.chainMountYVp(),
+      lightOn: this.lampOn,
+      onToggle: (): void => { this.toggleLamp(); },
+    })
+      .id('p26_pullchain')
   }
 
   /** 批 64（T3）：纸区（纸／压纸杆／落字指针／横尺／色带）——纸区槽位内容。 */
@@ -4834,6 +4893,11 @@ struct Index {
       docTitle: this.docTitle,
       contentOpacity: this.paperContentOpacity,
       pageNo: this.paperPageNo(),
+      // 2026-11-29 拉链灯：纸面侧光池（机器坐标；Carriage26 换算成纸局部坐标）。
+      lampOn: this.lampOn,
+      lampCenterXVp: this.lampCenterXVp(),
+      lampCenterYVp: this.lampCenterYVp(),
+      lampSizeVp: this.lampSizeVp(),
     })
       .id('p35_carriage')
   }
@@ -5287,6 +5351,11 @@ struct Index {
           widthVp: this.canvasWidthVp(),
           heightVp: this.canvasHeightVp(),
           sx: this.xk(), sy: this.yk(),
+          // 2026-11-29 拉链灯：机身侧光池（纸面侧在 PaperPanel26 内同参绘制）。
+          lampOn: this.lampOn,
+          lampCenterXVp: this.lampCenterXVp(),
+          lampCenterYVp: this.lampCenterYVp(),
+          lampSizeVp: this.lampSizeVp(),
         })
           .id('p26_lid')
 
@@ -5316,6 +5385,9 @@ struct Index {
           // 注意（本仓既有约定，见 AppDialog 的 content）：@BuilderParam 必须用箭头包一层调用父组件 @Builder，
           // 直接把 `this.stageTopBar` 交出去会让 builder 内的 this 指向子组件（Stage26），父组件方法全部取不到。
           topBarZone: (): void => { this.stageTopBar() },
+          // 2026-11-29 拉链灯：拉链压在顶栏之上；光池拆在 Lid26／PaperPanel26 内部，
+          // 不做全屏覆盖层（全屏层会吞掉纸面拖动/键盘原始触摸，已实测）。
+          chainZone: (): void => { this.stageChain() },
           paperZone: (): void => { this.stagePaper() },
           basketZone: (): void => { this.stageBasket() },
           funcRowZone: (): void => { this.stageFuncRow() },
