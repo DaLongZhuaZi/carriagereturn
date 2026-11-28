@@ -1,0 +1,107 @@
+===== 1930s_tablet =====
+-- newA vs newB: over30=5251 (0.128%), max=193, meanabs=0.11, bbox=[73, 253, 184, 836], y_max=835, comps>=100px=2, all_comps=56
+   regions: keyboard=0.0%/0; frame_left=0.0%/0; frame_mid=0.0%/0; frame_right=0.0%/0
+   keyboard comps: {'n': 0, 'max_px': 0, 'n_le79': 0, 'n_ge100': 0}
+   top comps: 2408px@[130, 345, 184, 832]; 2392px@[73, 361, 129, 836]
+-- old baseline vs new: over30=3294931 (80.443%), max=254, meanabs=66.9, bbox=[0, 0, 1600, 2560], y_max=2559, comps>=100px=80, all_comps=10896
+   regions: keyboard=58.496%/254; frame_left=82.239%/242; frame_mid=81.459%/241; frame_right=82.359%/243
+   keyboard comps: {'n': 9086, 'max_px': 748435, 'n_le79': 9012, 'n_ge100': 62}
+   top comps: 3175000px@[0, 0, 1600, 2560]; 13632px@[588, 2195, 887, 2279]; 11571px@[1353, 2147, 1516, 2286]; 11179px@[348, 2195, 566, 2295]; 4723px@[1114, 2195, 1207, 2285]; 4604px@[284, 2193, 377, 2279]; 4522px@[901, 2195, 1003, 2279]; 4440px@[1032, 2195, 1107, 2279]
+-- pre-pullchain ref vs new: over30=177741 (4.339%), max=255, meanabs=3.23, bbox=[48, 52, 1040, 1070], y_max=1069, comps>=100px=8, all_comps=123
+   regions: keyboard=0.0%/0; frame_left=0.271%/45; frame_mid=0.0%/17; frame_right=0.0%/7
+   keyboard comps: {'n': 0, 'max_px': 0, 'n_le79': 0, 'n_ge100': 0}
+   top comps: 126460px@[224, 525, 976, 893]; 28459px@[48, 143, 217, 847]; 15917px@[239, 936, 604, 1050]; 3078px@[184, 922, 1040, 926]; 1127px@[135, 53, 171, 88]; 1121px@[176, 53, 214, 88]; 949px@[264, 54, 297, 87]; 380px@[227, 60, 250, 84]
+-- old baseline vs pre-pullchain ref: over30=3296996 (80.493%), max=254, meanabs=64.86, bbox=[0, 0, 1600, 2560], y_max=2559, comps>=100px=82, all_comps=10924
+   regions: keyboard=58.496%/254; frame_left=82.557%/242; frame_mid=81.806%/241; frame_right=82.367%/243
+   keyboard comps: {'n': 9086, 'max_px': 748435, 'n_le79': 9012, 'n_ge100': 62}
+   top comps: 3175498px@[0, 0, 1600, 2560]; 13632px@[588, 2195, 887, 2279]; 11571px@[1353, 2147, 1516, 2286]; 11179px@[348, 2195, 566, 2295]; 4723px@[1114, 2195, 1207, 2285]; 4604px@[284, 2193, 377, 2279]; 4522px@[901, 2195, 1003, 2279]; 4440px@[1032, 2195, 1107, 2279]
+
+===== 1930s_phone =====
+-- newA vs newB: over30=6839 (0.201%), max=203, meanabs=0.18, bbox=[55, 255, 144, 880], y_max=879, comps>=100px=16, all_comps=114
+   regions: keyboard=0.0%/0; frame_left=0.0%/0; frame_mid=0.0%/0; frame_right=0.0%/0
+   keyboard comps: {'n': 0, 'max_px': 0, 'n_le79': 0, 'n_ge100': 0}
+   top comps: 1020px@[55, 776, 99, 880]; 977px@[100, 776, 144, 879]; 861px@[88, 652, 99, 775]; 530px@[89, 511, 110, 582]; 306px@[89, 602, 111, 635]; 247px@[101, 479, 111, 530]; 239px@[100, 707, 111, 741]; 220px@[100, 672, 112, 704]
+-- old baseline vs new: over30=2768145 (81.468%), max=255, meanabs=62.56, bbox=[0, 0, 1224, 2776], y_max=2775, comps>=100px=74, all_comps=12135
+   regions: keyboard=57.718%/252; frame_left=88.998%/230; frame_mid=93.918%/228; frame_right=85.313%/224
+   keyboard comps: {'n': 10420, 'max_px': 603237, 'n_le79': 10346, 'n_ge100': 60}
+   top comps: 2657292px@[0, 0, 1224, 2776]; 33209px@[228, 2514, 999, 2643]; 7697px@[571, 2276, 750, 2378]; 5639px@[42, 2671, 1182, 2682]; 2968px@[745, 2278, 820, 2378]; 2132px@[85, 1924, 163, 2009]; 1620px@[782, 2382, 953, 2438]; 1425px@[560, 2408, 762, 2426]
+-- pre-pullchain ref vs new: over30=132236 (3.892%), max=210, meanabs=2.96, bbox=[37, 155, 755, 1117], y_max=1116, comps>=100px=7, all_comps=51
+   regions: keyboard=0.0%/0; frame_left=0.089%/42; frame_mid=0.244%/44; frame_right=0.0%/26
+   keyboard comps: {'n': 0, 'max_px': 0, 'n_le79': 0, 'n_ge100': 0}
+   top comps: 110636px@[176, 648, 755, 1016]; 9850px@[37, 155, 165, 390]; 7610px@[55, 635, 136, 885]; 2544px@[89, 443, 107, 636]; 688px@[256, 1114, 720, 1117]; 682px@[91, 390, 107, 443]; 136px@[400, 1112, 536, 1113]
+-- old baseline vs pre-pullchain ref: over30=2770427 (81.535%), max=255, meanabs=60.48, bbox=[0, 0, 1224, 2776], y_max=2775, comps>=100px=73, all_comps=12290
+   regions: keyboard=57.718%/252; frame_left=89.386%/230; frame_mid=93.918%/228; frame_right=85.313%/224
+   keyboard comps: {'n': 10420, 'max_px': 603237, 'n_le79': 10346, 'n_ge100': 60}
+   top comps: 2659679px@[0, 0, 1224, 2776]; 33209px@[228, 2514, 999, 2643]; 7697px@[571, 2276, 750, 2378]; 5639px@[42, 2671, 1182, 2682]; 2968px@[745, 2278, 820, 2378]; 2132px@[85, 1924, 163, 2009]; 1620px@[782, 2382, 953, 2438]; 1425px@[560, 2408, 762, 2426]
+
+===== 1950s_tablet =====
+-- newA vs newB: over30=1544 (0.038%), max=142, meanabs=0.04, bbox=[73, 305, 182, 850], y_max=849, comps>=100px=2, all_comps=114
+   regions: keyboard=0.0%/0; frame_left=0.0%/0; frame_mid=0.0%/0; frame_right=0.0%/0
+   keyboard comps: {'n': 0, 'max_px': 0, 'n_le79': 0, 'n_ge100': 0}
+   top comps: 283px@[134, 769, 182, 850]; 259px@[73, 775, 119, 850]
+-- old baseline vs new: over30=3608288 (88.093%), max=255, meanabs=125.49, bbox=[0, 0, 1600, 2560], y_max=2559, comps>=100px=69, all_comps=4003
+   regions: keyboard=76.385%/255; frame_left=91.631%/241; frame_mid=84.715%/239; frame_right=88.425%/242
+   keyboard comps: {'n': 1694, 'max_px': 1107190, 'n_le79': 1643, 'n_ge100': 50}
+   top comps: 3572823px@[0, 0, 1600, 2560]; 1675px@[200, 2192, 297, 2227]; 1022px@[715, 1200, 897, 1209]; 895px@[713, 1704, 769, 1738]; 767px@[821, 1704, 870, 1738]; 603px@[1263, 1182, 1328, 1209]; 511px@[1300, 1704, 1338, 1735]; 473px@[557, 1186, 615, 1209]
+-- pre-pullchain ref vs new: over30=37926 (0.926%), max=255, meanabs=1.46, bbox=[49, 48, 1480, 888], y_max=887, comps>=100px=27, all_comps=172
+   regions: keyboard=0.0%/0; frame_left=0.0%/11; frame_mid=0.0%/7; frame_right=0.0%/5
+   keyboard comps: {'n': 0, 'max_px': 0, 'n_le79': 0, 'n_ge100': 0}
+   top comps: 9663px@[49, 143, 217, 240]; 7624px@[76, 758, 182, 850]; 6608px@[120, 217, 142, 606]; 2052px@[1163, 55, 1275, 87]; 1885px@[119, 606, 140, 720]; 1161px@[177, 51, 214, 88]; 1137px@[135, 53, 171, 88]; 1022px@[264, 54, 297, 87]
+-- old baseline vs pre-pullchain ref: over30=3606491 (88.049%), max=255, meanabs=126.21, bbox=[0, 0, 1600, 2560], y_max=2559, comps>=100px=69, all_comps=4174
+   regions: keyboard=76.385%/255; frame_left=91.491%/241; frame_mid=84.716%/239; frame_right=88.427%/242
+   keyboard comps: {'n': 1694, 'max_px': 1107190, 'n_le79': 1643, 'n_ge100': 50}
+   top comps: 3569876px@[0, 0, 1600, 2560]; 1675px@[200, 2192, 297, 2227]; 1022px@[715, 1200, 897, 1209]; 895px@[713, 1704, 769, 1738]; 767px@[821, 1704, 870, 1738]; 603px@[1263, 1182, 1328, 1209]; 511px@[1300, 1704, 1338, 1735]; 473px@[557, 1186, 615, 1209]
+
+===== 1950s_phone =====
+-- newA vs newB: over30=4986 (0.147%), max=176, meanabs=0.11, bbox=[55, 265, 144, 888], y_max=887, comps>=100px=15, all_comps=123
+   regions: keyboard=0.0%/0; frame_left=0.0%/0; frame_mid=0.0%/0; frame_right=0.0%/0
+   keyboard comps: {'n': 0, 'max_px': 0, 'n_le79': 0, 'n_ge100': 0}
+   top comps: 531px@[101, 823, 144, 888]; 521px@[55, 825, 98, 888]; 149px@[78, 779, 96, 811]; 145px@[90, 568, 111, 584]; 143px@[85, 791, 99, 811]; 136px@[102, 780, 121, 811]; 134px@[90, 588, 110, 603]; 127px@[90, 535, 110, 550]
+-- old baseline vs new: over30=3015216 (88.74%), max=255, meanabs=132.27, bbox=[0, 0, 1224, 2776], y_max=2775, comps>=100px=33, all_comps=2411
+   regions: keyboard=80.7%/247; frame_left=85.339%/231; frame_mid=84.964%/231; frame_right=82.667%/236
+   keyboard comps: {'n': 1018, 'max_px': 972486, 'n_le79': 991, 'n_ge100': 23}
+   top comps: 2991009px@[0, 0, 1224, 2776]; 4204px@[46, 2344, 231, 2394]; 3030px@[942, 210, 1007, 275]; 918px@[160, 1575, 205, 1603]; 688px@[1046, 1372, 1080, 1405]; 637px@[284, 1577, 323, 1616]; 530px@[457, 2638, 569, 2643]; 434px@[1014, 1481, 1112, 1487]
+-- pre-pullchain ref vs new: over30=20538 (0.604%), max=210, meanabs=1.12, bbox=[37, 70, 1024, 1052], y_max=1051, comps>=100px=23, all_comps=82
+   regions: keyboard=0.0%/0; frame_left=0.0%/19; frame_mid=0.0%/12; frame_right=0.0%/5
+   keyboard comps: {'n': 0, 'max_px': 0, 'n_le79': 0, 'n_ge100': 0}
+   top comps: 7988px@[37, 155, 165, 258]; 4454px@[55, 818, 136, 888]; 834px@[92, 235, 109, 304]; 813px@[77, 761, 115, 817]; 776px@[89, 656, 105, 726]; 596px@[116, 70, 142, 109]; 419px@[146, 70, 172, 101]; 400px@[92, 323, 108, 357]
+-- old baseline vs pre-pullchain ref: over30=3015876 (88.759%), max=255, meanabs=132.84, bbox=[0, 0, 1224, 2776], y_max=2775, comps>=100px=34, all_comps=2531
+   regions: keyboard=80.7%/247; frame_left=85.144%/231; frame_mid=84.872%/231; frame_right=82.666%/236
+   keyboard comps: {'n': 1018, 'max_px': 972486, 'n_le79': 991, 'n_ge100': 23}
+   top comps: 2988718px@[0, 0, 1224, 2776]; 4204px@[46, 2344, 231, 2394]; 3030px@[942, 210, 1007, 275]; 2708px@[69, 217, 134, 268]; 918px@[160, 1575, 205, 1603]; 688px@[1046, 1372, 1080, 1405]; 637px@[284, 1577, 323, 1616]; 530px@[457, 2638, 569, 2643]
+
+===== 1960s_tablet =====
+-- newA vs newB: over30=2320 (0.057%), max=123, meanabs=0.05, bbox=[73, 344, 182, 850], y_max=849, comps>=100px=3, all_comps=160
+   regions: keyboard=0.0%/0; frame_left=0.0%/0; frame_mid=0.0%/0; frame_right=0.0%/0
+   keyboard comps: {'n': 0, 'max_px': 0, 'n_le79': 0, 'n_ge100': 0}
+   top comps: 404px@[73, 747, 122, 850]; 307px@[133, 778, 182, 850]; 191px@[117, 606, 127, 660]
+-- old baseline vs new: over30=3610971 (88.158%), max=255, meanabs=105.93, bbox=[0, 0, 1600, 2560], y_max=2559, comps>=100px=69, all_comps=5416
+   regions: keyboard=75.792%/255; frame_left=88.957%/240; frame_mid=83.928%/241; frame_right=88.988%/250
+   keyboard comps: {'n': 3458, 'max_px': 848716, 'n_le79': 3394, 'n_ge100': 61}
+   top comps: 2544149px@[0, 0, 1600, 1736]; 930316px@[0, 1741, 1600, 2560]; 45502px@[355, 2170, 1240, 2246]; 9797px@[1351, 1857, 1509, 1932]; 6021px@[88, 1859, 191, 1934]; 4097px@[1171, 1962, 1241, 2036]; 4028px@[1274, 1961, 1343, 2035]; 4022px@[328, 1859, 402, 1934]
+-- pre-pullchain ref vs new: over30=52299 (1.277%), max=191, meanabs=1.59, bbox=[49, 55, 1480, 1005], y_max=1004, comps>=100px=23, all_comps=172
+   regions: keyboard=0.0%/0; frame_left=0.0%/19; frame_mid=0.0%/7; frame_right=0.0%/6
+   keyboard comps: {'n': 0, 'max_px': 0, 'n_le79': 0, 'n_ge100': 0}
+   top comps: 27834px@[49, 143, 217, 850]; 15350px@[432, 672, 760, 741]; 1161px@[1129, 56, 1213, 86]; 935px@[1210, 56, 1275, 86]; 767px@[1408, 56, 1444, 85]; 731px@[416, 936, 591, 942]; 625px@[448, 923, 704, 926]; 525px@[1302, 56, 1342, 87]
+-- old baseline vs pre-pullchain ref: over30=3612966 (88.207%), max=255, meanabs=105.95, bbox=[0, 0, 1600, 2560], y_max=2559, comps>=100px=69, all_comps=5368
+   regions: keyboard=75.792%/255; frame_left=89.21%/240; frame_mid=83.94%/241; frame_right=88.988%/250
+   keyboard comps: {'n': 3458, 'max_px': 848716, 'n_le79': 3394, 'n_ge100': 61}
+   top comps: 2546347px@[0, 0, 1600, 1736]; 930316px@[0, 1741, 1600, 2560]; 45502px@[355, 2170, 1240, 2246]; 9797px@[1351, 1857, 1509, 1932]; 6021px@[88, 1859, 191, 1934]; 4097px@[1171, 1962, 1241, 2036]; 4028px@[1274, 1961, 1343, 2035]; 4022px@[328, 1859, 402, 1934]
+
+===== 1960s_phone =====
+-- newA vs newB: over30=5762 (0.17%), max=152, meanabs=0.1, bbox=[60, 72, 943, 888], y_max=887, comps>=100px=3, all_comps=100
+   regions: keyboard=0.0%/0; frame_left=0.0%/0; frame_mid=0.0%/0; frame_right=0.0%/0
+   keyboard comps: {'n': 0, 'max_px': 0, 'n_le79': 0, 'n_ge100': 0}
+   top comps: 4838px@[60, 479, 148, 888]; 105px@[96, 821, 109, 838]; 102px@[78, 821, 90, 838]
+-- old baseline vs new: over30=3075961 (90.527%), max=255, meanabs=111.61, bbox=[0, 0, 1224, 2776], y_max=2775, comps>=100px=32, all_comps=3524
+   regions: keyboard=81.679%/253; frame_left=87.616%/232; frame_mid=91.361%/231; frame_right=91.139%/226
+   keyboard comps: {'n': 2553, 'max_px': 663850, 'n_le79': 2526, 'n_ge100': 27}
+   top comps: 2317263px@[0, 0, 1224, 2019]; 732394px@[0, 2008, 1224, 2776]; 2545px@[857, 2272, 910, 2329]; 2409px@[778, 2273, 832, 2329]; 2404px@[583, 2194, 640, 2251]; 2328px@[505, 2194, 559, 2251]; 2313px@[427, 2194, 483, 2251]; 456px@[344, 2123, 371, 2157]
+-- pre-pullchain ref vs new: over30=49232 (1.449%), max=182, meanabs=1.42, bbox=[37, 67, 1014, 1052], y_max=1051, comps>=100px=8, all_comps=39
+   regions: keyboard=0.0%/0; frame_left=0.0%/20; frame_mid=0.0%/16; frame_right=0.0%/3
+   keyboard comps: {'n': 0, 'max_px': 0, 'n_le79': 0, 'n_ge100': 0}
+   top comps: 26812px@[314, 768, 608, 880]; 20331px@[37, 155, 165, 888]; 576px@[905, 67, 951, 88]; 555px@[116, 70, 141, 109]; 264px@[448, 760, 496, 768]; 248px@[147, 77, 164, 102]; 120px@[608, 864, 616, 879]; 104px@[163, 83, 173, 103]
+-- old baseline vs pre-pullchain ref: over30=3079348 (90.627%), max=255, meanabs=111.54, bbox=[0, 0, 1224, 2776], y_max=2775, comps>=100px=32, all_comps=3618
+   regions: keyboard=81.679%/253; frame_left=88.01%/232; frame_mid=91.616%/231; frame_right=91.173%/226
+   keyboard comps: {'n': 2553, 'max_px': 663850, 'n_le79': 2526, 'n_ge100': 27}
+   top comps: 2320522px@[0, 0, 1224, 2019]; 732394px@[0, 2008, 1224, 2776]; 2545px@[857, 2272, 910, 2329]; 2409px@[778, 2273, 832, 2329]; 2404px@[583, 2194, 640, 2251]; 2328px@[505, 2194, 559, 2251]; 2313px@[427, 2194, 483, 2251]; 456px@[344, 2123, 371, 2157]
