@@ -338,21 +338,21 @@ export struct Lid26 {
       // 批 78：按盖板盒宽高比选画幅＋Contain（盒比＝图比 1:1，铺满不拉伸，取消 Fill 例外）。
       this.sheen()
 
-      // 2026-11-29 拉链灯：机身侧光池（暖黄↔冷暗，300ms；预渲染 PNG，真机 radial 会出黄块）。
+      // 2026-11-29 拉链灯：机身侧光池（暖黄↔冷暗；亮 80ms／灭 260ms 不对称，预渲染 PNG，真机 radial 会出黄块）。
       // 层序：柔光贴图之上、倒角线／螺丝之下——灯光只染机身，不盖机件细节。
       Image($rawfile('ui-parts/lamp-glow-warm.png'))
         .width(this.lampSizeVp).height(this.lampSizeVp)
         .objectFit(ImageFit.Fill)
         .position({ x: this.lampCenterXVp - this.lampSizeVp / 2, y: this.lampCenterYVp - this.lampSizeVp / 2 })
         .opacity(this.lampOn ? 1 : 0)
-        .animation({ duration: 300, curve: Curve.EaseInOut })
+        .animation({ duration: this.lampOn ? 80 : 260, curve: Curve.EaseInOut })
         .hitTestBehavior(HitTestMode.None)
       Image($rawfile('ui-parts/lamp-glow-cool.png'))
         .width(this.lampSizeVp).height(this.lampSizeVp)
         .objectFit(ImageFit.Fill)
         .position({ x: this.lampCenterXVp - this.lampSizeVp / 2, y: this.lampCenterYVp - this.lampSizeVp / 2 })
         .opacity(this.lampOn ? 0 : 1)
-        .animation({ duration: 300, curve: Curve.EaseInOut })
+        .animation({ duration: this.lampOn ? 80 : 260, curve: Curve.EaseInOut })
         .hitTestBehavior(HitTestMode.None)
 
       // 批 38 §1b：边缘倒角线（最上层，1.5vp、比 token 亮 L+0.08，沿盖面边缘一圈）
@@ -970,14 +970,14 @@ export struct PaperPanel26 {
           .objectFit(ImageFit.Fill)
           .position({ x: this.lampCenterXVp - this.lampSizeVp / 2, y: this.lampCenterYVp - this.lampSizeVp / 2 })
           .opacity(this.lampOn ? 1 : 0)
-          .animation({ duration: 300, curve: Curve.EaseInOut })
+          .animation({ duration: this.lampOn ? 80 : 260, curve: Curve.EaseInOut })
           .hitTestBehavior(HitTestMode.None)
         Image($rawfile('ui-parts/lamp-glow-cool.png'))
           .width(this.lampSizeVp).height(this.lampSizeVp)
           .objectFit(ImageFit.Fill)
           .position({ x: this.lampCenterXVp - this.lampSizeVp / 2, y: this.lampCenterYVp - this.lampSizeVp / 2 })
           .opacity(this.lampOn ? 0 : 1)
-          .animation({ duration: 300, curve: Curve.EaseInOut })
+          .animation({ duration: this.lampOn ? 80 : 260, curve: Curve.EaseInOut })
           .hitTestBehavior(HitTestMode.None)
       }
       .width('100%').height('100%')

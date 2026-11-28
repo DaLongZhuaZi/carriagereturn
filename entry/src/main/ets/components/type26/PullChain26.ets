@@ -4,11 +4,13 @@
  * 造型依据 `pullchain-ref-brass-asset`（做旧黄铜链座＋珠链＋圆球拉头），
  * 按 Parts26 的现行做法**全部用代码画**（Column／linearGradient／borderRadius），不贴概念图。
  *
- * 交互（任务书）：
- *  - 按住球往下拉，链子绷直跟手走（链长 = 基准链长 + 下拉量，角度跟手横移）；
- *  - 拉过约 18vp 触发一次（下拉过程中越过阈值即触发，与真拉链一致），松手回弹；
- *  - 也可直接点按（点按＝轻拽 12vp 后回弹）；
- *  - 松手后 2–3 次递减摆动约 500ms；静止时 ±0.6° 极轻微摆动。
+ * 交互（2026-11-29 修正批，依据 `pullchain-real-motion-notes.md` 用户亲试规格）：
+ *  - 按住球往下拉：链子全程绷直（无左右摆），拉程封顶 22vp；超过满行程拉头停住不跟手；
+ *  - 下拉越过 18vp 即咔哒触发一次（拉到底那一刻触发，不是松手）；
+ *  - 松手：链长 110ms 弹簧抽回并越过静止位（上过冲）；链身因长度富余松垮成 S 形波浪，
+ *    随后球下落、链子绷直，球头上下弹 1–2 次（约 160ms）后完全静止；
+ *  - 静止后链子一动不动：不摆钟、不做 ±0.6° 微摆；
+ *  - 点按＝轻拽 12vp 后走同一条收回链。
  *
  * 灯本身由 Index 持有（@State lampOn，落盘 Prefs），本组件只报 onToggle。
  * 光池不在这里：机身侧在 Lid26、纸面侧在 PaperPanel26 内部用同一张预渲染贴图绘制
@@ -19,13 +21,34 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BRASS, BRASS_HI } from './Parts26';
 
-const DOMAIN: number = 0xA00100;
+/**
+ * 日志 domain 必须在应用域 [0x0, 0xffff] 内：原 0xA00100 超出范围，hilogd 的
+ * domain 校验会把本组件的日志整条丢掉（2026-11-29 实测：同文件改 0x0100 后即出现，
+ * 与 Parts26 的 LID_LOG_DOMAIN 同口径）。
+ */
+const DOMAIN: number = 0x0100;
 const TAG: string = 'PullChain26';
 
 /** 触发阈值（设计基准 vp；乘 sy 使用）。 */
 const TRIGGER_VP: number = 18;
-/** 最大下拉量（设计基准 vp）。 */
-const MAX_PULL_VP: number = 64;
+/** 最大下拉量（设计基准 vp）：拉到底即停，拉头不再跟手。 */
+const MAX_PULL_VP: number = 22;
+/** 点按轻拽量（设计基准 vp）。 */
+const TAP_PULL_VP: number = 12;
+/** 松手弹簧抽回的上过冲量（设计基准 vp，球越过静止位向上）。 */
+const RECOIL_OVER_VP: number = 12;
+/** 弹簧抽回时长（ms）：100–120ms 区间取下沿。 */
+const RECOIL_MS: number = 110;
+/** 球下落越过静止位的幅度（设计基准 vp）。 */
+const FALL_VP: number = 4;
+/** 第一次回弹向上的幅度（设计基准 vp）。 */
+const RISE_VP: number = 2;
+/** 下落／回弹／收尾时长（ms）：合计约 160ms（规格 150–200ms）。 */
+const FALL_MS: number = 70;
+const RISE_MS: number = 50;
+const SETTLE_MS: number = 40;
+/** 松垮波浪的横向幅度占富余链长的比例（S 形要看得出来：富余 12vp → 峰值约 10vp）。 */
+const WAVE_RATIO: number = 1.15;
 /** 基准链长（设计基准 vp）：挂点下方到球顶。 */
 const CHAIN_LEN_VP: number = 170;
 /** 珠距与珠径（设计基准 vp）。 */
@@ -35,8 +58,6 @@ const BEAD_D_VP: number = 4.6;
 const BALL_D_VP: number = 24;
 /** 热区最小边（vp，任务书要求不小于 44×44）。 */
 const HIT_MIN_VP: number = 44;
-/** 松手摆动时长（ms）：合计约 500ms。 */
-const SWING_MS: number[] = [95, 85, 80, 70, 65, 60];
 /** 链座几何（设计基准 vp）。 */
 const MOUNT_PLATE_W: number = 34;
 const MOUNT_PLATE_H: number = 15;
@@ -65,31 +86,18 @@ export struct PullChain26 {
   @Prop lightOn: boolean = true;
   onToggle: () => void = (): void => {};
 
-  /** 当前下拉量（vp，已乘 sy）。 */
-  @State pullVp: number = 0;
-  /** 摆动角（度）。 */
-  @State swingDeg: number = 0;
-  /** 静止微摆角（度）：-0.6 ⇄ +0.6 无限往复。 */
-  @State idleDeg: number = -0.6;
+  /**
+   * 球头相对静止位的竖直偏移（vp，已乘 sy）：
+   * >0 下拉（链子绷直）；<0 松手过冲／回弹（链长富余，链身出波浪）；0 静止。
+   */
+  @State dropVp: number = 0;
   private dragging: boolean = false;
   private triggered: boolean = false;
+  private pullStartVp: number = 0;
   private maxPullVp: number = 0;
+  private capLogged: boolean = false;
   private lastDragEndMs: number = 0;
   private timers: number[] = [];
-
-  aboutToAppear(): void {
-    // 静止时极轻微摆动（任务书）：±0.6°，一个来回约 7.2s，组件卸载即停。
-    setTimeout(() => {
-      this.getUIContext().animateTo({
-        duration: 3600,
-        curve: Curve.EaseInOut,
-        iterations: -1,
-        playMode: PlayMode.Alternate,
-      }, () => {
-        this.idleDeg = 0.6;
-      });
-    }, 1200);
-  }
 
   aboutToDisappear(): void {
     this.clearTimers();
@@ -104,10 +112,6 @@ export struct PullChain26 {
 
   private baseLen(): number {
     return CHAIN_LEN_VP * this.sy;
-  }
-
-  private chainLen(): number {
-    return this.baseLen() + this.pullVp;
   }
 
   private pitch(): number {
@@ -131,13 +135,65 @@ export struct PullChain26 {
     return this.hitSize();
   }
 
+  /** 挂点到球顶的直线距离。 */
+  private chainLen(): number {
+    return this.baseLen() + this.dropVp;
+  }
+
+  /** 链长富余（球被抽到静止位之上时的量），驱动 S 形波浪。 */
+  private sagVp(): number {
+    const s: number = -this.dropVp;
+    return s > 0 ? s : 0;
+  }
+
+  /** 波浪横向幅度（vp）：富余多少就弯多少，封顶防止出框。 */
+  private waveAmp(): number {
+    const s: number = this.sagVp();
+    const cap: number = RECOIL_OVER_VP * this.sy;
+    return (s > cap ? cap : s) * WAVE_RATIO;
+  }
+
+  /** 可见链子的弧长目标：下拉时变长（球从链座里抽出来），松垮时不缩短。 */
+  private visLen(): number {
+    return this.baseLen() + (this.dropVp > 0 ? this.dropVp : 0);
+  }
+
   private beadCount(): number {
-    const n: number = Math.floor(this.chainLen() / this.pitch());
+    const n: number = Math.floor(this.visLen() / this.pitch());
     return n < 1 ? 1 : n;
   }
 
   private beads(): number[] {
     return beadRange(this.beadCount());
+  }
+
+  /**
+   * 链上第 i 个节点（i=0 挂点下沿，i=N 球顶）的 x：
+   * 静止／下拉时摆幅为 0（一条直线）；松垮时呈一个完整 S 波，两端固定。
+   */
+  private pointX(i: number): number {
+    const n: number = this.beadCount();
+    const f: number = i / n;
+    return this.groupW() / 2 + this.waveAmp() * Math.sin(f * Math.PI * 2) * Math.sin(f * Math.PI);
+  }
+
+  private pointY(i: number): number {
+    const n: number = this.beadCount();
+    return this.chainLen() * i / n;
+  }
+
+  /** 相邻节点之间的绳段长度。 */
+  private segLen(i: number): number {
+    const dx: number = this.pointX(i + 1) - this.pointX(i);
+    const dy: number = this.pointY(i + 1) - this.pointY(i);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  /** 绳段倾角（度，正＝顺时针）。 */
+  private segDeg(i: number): number {
+    const dx: number = this.pointX(i + 1) - this.pointX(i);
+    const dy: number = this.pointY(i + 1) - this.pointY(i);
+    return Math.atan2(dx, dy) * 180 / Math.PI;
   }
 
   private mountBottom(): number {
@@ -165,32 +221,34 @@ export struct PullChain26 {
     return this.mountBottom() + this.baseLen() + MAX_PULL_VP * this.sy + this.ballD() + 32 * this.sy;
   }
 
-  /** 按住球：清摆动、复位本次拖动状态。 */
+  /** 按住球：停掉回收链，记下抓取时的偏移。 */
   private onBallDown(): void {
     this.clearTimers();
     this.dragging = true;
     this.triggered = false;
-    this.maxPullVp = 0;
+    this.pullStartVp = this.dropVp > 0 ? this.dropVp : 0;
+    this.maxPullVp = this.pullStartVp;
+    this.capLogged = false;
   }
 
-  /** 拖动：链长跟手下拉，角度跟手横移，越阈值触发一次。 */
-  private onBallMove(dx: number, dy: number): void {
+  /** 拖动：只跟竖直方向（链子绷直，不做钟摆横移），封顶后停住；越阈值触发一次。 */
+  private onBallMove(dy: number): void {
     if (!this.dragging) {
       return;
     }
     const max: number = MAX_PULL_VP * this.sy;
-    let v: number = dy;
+    let v: number = this.pullStartVp + dy;
     if (v < 0) { v = 0; }
     if (v > max) { v = max; }
-    this.pullVp = v;
+    this.dropVp = v;
     if (v > this.maxPullVp) {
       this.maxPullVp = v;
     }
-    const len: number = this.baseLen() + v;
-    let deg: number = Math.atan2(dx, len) * 180 / Math.PI;
-    if (deg > 26) { deg = 26; }
-    if (deg < -26) { deg = -26; }
-    this.swingDeg = deg;
+    // 取证打点：拉头到达满行程后停住（手指继续走，链路只到 max）。
+    if (v >= max && !this.capLogged) {
+      this.capLogged = true;
+      hilog.info(DOMAIN, TAG, 'cap pull=%{public}s dy=%{public}s', v.toFixed(1), dy.toFixed(1));
+    }
     if (!this.triggered && this.maxPullVp >= TRIGGER_VP * this.sy) {
       this.triggered = true;
       hilog.info(DOMAIN, TAG, 'trigger pull=%{public}s', this.maxPullVp.toFixed(1));
@@ -198,17 +256,17 @@ export struct PullChain26 {
     }
   }
 
-  /** 松手：回弹 + 递减摆动。 */
+  /** 松手：弹簧抽回（带过冲）＋链身松垮＋球头弹两下。 */
   private onBallUp(): void {
     if (!this.dragging) {
       return;
     }
     this.dragging = false;
     this.lastDragEndMs = Date.now();
-    this.springBack();
+    this.recoil();
   }
 
-  /** 点按＝轻拽一下再回弹（与拖动共用回弹链）。 */
+  /** 点按＝轻拽一下，再走同一条收回链。 */
   private onBallTap(): void {
     // 刚结束拖动后的合成 click 不当作点按（那次交互已按拖动处理）。
     if (Date.now() - this.lastDragEndMs < 400) {
@@ -219,45 +277,54 @@ export struct PullChain26 {
     hilog.info(DOMAIN, TAG, 'tap');
     this.onToggle();
     this.getUIContext().animateTo({ duration: 90, curve: Curve.EaseOut }, () => {
-      this.pullVp = 12 * this.sy;
+      this.dropVp = TAP_PULL_VP * this.sy;
     });
     const t: number = setTimeout(() => {
-      this.springBack();
+      this.recoil();
     }, 100);
     this.timers.push(t);
   }
 
-  /** 回弹：链长 170ms 回到基准；同时起摆（2–3 次递减，约 500ms）。 */
-  private springBack(): void {
+  /**
+   * 收回链（刷新规格）：
+   *  110ms 弹簧抽回到静止位之上 RECOIL_OVER_VP（链身富余 → S 形松垮）；
+   *  随后 70ms 下落到静止位之下 FALL_VP（波浪收敛、绷直）；
+   *  再 50ms 上弹 RISE_VP、40ms 归零，完全静止。
+   * 全程不做左右钟摆，结束后也不留微摆。
+   */
+  private recoil(): void {
     this.clearTimers();
-    const startDeg: number = this.swingDeg;
-    this.getUIContext().animateTo({ duration: 170, curve: Curve.EaseOut }, () => {
-      this.pullVp = 0;
+    const over: number = RECOIL_OVER_VP * this.sy;
+    const fall: number = FALL_VP * this.sy;
+    const rise: number = RISE_VP * this.sy;
+    // 取证打点：收回链参数（screenCap 抓不到 110–270ms 窗口，以此证参数）。
+    hilog.info(DOMAIN, TAG,
+      'recoil over=%{public}s fall=%{public}s rise=%{public}s overMs=%{public}d fallMs=%{public}d riseMs=%{public}d settleMs=%{public}d',
+      over.toFixed(1), fall.toFixed(1), rise.toFixed(1), RECOIL_MS, FALL_MS, RISE_MS, SETTLE_MS);
+    this.getUIContext().animateTo({ duration: RECOIL_MS, curve: Curve.Friction }, () => {
+      this.dropVp = -over;
     });
-    const base: number = Math.abs(startDeg) > 1.2 ? Math.abs(startDeg) : 5.4;
-    const sign: number = startDeg >= 0 ? 1 : -1;
-    const targets: number[] = [
-      -base * sign, base * 0.66 * sign, -base * 0.42 * sign,
-      base * 0.24 * sign, -base * 0.12 * sign, 0,
-    ];
-    this.swingStep(targets, 0, 0);
-  }
-
-  private swingStep(targets: number[], idx: number, delay: number): void {
-    if (idx >= targets.length) {
-      return;
-    }
-    const t: number = setTimeout(() => {
-      const d: number = idx === 0 ? 100 : SWING_MS[idx];
-      this.getUIContext().animateTo({ duration: d, curve: Curve.EaseInOut }, () => {
-        this.swingDeg = targets[idx];
+    const t1: number = setTimeout(() => {
+      this.getUIContext().animateTo({ duration: FALL_MS, curve: Curve.EaseIn }, () => {
+        this.dropVp = fall;
       });
-      this.swingStep(targets, idx + 1, 0);
-    }, delay);
-    this.timers.push(t);
+    }, RECOIL_MS);
+    const t2: number = setTimeout(() => {
+      this.getUIContext().animateTo({ duration: RISE_MS, curve: Curve.EaseOut }, () => {
+        this.dropVp = -rise;
+      });
+    }, RECOIL_MS + FALL_MS);
+    const t3: number = setTimeout(() => {
+      this.getUIContext().animateTo({ duration: SETTLE_MS, curve: Curve.EaseInOut }, () => {
+        this.dropVp = 0;
+      });
+    }, RECOIL_MS + FALL_MS + RISE_MS);
+    this.timers.push(t1);
+    this.timers.push(t2);
+    this.timers.push(t3);
   }
 
-  /** 链座（不随摆动；做旧黄铜：底板＋左右耳座＋螺丝＋中央鼓包＋链孔）。 */
+  /** 链座（不随下拉移动；做旧黄铜：底板＋左右耳座＋螺丝＋中央鼓包＋链孔）。 */
   @Builder
   mountView() {
     Stack({ alignContent: Alignment.TopStart }) {
@@ -308,74 +375,77 @@ export struct PullChain26 {
 
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
-      // 静止微摆外壳：与摆动组同一枢轴（挂点链孔）。
+      // 链绳＋珠链＋吊环＋球＋热区（不再挂钟摆／微摆外壳，静止后零动画）。
       Stack({ alignContent: Alignment.TopStart }) {
-        // 摆动组：链绳＋珠链＋吊环＋球＋热区。
-        Stack({ alignContent: Alignment.TopStart }) {
-          Column().width(1.2 * this.sx).height(this.chainLen())
-            .backgroundColor('#4e3d1b')
-            .position({ x: this.groupW() / 2 - 0.6 * this.sx, y: 0 })
-          ForEach(this.beads(), (i: number) => {
-            Column()
-              .width(this.beadD()).height(this.beadD())
-              .linearGradient({
-                direction: GradientDirection.Bottom,
-                colors: [['#f3dda0', 0.0], [BRASS_HI, 0.35], [BRASS, 0.72], ['#5d471d', 1.0]],
-              })
-              .borderRadius(this.beadD() / 2)
-              .position({ x: this.groupW() / 2 - this.beadD() / 2, y: i * this.pitch() })
-          }, (i: number) => 'bead' + i.toString())
-          // 吊环：上半弧露在球顶之上（球后画，会盖住环的下半）。
-          Column().width(11 * this.sx).height(11 * this.sx)
-            .borderRadius(6 * this.sx)
-            .border({ width: 1.6, color: BRASS_HI })
-            .backgroundColor('#00000000')
-            .position({ x: this.groupW() / 2 - 5.5 * this.sx, y: this.chainLen() - 6 * this.sy })
+        // 绳段：逐段连接相邻节点；静止／下拉是直线，松垮时随节点横向偏移成 S 形。
+        ForEach(this.beads(), (i: number) => {
           Column()
-            .width(this.ballD()).height(this.ballD())
+            .width(1.2 * this.sx)
+            .height(this.segLen(i))
+            .backgroundColor('#4e3d1b')
+            .position({ x: this.pointX(i) - 0.6 * this.sx, y: this.pointY(i) })
+            .rotate({ angle: this.segDeg(i), centerX: 0.6 * this.sx, centerY: 0 })
+            .hitTestBehavior(HitTestMode.None)
+        }, (i: number) => 'seg' + i.toString())
+        ForEach(this.beads(), (i: number) => {
+          Column()
+            .width(this.beadD()).height(this.beadD())
             .linearGradient({
               direction: GradientDirection.Bottom,
-              colors: [['#f7e2ad', 0.0], ['#d9b471', 0.28], [BRASS, 0.55], ['#7a5c28', 0.82], ['#4e3a17', 1.0]],
+              colors: [['#f3dda0', 0.0], [BRASS_HI, 0.35], [BRASS, 0.72], ['#5d471d', 1.0]],
             })
-            .borderRadius(this.ballD() / 2)
-            .shadow({ radius: 9, color: '#00000073', offsetX: 2, offsetY: 3 })
-            .position({ x: this.groupW() / 2 - this.ballD() / 2, y: this.chainLen() })
-          Column().width(this.ballD() * 0.3).height(this.ballD() * 0.22)
-            .backgroundColor('#fff4d2').opacity(0.55)
-            .borderRadius(this.ballD() * 0.15)
-            .position({
-              x: this.groupW() / 2 - this.ballD() * 0.28,
-              y: this.chainLen() + this.ballD() * 0.16,
-            })
+            .borderRadius(this.beadD() / 2)
+            .position({ x: this.pointX(i) - this.beadD() / 2, y: this.pointY(i) })
             .hitTestBehavior(HitTestMode.None)
-          // 热区 ≥44×44（任务书）；id 同时作引导锚点（typewriter 第 1 步）。
-          Stack()
-            .width(this.hitSize()).height(this.hitSize())
-            .backgroundColor('#00000000')
-            .borderRadius(this.hitSize() / 2)
-            .position({
-              x: this.groupW() / 2 - this.hitSize() / 2,
-              y: this.ballCenterY() - this.hitSize() / 2,
-            })
-            .id('typewriter__pullchain')
-            .accessibilityText(this.lightOn ? '拉链灯开关 已开' : '拉链灯开关 已关')
-            .accessibilityLevel('yes')
-            .onClick(() => { this.onBallTap(); })
-            .gesture(
-              PanGesture({ fingers: 1, distance: 2 })
-                .onActionStart(() => { this.onBallDown(); })
-                .onActionUpdate((e: GestureEvent) => { this.onBallMove(e.offsetX, e.offsetY); })
-                .onActionEnd(() => { this.onBallUp(); })
-                .onActionCancel(() => { this.onBallUp(); })
-            )
-        }
-        .width(this.groupW()).height(this.groupH())
-        .position({ x: this.groupX(), y: this.mountBottom() })
-        .rotate({ angle: this.swingDeg, centerX: this.groupW() / 2, centerY: 0 })
+        }, (i: number) => 'bead' + i.toString())
+        // 吊环：上半弧露在球顶之上（球后画，会盖住环的下半）。
+        Column().width(11 * this.sx).height(11 * this.sx)
+          .borderRadius(6 * this.sx)
+          .border({ width: 1.6, color: BRASS_HI })
+          .backgroundColor('#00000000')
+          .position({ x: this.groupW() / 2 - 5.5 * this.sx, y: this.chainLen() - 6 * this.sy })
+          .hitTestBehavior(HitTestMode.None)
+        Column()
+          .width(this.ballD()).height(this.ballD())
+          .linearGradient({
+            direction: GradientDirection.Bottom,
+            colors: [['#f7e2ad', 0.0], ['#d9b471', 0.28], [BRASS, 0.55], ['#7a5c28', 0.82], ['#4e3a17', 1.0]],
+          })
+          .borderRadius(this.ballD() / 2)
+          .shadow({ radius: 9, color: '#00000073', offsetX: 2, offsetY: 3 })
+          .position({ x: this.groupW() / 2 - this.ballD() / 2, y: this.chainLen() })
+          .hitTestBehavior(HitTestMode.None)
+        Column().width(this.ballD() * 0.3).height(this.ballD() * 0.22)
+          .backgroundColor('#fff4d2').opacity(0.55)
+          .borderRadius(this.ballD() * 0.15)
+          .position({
+            x: this.groupW() / 2 - this.ballD() * 0.28,
+            y: this.chainLen() + this.ballD() * 0.16,
+          })
+          .hitTestBehavior(HitTestMode.None)
+        // 热区 ≥44×44（任务书）；id 同时作引导锚点（typewriter 第 1 步）。
+        Stack()
+          .width(this.hitSize()).height(this.hitSize())
+          .backgroundColor('#00000000')
+          .borderRadius(this.hitSize() / 2)
+          .position({
+            x: this.groupW() / 2 - this.hitSize() / 2,
+            y: this.ballCenterY() - this.hitSize() / 2,
+          })
+          .id('typewriter__pullchain')
+          .accessibilityText(this.lightOn ? '拉链灯开关 已开' : '拉链灯开关 已关')
+          .accessibilityLevel('yes')
+          .onClick(() => { this.onBallTap(); })
+          .gesture(
+            PanGesture({ fingers: 1, distance: 2 })
+              .onActionStart(() => { this.onBallDown(); })
+              .onActionUpdate((e: GestureEvent) => { this.onBallMove(e.offsetY); })
+              .onActionEnd(() => { this.onBallUp(); })
+              .onActionCancel(() => { this.onBallUp(); })
+          )
       }
-      .width('100%').height('100%')
-      .rotate({ angle: this.idleDeg, centerX: this.mountXVp, centerY: this.mountBottom() })
-      .hitTestBehavior(HitTestMode.Transparent)
+      .width(this.groupW()).height(this.groupH())
+      .position({ x: this.groupX(), y: this.mountBottom() })
 
       this.mountView()
     }
