@@ -1,0 +1,63 @@
+== tablet: .worktmp/old_3578.png vs docs/shots/4069_1920s_gate_tablet_still_a.png
+  size=1600x2560  >30 px=204210 (4.986%)  max=233
+  bbox x33..1566 y53..2286
+  comp px=147490 y509-892 x208-1023
+  comp px=28682 y143-849 x49-216
+  comp px=19759 y936-1063 x96-615
+  comp px=3624 y905-934 x33-1216
+  comp px=497 y60-86 x181-209
+  comp px=321 y59-80 x142-166
+  comp px=211 y53-87 x136-170
+  comp px=122 y936-936 x998-1119
+  keyboard    >30= 0.102%
+  frame_left  >30= 0.683%
+  frame_mid   >30= 0.097%
+  frame_right >30= 0.011%
+  overlay -> diff_tablet_old3578_vs_new.png
+== phone: .worktmp/old_3579.png vs docs/shots/4071_1920s_gate_phone_still_a.png
+  size=1224x2776  >30 px=162242 (4.775%)  max=255
+  bbox x4..1197 y66..2607
+  comp px=126043 y637-1056 x160-783
+  comp px=12087 y320-887 x66-156
+  comp px=8760 y155-318 x39-164
+  comp px=4580 y66-114 x309-428
+  comp px=2281 y66-114 x178-235
+  comp px=2111 y67-113 x248-300
+  comp px=1116 y1114-1117 x80-840
+  comp px=840 y1112-1114 x280-647
+  keyboard    >30= 0.133%
+  frame_left  >30= 0.368%
+  frame_mid   >30= 0.714%
+  frame_right >30= 0.058%
+  overlay -> diff_phone_old3579_vs_new.png
+== tablet: docs/shots/4022_w3_before_tablet_typewriter_empty.png vs docs/shots/4069_1920s_gate_tablet_still_a.png
+  size=1600x2560  >30 px=210735 (5.145%)  max=255
+  bbox x31..1459 y53..1071
+  comp px=153645 y501-892 x200-1007
+  comp px=28749 y143-849 x50-216
+  comp px=20775 y936-1071 x224-602
+  comp px=3073 y922-925 x207-1007
+  comp px=1166 y53-88 x135-170
+  comp px=1070 y54-87 x178-212
+  comp px=980 y54-86 x222-255
+  keyboard    >30= 0.000%
+  frame_left  >30= 0.833%
+  frame_mid   >30= 0.000%
+  frame_right >30= 0.000%
+  overlay -> diff_tablet_prepullchain_vs_new.png
+== phone: docs/shots/4030_w3_before_phone_typewriter_empty.png vs docs/shots/4071_1920s_gate_phone_still_a.png
+  size=1224x2776  >30 px=154504 (4.547%)  max=227
+  bbox x39..1151 y69..1139
+  comp px=143107 y320-1044 x66-775
+  comp px=8742 y155-319 x39-164
+  comp px=912 y1112-1116 x296-639
+  comp px=215 y1132-1132 x343-557
+  comp px=168 y629-631 x440-495
+  comp px=112 y1135-1135 x408-519
+  comp px=101 y74-104 x62-67
+  comp px=100 y83-106 x44-53
+  keyboard    >30= 0.000%
+  frame_left  >30= 0.128%
+  frame_mid   >30= 0.377%
+  frame_right >30= 0.000%
+  overlay -> diff_phone_prepullchain_vs_new.png
