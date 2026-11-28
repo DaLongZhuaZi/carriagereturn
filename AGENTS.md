@@ -166,3 +166,18 @@
   亮度接近 0 或 dump 只剩锁屏内容 → 先唤醒再开工，不许在黑屏上点按（点了也不生效，会误判成产品缺陷）。
 - 设备重启或长时间空闲后 override 会失效，重跑这三条即可。
 - **持久层（2026-11-26 修复批 F1 设并验证）**：平板系统「休眠」已设为「永不」（设置 → 显示和亮度 → 屏幕 → 休眠 → 永不，原值「10 分钟后」），重启后仍生效；验证：撤销命令行覆盖后静置 11 分 38 秒仍 `powerStatus=POWER_STATUS_ON`。每批动手前仍先按上条检查亮屏，`power-shell timeout` 只作会话级兜底。
+
+## 工作目录与 worktree（铁律，2026-11-25 用户定）
+- bot/agent 的 home 会话跑在自己的文件夹工作区，不绑项目文件夹；每次动手前先 cd 到绝对路径的项目目录/worktree，用 pwd 与 git 根目录核对，确认无误再动；只在项目目录内改文件。
+- worktree 一律放在项目文件夹内嵌套路径（`D:\HarmonyAPP\carriagereturn\.worktrees\<slug>`），不放 C 盘、不放 D 盘根顶层；合 main 后立即删。
+- 临时目录尽可能控制在项目文件夹内。
+
+## 验真流程（2026-11-28 定）
+- 每批交付前 bot 在 TX_2 上自验：全套件、量测、截图，写进 REPORT.md 一并交付；验收以截图为准（见中文输入 §17.4 识屏验收铁律）。
+- 核查链 ①–⑤（双机功能／功能完备性／体验优化／观感统一／性能与质量）是本仓的验收框架；执行端做活不自评，验真与合 main 由 Kit 做。
+- 任务书验收只写“做到什么算过”，证据抓不到用替代证据＋如实报缺；只有编译不过、设备离线、包装不上才算阻塞。
+
+## CI 镜像与 agy 额度（铁律）
+- 构建/CI 走 harmonyos-ci 镜像，当前用 `api26r`（API 26 正式版，SDK 26.0.0.821）；`api26` 是旧 Beta1 标签。镜像构建与维护统一由 harmonyos-ci 仓库负责。
+- agy 额度铁律（2026-11-29 用户令，GitHub issue google-antigravity/antigravity-cli#1890 验真）：agy 从 1.5.17 起，任何自定义 Agent 都按 4 倍烧 Gemini 周额度＋5 小时额度（`--agent`、插件自定义 Agent、原生 Agent 拉起的自定义 subagent 全算）；默认 Agent（`agy acp` 不加 `--agent`）仍是 1 倍。以后所有 agy/Antigravity 活都用默认 Agent，不加 `--agent`、不定义 `.agents/agents/*.md`、不拉自定义 subagent。
+- 本文件 AGENTS.md 是项目指令唯一来源，不用另建 GEMINI.md；AGENTS.md 本身不是自定义 Agent 定义，不触发 4 倍。
