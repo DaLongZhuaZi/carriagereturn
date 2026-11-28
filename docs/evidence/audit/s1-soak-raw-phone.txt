@@ -1,0 +1,548 @@
+[20:16:20] ===== S1 soak phone start; year=2026 tz=+0800 dry=False =====
+[20:16:31] COLD boot t0=1795868187096 aaRet=1795868187322 firstFrame=1795868187954 delta=858ms
+
+----- cold boot @ 2026-11-28 20:16:31 -----
+11-28 20:16:27.954  4353 32402 I C04202/com.ohos.sceneboard/WMSMain: NotifyCompleteFirstFrameDrawing:  id: 763, app info: [com.dlzz.carriagereturn entry EntryAbility]
+[20:16:31] boot pid=32303 cold=858ms
+[20:16:34] warmup 300s
+
+----- mem warmup_end pid=32303 @ 2026-11-28 20:21:21 -----
+-------------------------------[memory]-------------------------------
+
+                             Pss         Shared         Shared        Private        Private           Swap        SwapPss           Heap           Heap           Heap 
+                           Total          Clean          Dirty          Clean          Dirty          Total          Total           Size          Alloc           Free 
+                          ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB ) 
+                 ------------------------------------------------------------------------------------------------------------------------------------------------------
+               GL              0              0              0              0              0              0              0              0              0              0 
+            Graph           9600              0              0              0           9600              0              0              0              0              0 
+      ark ts heap          83398           3536              0          83180              0           3864            504              0              0              0 
+arkts-static heap              0              0              0              0              0            356              8              0              0              0 
+            guard              0              0              0              0              0              0              0              0              0              0 
+      native heap          60903           8080              0          60056              0          28404            932          95924          93153           5765 
+             .hap           2584             56              0           2556              0              0              0              0              0              0 
+   AnonPage other           2805            412              0           2760              0           5996            128              0              0              0 
+            stack            924              0              0            924              0              0              0              0              0              0 
+              .db             64              0              0             64              0              0              0              0              0              0 
+              .so          11041          61580           5100           2256           2692          30616            728              0              0              0 
+              dev             14              0            244             12              0              0              0              0              0              0 
+             .ttf            224           1096              0              8              0              0              0              0              0              0 
+   arkweb-pa heap              0              0              0              0              0            120              4              0              0              0 
+   FilePage other          76794           1924           1172            128          76072           4292            129              0              0              0 
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+            Total         250784          76684           6516         151944          88364          73648           2433          95924          93153           5765 
+
+native heap:
+  jemalloc meta:          1618             92              0           1612              0            400             14              0              0              0 
+  jemalloc heap:         57441           3236              0          57052              0          27712            917              0              0              0 
+       brk heap:          1812           4752              0           1360              0            292              1              0              0              0 
+      musl heap:            32              0              0             32              0              0              0              0              0              0 
+
+Purgeable:
+        PurgSum:0 kB
+        PurgPin:0 kB
+
+DMA:
+            Dma:9600 kB
+
+Ashmem:
+Total Ashmem:76932 kB
+
+----- hitchs warmup_end @ 2026-11-28 20:21:21 -----
+-------------------------------[ability]-------------------------------
+
+
+----------------------------------RenderService----------------------------------
+
+-- The recently window hitchs records info of screens:
+
+
+ window [com.dlzz.carriagereturn0] Id[6463925780482]:
+more than 66 ms       0
+more than 33 ms       0
+more than 16.67 ms    0
+
+-----RSProcessDump-----
+
+RSProcessDump pid:1505 screenId:8589934591
+[20:21:21] SAMPLE warmup_end pid=32303 pss=250784KB arkts=83398KB(alloc=0) native=60903KB graph=9600KB hitchs=0/0/0
+
+----- mem t05 pid=32303 @ 2026-11-28 20:26:21 -----
+-------------------------------[memory]-------------------------------
+
+                             Pss         Shared         Shared        Private        Private           Swap        SwapPss           Heap           Heap           Heap 
+                           Total          Clean          Dirty          Clean          Dirty          Total          Total           Size          Alloc           Free 
+                          ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB ) 
+                 ------------------------------------------------------------------------------------------------------------------------------------------------------
+               GL              0              0              0              0              0              0              0              0              0              0 
+            Graph           9600              0              0              0           9600              0              0              0              0              0 
+      ark ts heap          91582           3868              0          91356              0           3256            433              0              0              0 
+arkts-static heap              0              0              0              0              0            356             11              0              0              0 
+            guard              0              0              0              0              0              0              0              0              0              0 
+      native heap          61125           8236              0          60256              0          28176            933          96052          93280           5919 
+             .hap           2584             56              0           2556              0              0              0              0              0              0 
+   AnonPage other           2837            416              0           2792              0           5992            133              0              0              0 
+            stack            940              0              0            940              0              0              0              0              0              0 
+              .db             64              0              0             64              0              0              0              0              0              0 
+              .so          11204          63400           5104           2256           2692          30612            764              0              0              0 
+              dev             14              0            244             12              0              0              0              0              0              0 
+             .ttf            224           1096              0              8              0              0              0              0              0              0 
+   arkweb-pa heap              0              0              0              0              0            120              4              0              0              0 
+   FilePage other          76801           2184           1188            128          76060           4292            134              0              0              0 
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+            Total         259387          79256           6536         160368          88352          72804           2412          96052          93280           5919 
+
+native heap:
+  jemalloc meta:          1626             92              0           1620              0            396             15              0              0              0 
+  jemalloc heap:         57655           3392              0          57244              0          27488            917              0              0              0 
+       brk heap:          1812           4752              0           1360              0            292              1              0              0              0 
+      musl heap:            32              0              0             32              0              0              0              0              0              0 
+
+Purgeable:
+        PurgSum:0 kB
+        PurgPin:0 kB
+
+DMA:
+            Dma:9600 kB
+
+Ashmem:
+Total Ashmem:76932 kB
+
+----- hitchs t05 @ 2026-11-28 20:26:21 -----
+-------------------------------[ability]-------------------------------
+
+
+----------------------------------RenderService----------------------------------
+
+-- The recently window hitchs records info of screens:
+
+
+ window [com.dlzz.carriagereturn0] Id[6463925780482]:
+more than 66 ms       0
+more than 33 ms       0
+more than 16.67 ms    0
+
+-----RSProcessDump-----
+
+RSProcessDump pid:1505 screenId:8589934591
+[20:26:21] SAMPLE t05 pid=32303 pss=259387KB arkts=91582KB(alloc=0) native=61125KB graph=9600KB hitchs=0/0/0
+[20:26:21] ===== ACTIVITY 1 start =====
+[20:26:22] [state] home
+[20:26:26] [state] after start -> typewriter
+[20:27:40] [activity] typed 100 chars via (325, 2471) in 71.8s
+[20:27:45] [activity] paper change at (424, 1593)
+[20:29:29] [activity] 20 page roundtrips in 103.9s
+[20:29:31] [state] typewriter
+[20:29:34] [state] home
+[20:29:42] [activity] machine 1950s -> 1960s (caps=[('1920s', '#FF241C16'), ('1930s', '#FF241C16'), ('1950s', '#FF2E2620'), ('1960s', '#FF241C16'), ('2020s', '#FF241C16'), ('1920s', '#00000000'), ('1930s', '#00000000'), ('1950s', '#00000000'), ('1960s', '#00000000'), ('2020s', '#00000000')])
+[20:29:45] [state] home
+[20:29:49] [state] after start -> typewriter
+[20:29:49] ===== ACTIVITY 1 done ok=True in 208.4s =====
+[20:29:53] [foreground] typewriter ids=True -> True
+
+----- mem t10 pid=32303 @ 2026-11-28 20:31:21 -----
+-------------------------------[memory]-------------------------------
+
+                             Pss         Shared         Shared        Private        Private           Swap        SwapPss           Heap           Heap           Heap 
+                           Total          Clean          Dirty          Clean          Dirty          Total          Total           Size          Alloc           Free 
+                          ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB ) 
+                 ------------------------------------------------------------------------------------------------------------------------------------------------------
+               GL           1248              0              0              0           1248              0              0              0              0              0 
+            Graph          35832              0              0              0          35832              0              0              0              0              0 
+      ark ts heap          73960           6744              0          73660              0             40              0              0              0              0 
+arkts-static heap              0              0              0              0              0            356              8              0              0              0 
+            guard              0              0              0              0              0              0              0              0              0              0 
+      native heap          96513           8552              0          95628              0          27444            855         131984         122044           9259 
+             .hap           2672              0              0           2672              0              0              0              0              0              0 
+   AnonPage other           3985            440              0           3932              0           5920            126              0              0              0 
+            stack           1348              0              0           1348              0              0              0              0              0              0 
+              .db             64              0              0             64              0              0              0              0              0              0 
+              .so          15882          98448           5612           2784           2828          29980            710              0              0              0 
+              dev             15              0            404             12              0              0              0              0              0              0 
+             .ttf           2441           7400              0            764              0              0              0              0              0              0 
+   arkweb-pa heap              0              0              0              0              0            120              4              0              0              0 
+   FilePage other          65243           3444          25628            708          51388           4292            129              0              0              0 
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+            Total         301035         125028          31644         181572          91296          68152           1832         131984         122044           9259 
+
+native heap:
+  jemalloc meta:          2784             84              0           2780              0            324             11              0              0              0 
+  jemalloc heap:         91861           3716              0          91432              0          26828            843              0              0              0 
+       brk heap:          1836           4752              0           1384              0            292              1              0              0              0 
+      musl heap:            32              0              0             32              0              0              0              0              0              0 
+
+Purgeable:
+        PurgSum:0 kB
+        PurgPin:0 kB
+
+DMA:
+            Dma:35832 kB
+
+Ashmem:
+Total Ashmem:76680 kB
+
+----- hitchs t10 @ 2026-11-28 20:31:21 -----
+-------------------------------[ability]-------------------------------
+
+
+----------------------------------RenderService----------------------------------
+
+-- The recently window hitchs records info of screens:
+
+
+ window [com.dlzz.carriagereturn0] Id[6463925780482]:
+more than 66 ms       0
+more than 33 ms       0
+more than 16.67 ms    0
+
+-----RSProcessDump-----
+
+RSProcessDump pid:1505 screenId:8589934591
+[20:31:21] SAMPLE t10 pid=32303 pss=301035KB arkts=73960KB(alloc=0) native=96513KB graph=35832KB hitchs=0/0/0
+[20:31:21] ===== ACTIVITY 2 start =====
+[20:31:23] [state] typewriter
+[20:32:37] [activity] typed 100 chars via (325, 2467) in 71.6s
+[20:32:41] [activity] paper change at (424, 1593)
+[20:34:27] [activity] 20 page roundtrips in 106.0s
+[20:34:29] [state] typewriter
+[20:34:33] [state] home
+[20:34:41] [activity] machine 1960s -> 2020s (caps=[('1920s', '#FF241C16'), ('1930s', '#FF241C16'), ('1950s', '#FF241C16'), ('1960s', '#FF2E2620'), ('2020s', '#FF241C16'), ('1920s', '#00000000'), ('1930s', '#00000000'), ('1950s', '#00000000'), ('1960s', '#00000000'), ('2020s', '#00000000')])
+[20:34:44] [state] home
+[20:34:48] [state] after start -> typewriter
+[20:34:48] ===== ACTIVITY 2 done ok=True in 207.5s =====
+[20:34:52] [foreground] typewriter ids=True -> True
+
+----- mem t15 pid=32303 @ 2026-11-28 20:36:21 -----
+-------------------------------[memory]-------------------------------
+
+                             Pss         Shared         Shared        Private        Private           Swap        SwapPss           Heap           Heap           Heap 
+                           Total          Clean          Dirty          Clean          Dirty          Total          Total           Size          Alloc           Free 
+                          ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB ) 
+                 ------------------------------------------------------------------------------------------------------------------------------------------------------
+               GL           3296              0              0              0           3296              0              0              0              0              0 
+            Graph          35832              0              0              0          35832              0              0              0              0              0 
+      ark ts heap          76042           6744              0          75736              0             40              0              0              0              0 
+arkts-static heap              0              0              0              0              0            356              8              0              0              0 
+            guard              0              0              0              0              0              0              0              0              0              0 
+      native heap         102966           8564              0         102136              0          27420            853         138484         128521          11095 
+             .hap           2760              0              0           2760              0              0              0              0              0              0 
+   AnonPage other           3934            440              0           3884              0           5920            126              0              0              0 
+            stack           1548              0              0           1548              0              0              0              0              0              0 
+              .db             64              0              0             64              0              0              0              0              0              0 
+              .so          15975          98836           5612           2784           2828          29980            710              0              0              0 
+              dev             15              0            404             12              0              0              0              0              0              0 
+             .ttf           2622           8200              0            768              0              0              0              0              0              0 
+   arkweb-pa heap              0              0              0              0              0            120              4              0              0              0 
+   FilePage other          65977           3544          25620            712          52108           4292            129              0              0              0 
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+            Total         312861         126328          31636         190404          94064          68128           1830         138484         128521          11095 
+
+native heap:
+  jemalloc meta:          2808             84              0           2804              0            320             11              0              0              0 
+  jemalloc heap:         98344           3728              0          97916              0          26808            841              0              0              0 
+       brk heap:          1782           4752              0           1384              0            292              1              0              0              0 
+      musl heap:            32              0              0             32              0              0              0              0              0              0 
+
+Purgeable:
+        PurgSum:0 kB
+        PurgPin:0 kB
+
+DMA:
+            Dma:35832 kB
+
+Ashmem:
+Total Ashmem:77416 kB
+
+----- hitchs t15 @ 2026-11-28 20:36:21 -----
+-------------------------------[ability]-------------------------------
+
+
+----------------------------------RenderService----------------------------------
+
+-- The recently window hitchs records info of screens:
+
+
+ window [com.dlzz.carriagereturn0] Id[6463925780482]:
+more than 66 ms       0
+more than 33 ms       0
+more than 16.67 ms    0
+
+-----RSProcessDump-----
+
+RSProcessDump pid:1505 screenId:8589934591
+[20:36:21] SAMPLE t15 pid=32303 pss=312861KB arkts=76042KB(alloc=0) native=102966KB graph=35832KB hitchs=0/0/0
+[20:36:21] ===== ACTIVITY 3 start =====
+[20:36:23] [state] typewriter
+[20:37:39] [activity] typed 100 chars via (325, 2472) in 74.1s
+[20:37:44] [activity] paper change at (424, 1593)
+[20:39:32] [activity] 20 page roundtrips in 108.0s
+[20:39:34] [state] typewriter
+[20:39:38] [state] home
+[20:39:46] [activity] machine 2020s -> 1920s (caps=[('1920s', '#FF241C16'), ('1930s', '#FF241C16'), ('1950s', '#FF241C16'), ('1960s', '#FF241C16'), ('2020s', '#FF2E2620'), ('1920s', '#00000000'), ('1930s', '#00000000'), ('1950s', '#00000000'), ('1960s', '#00000000'), ('2020s', '#00000000')])
+[20:39:49] [state] home
+[20:39:53] [state] after start -> typewriter
+[20:39:53] ===== ACTIVITY 3 done ok=True in 212.5s =====
+[20:39:58] [foreground] typewriter ids=True -> True
+
+----- mem t20 pid=32303 @ 2026-11-28 20:41:21 -----
+-------------------------------[memory]-------------------------------
+
+                             Pss         Shared         Shared        Private        Private           Swap        SwapPss           Heap           Heap           Heap 
+                           Total          Clean          Dirty          Clean          Dirty          Total          Total           Size          Alloc           Free 
+                          ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB ) 
+                 ------------------------------------------------------------------------------------------------------------------------------------------------------
+               GL           1248              0              0              0           1248              0              0              0              0              0 
+            Graph          35832              0              0              0          35832              0              0              0              0              0 
+      ark ts heap          74484           6744              0          74184              0             40              0              0              0              0 
+arkts-static heap              0              0              0              0              0            356              8              0              0              0 
+            guard              0              0              0              0              0              0              0              0              0              0 
+      native heap         107791           8580              0         106900              0          27408            852         143396         133524          11903 
+             .hap           2760              0              0           2760              0              0              0              0              0              0 
+   AnonPage other           4089            440              0           4036              0           5920            126              0              0              0 
+            stack           1672              0              0           1672              0              0              0              0              0              0 
+              .db             64              0              0             64              0              0              0              0              0              0 
+              .so          15918          98828           5612           2784           2828          29980            710              0              0              0 
+              dev             15              0            404             12              0              0              0              0              0              0 
+             .ttf           2622           8200              0            768              0              0              0              0              0              0 
+   arkweb-pa heap              0              0              0              0              0            120              4              0              0              0 
+   FilePage other          66455           3544          25620            712          52584           4292            129              0              0              0 
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+            Total         314779         126336          31636         193892          92492          68116           1829         143396         133524          11903 
+
+native heap:
+  jemalloc meta:          2824             84              0           2820              0            320             11              0              0              0 
+  jemalloc heap:        103099           3744              0         102664              0          26796            840              0              0              0 
+       brk heap:          1836           4752              0           1384              0            292              1              0              0              0 
+      musl heap:            32              0              0             32              0              0              0              0              0              0 
+
+Purgeable:
+        PurgSum:0 kB
+        PurgPin:0 kB
+
+DMA:
+            Dma:35832 kB
+
+Ashmem:
+Total Ashmem:77892 kB
+
+----- hitchs t20 @ 2026-11-28 20:41:21 -----
+-------------------------------[ability]-------------------------------
+
+
+----------------------------------RenderService----------------------------------
+
+-- The recently window hitchs records info of screens:
+
+
+ window [com.dlzz.carriagereturn0] Id[6463925780482]:
+more than 66 ms       0
+more than 33 ms       0
+more than 16.67 ms    0
+
+-----RSProcessDump-----
+
+RSProcessDump pid:1505 screenId:8589934591
+[20:41:21] SAMPLE t20 pid=32303 pss=314779KB arkts=74484KB(alloc=0) native=107791KB graph=35832KB hitchs=0/0/0
+[20:41:21] ===== ACTIVITY 4 start =====
+[20:41:23] [state] typewriter
+[20:42:42] [activity] typed 100 chars via (325, 2458) in 76.4s
+[20:42:47] [activity] paper change at (424, 1593)
+[20:44:34] [activity] 20 page roundtrips in 107.2s
+[20:44:36] [state] typewriter
+[20:44:40] [state] home
+[20:44:47] [activity] machine 1920s -> 1930s (caps=[('1920s', '#FF2E2620'), ('1930s', '#FF241C16'), ('1950s', '#FF241C16'), ('1960s', '#FF241C16'), ('2020s', '#FF241C16'), ('1920s', '#00000000'), ('1930s', '#00000000'), ('1950s', '#00000000'), ('1960s', '#00000000'), ('2020s', '#00000000')])
+[20:44:51] [state] home
+[20:44:55] [state] after start -> typewriter
+[20:44:55] ===== ACTIVITY 4 done ok=True in 213.9s =====
+[20:44:59] [foreground] typewriter ids=True -> True
+
+----- mem t25 pid=32303 @ 2026-11-28 20:46:21 -----
+-------------------------------[memory]-------------------------------
+
+                             Pss         Shared         Shared        Private        Private           Swap        SwapPss           Heap           Heap           Heap 
+                           Total          Clean          Dirty          Clean          Dirty          Total          Total           Size          Alloc           Free 
+                          ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB ) 
+                 ------------------------------------------------------------------------------------------------------------------------------------------------------
+               GL           3296              0              0              0           3296              0              0              0              0              0 
+            Graph          35832              0              0              0          35832              0              0              0              0              0 
+      ark ts heap          74234           6724              0          73944              0             40              0              0              0              0 
+arkts-static heap              0              0              0              0              0            356              8              0              0              0 
+            guard              0              0              0              0              0              0              0              0              0              0 
+      native heap         100779           8572              0          99892              0          27404            852         135860         126085          11262 
+             .hap           2760              0              0           2760              0              0              0              0              0              0 
+   AnonPage other           3689            440              0           3636              0           5920            126              0              0              0 
+            stack           1444              0              0           1444              0              0              0              0              0              0 
+              .db             64              0              0             64              0              0              0              0              0              0 
+              .so          15846          98880           5612           2852           2828          29980            710              0              0              0 
+              dev             15              0            404             12              0              0              0              0              0              0 
+             .ttf           2656           8324              0            772              0              0              0              0              0              0 
+   arkweb-pa heap              0              0              0              0              0            120              4              0              0              0 
+   FilePage other          65463           3544          25620            712          51592           4292            129              0              0              0 
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+            Total         307907         126484          31636         186088          93548          68112           1829         135860         126085          11262 
+
+native heap:
+  jemalloc meta:          2828             84              0           2824              0            320             11              0              0              0 
+  jemalloc heap:         96083           3736              0          95652              0          26792            840              0              0              0 
+       brk heap:          1836           4752              0           1384              0            292              1              0              0              0 
+      musl heap:            32              0              0             32              0              0              0              0              0              0 
+
+Purgeable:
+        PurgSum:0 kB
+        PurgPin:0 kB
+
+DMA:
+            Dma:35832 kB
+
+Ashmem:
+Total Ashmem:76900 kB
+
+----- hitchs t25 @ 2026-11-28 20:46:21 -----
+-------------------------------[ability]-------------------------------
+
+
+----------------------------------RenderService----------------------------------
+
+-- The recently window hitchs records info of screens:
+
+
+ window [com.dlzz.carriagereturn0] Id[6463925780482]:
+more than 66 ms       0
+more than 33 ms       0
+more than 16.67 ms    0
+
+-----RSProcessDump-----
+
+RSProcessDump pid:1505 screenId:8589934591
+[20:46:21] SAMPLE t25 pid=32303 pss=307907KB arkts=74234KB(alloc=0) native=100779KB graph=35832KB hitchs=0/0/0
+[20:46:21] ===== ACTIVITY 5 start =====
+[20:46:23] [state] typewriter
+[20:47:42] [activity] typed 100 chars via (325, 2462) in 77.0s
+[20:47:48] [activity] paper change at (424, 1593)
+[20:49:34] [activity] 20 page roundtrips in 106.8s
+[20:49:36] [state] typewriter
+[20:49:40] [state] home
+[20:49:48] [activity] machine 1930s -> 1950s (caps=[('1920s', '#FF241C16'), ('1930s', '#FF2E2620'), ('1950s', '#FF241C16'), ('1960s', '#FF241C16'), ('2020s', '#FF241C16'), ('1920s', '#00000000'), ('1930s', '#00000000'), ('1950s', '#00000000'), ('1960s', '#00000000'), ('2020s', '#00000000')])
+[20:49:51] [state] home
+[20:49:55] [state] after start -> typewriter
+[20:49:55] ===== ACTIVITY 5 done ok=True in 214.3s =====
+[20:49:59] [foreground] typewriter ids=True -> True
+
+----- mem t30 pid=32303 @ 2026-11-28 20:50:01 -----
+-------------------------------[memory]-------------------------------
+
+                             Pss         Shared         Shared        Private        Private           Swap        SwapPss           Heap           Heap           Heap 
+                           Total          Clean          Dirty          Clean          Dirty          Total          Total           Size          Alloc           Free 
+                          ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB )         ( kB ) 
+                 ------------------------------------------------------------------------------------------------------------------------------------------------------
+               GL           1248              0              0              0           1248              0              0              0              0              0 
+            Graph          35832              0              0              0          35832              0              0              0              0              0 
+      ark ts heap          77082           6724              0          76780              0             40              0              0              0              0 
+arkts-static heap              0              0              0              0              0            356             11              0              0              0 
+            guard              0              0              0              0              0              0              0              0              0              0 
+      native heap         103199           8568              0         102304              0          27404            880         138484         128860          13328 
+             .hap           2760              0              0           2760              0              0              0              0              0              0 
+   AnonPage other           3953            440              0           3900              0           5920            131              0              0              0 
+            stack           1564              0              0           1564              0              0              0              0              0              0 
+              .db             64              0              0             64              0              0              0              0              0              0 
+              .so          16042          98972           5612           2824           2828          29980            750              0              0              0 
+              dev             15              0            404             12              0              0              0              0              0              0 
+             .ttf           2656           8324              0            772              0              0              0              0              0              0 
+   arkweb-pa heap              0              0              0              0              0            120              4              0              0              0 
+   FilePage other          65522           3544          25620            712          51648           4292            134              0              0              0 
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+            Total         311847         126572          31636         191692          91556          68112           1910         138484         128860          13328 
+
+native heap:
+  jemalloc meta:          2833             84              0           2828              0            320             11              0              0              0 
+  jemalloc heap:         98498           3732              0          98060              0          26792            868              0              0              0 
+       brk heap:          1836           4752              0           1384              0            292              1              0              0              0 
+      musl heap:            32              0              0             32              0              0              0              0              0              0 
+
+Purgeable:
+        PurgSum:0 kB
+        PurgPin:0 kB
+
+DMA:
+            Dma:35832 kB
+
+Ashmem:
+Total Ashmem:76956 kB
+
+----- hitchs t30 @ 2026-11-28 20:50:01 -----
+-------------------------------[ability]-------------------------------
+
+
+----------------------------------RenderService----------------------------------
+
+-- The recently window hitchs records info of screens:
+
+
+ window [com.dlzz.carriagereturn0] Id[6463925780482]:
+more than 66 ms       0
+more than 33 ms       0
+more than 16.67 ms    0
+
+-----RSProcessDump-----
+
+RSProcessDump pid:1505 screenId:8589934591
+[20:50:01] SAMPLE t30 pid=32303 pss=311847KB arkts=77082KB(alloc=0) native=103199KB graph=35832KB hitchs=0/0/0
+[20:50:01] soak end elapsed=2021.2s pid=32303
+[20:50:13] COLD end1 t0=1795870209523 aaRet=1795870209668 firstFrame=1795870210269 delta=746ms
+
+----- cold end1 @ 2026-11-28 20:50:13 -----
+11-28 20:50:10.269  4353 35691 I C04202/com.ohos.sceneboard/WMSMain: NotifyCompleteFirstFrameDrawing:  id: 763, app info: [com.dlzz.carriagereturn entry EntryAbility]
+[20:50:25] COLD end2 t0=1795870220919 aaRet=1795870221160 firstFrame=1795870221807 delta=888ms
+
+----- cold end2 @ 2026-11-28 20:50:25 -----
+11-28 20:50:21.807  4353 55660 I C04202/com.ohos.sceneboard/WMSMain: NotifyCompleteFirstFrameDrawing:  id: 763, app info: [com.dlzz.carriagereturn entry EntryAbility]
+[20:50:36] COLD end3 t0=1795870232374 aaRet=1795870232612 firstFrame=1795870233185 delta=811ms
+
+----- cold end3 @ 2026-11-28 20:50:36 -----
+11-28 20:50:33.185  4353 55660 I C04202/com.ohos.sceneboard/WMSMain: NotifyCompleteFirstFrameDrawing:  id: 763, app info: [com.dlzz.carriagereturn entry EntryAbility]
+[20:50:36] COLD results [746, 888, 811]
+
+----- final pid check @ 2026-11-28 20:50:36 -----
+55742
+
+----- fault scan @ 2026-11-28 20:50:37 -----
+11-28 20:50:32.881  1217 54381 I C02D66/hiview/XPerf: telemetryModeMonitor: [TelemetryModeMonitor::HandleTelemetryModeInMainThr] telemetry fault is wrong for recording trace
+11-28 20:50:32.887  4353  4519 I C04202/com.ohos.sceneboard/WMSMain: InitSessionPropertyWhenConnect: [id: 763] requestedOrientation: 1, defaultRequestedOrientation: 1, userRequestedOrientation: 1, isWindowLimitsForcible: 0
+11-28 20:50:32.908 55742 55742 I C0420A/com.dlzz.carriagereturn/WMSLife: Create: Window Create success [name:carriagereturn0, id:763], state:1, mode:1, enableDefaultDensity:0, displayId:0
+11-28 20:50:32.946  1428 22185 I C02900/powermgr/PowerLock: P=1128U=7023T=65N=push_manager_service_defaultThread_53630B=TA=RE
+11-28 20:50:32.972  1526  6994 I C0140D/display_engine_service/DE N DA: [a92abbce18e1d5c 0 0]D ConfigureGmpGamDegam<188>: FEATURE_GMP(3) input { frames:10 MODE_DEFAULT|0xb00(0/10) -> MODE_DEFAULT|0xb00(0/10) }
+11-28 20:50:32.978 55742 55742 W C03F07/MUSL-LDSO: load /system/lib64/libtransform_interaction_ext.z.so failed, namespace=default, errno=2
+11-28 20:50:32.978 55742 55742 W C03F07/MUSL-LDSO: dlopen_impl load library header failed for /system/lib64/libtransform_interaction_ext.z.so caller namespace : default
+11-28 20:50:32.978 55742 55742 W C03900/com.dlzz.carriagereturn/Ace: [(100000:100000:scope)] not found systemTheme in HapModuleInfo, loading default OHOS_THEME
+11-28 20:50:32.978 55742 55742 W C03900/com.dlzz.carriagereturn/Ace: [(100000:100000:scope)] GetAsset failed: resources/styles/default.json
+11-28 20:50:33.092 55742 55742 W C03926/com.dlzz.carriagereturn/AceTheme: [(100000:100000:scope)] style textfield_pattern not contains default_counter_color!
+11-28 20:50:33.098 55742 55742 W C03926/com.dlzz.carriagereturn/AceTheme: [(100000:100000:scope)] style scrollable_pattern not contains scroll_able_default_scrolling_distance!
+11-28 20:50:33.219  1505 51465 I C01407/render_service/hgm: LTPO-DEFAULT 0 2 SCENE 120 START_APP_ANIMATION 1661.
+11-28 20:50:33.219  1505 51465 I C01407/render_service/hgm: LTPO-DEFAULT 0 2 PACKAGES 120  0.
+11-28 20:50:33.238 55742 55807 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:33.262 55742 55793 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:33.279  1217 54382 I C02D66/hiview/XPerf: telemetryModeMonitor: [TelemetryModeMonitor::HandleTelemetryModeInMainThr] telemetry fault is wrong for recording trace
+11-28 20:50:33.286 55742 55820 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:33.306 55742 55807 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:33.328 55742 55793 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:33.339 55742 55808 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:33.361 55742 55820 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:33.378  1428  6778 I C02986/powermgr/DisplayPowerBrightness: PrintCurrentLuxLog, lux=[5.7/243, 7.0/238, 7.7/253, 6.7/240, 8.7/238, 11.3|1448034126], slux=5.00, flux=13.00, blux=0.00, oLux=5.00, bTh=15.00, bTh2=7.00, sbTh=125.00, dTh=0.00, dTh2=4.50, bt=1000, dt=6000, pxs=0, sz=43, bl=7, scene=DefaultMode, als=1, als1=0, color=0, pxa=0, locked=0, dl=6.25, IsFrontSensorCovered=0
+11-28 20:50:33.389 55742 55809 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:33.396 55742 55807 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:33.409 55742 55825 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:33.420 55742 55793 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:33.437 55742 55808 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:33.451 55742 55809 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:33.494 55742 55825 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:33.917  1217 52660 I C02DA0/hiview/FaultLeakDetectorManager: OnForegroundChanged: 0:com.dlzz.carriagereturn
+11-28 20:50:33.917  1217 52660 I C02DA0/hiview/FaultLeakDetectorManager: OnForegroundChanged: 1:com.dlzz.carriagereturn
+11-28 20:50:33.962 55742 55793 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:33.990 55742 55820 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:34.029 55742 55808 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:34.036 55742 55824 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:34.044 55742 55809 I C02B3A/com.dlzz.carriagereturn/MediaDemuxer: (InitDefaultTrack(), 3251): [/A:0]
+11-28 20:50:34.720  1217 54381 I C02DA0/hiview/FaultLeakDetectorManager: NotifyProcessDied: NotifyProcessDied process:com.huawei.hmos.quickpay:55609
+11-28 20:50:36.504  1428  6778 I C02986/powermgr/DisplayPowerBrightness: PrintCurrentLuxLog, lux=[13.0/240, 13.0/242, 13.0/240, 13.0/241, 13.0/240, 13.0|1448037251], slux=5.00, flux=13.00, blux=0.00, oLux=5.00, bTh=15.00, bTh2=7.00, sbTh=125.00, dTh=0.00, dTh2=4.50, bt=1000, dt=6000, pxs=0, sz=43, bl=7, scene=DefaultMode, als=1, als1=0, color=0, pxa=0, locked=0, dl=6.25, IsFrontSensorCovered=0
+11-28 20:50:37.857  1217 54380 E C02D66/hiview/XPerf: [AppLaunchMonitor::GetFaultLevelThreshold] no FaultLevelThreshold found startType:5
+11-28 20:50:39.628  1428  6779 I C02986/powermgr/DisplayPowerBrightness: PrintCurrentLuxLog, lux=[8.3/239, 5.7/240, 5.3/240, 5.0/242, 5.0/238, 5.0|1448040375], slux=5.00, flux=5.00, blux=0.00, oLux=5.00, bTh=15.00, bTh2=7.00, sbTh=125.00, dTh=0.00, dTh2=4.50, bt=1000, dt=6000, pxs=0, sz=43, bl=7, scene=DefaultMode, als=1, als1=0, color=0, pxa=0, locked=0, dl=6.25, IsFrontSensorCovered=0
+[20:50:37] ===== S1 soak phone done =====

@@ -1,0 +1,11 @@
+{"tag": "cold_boot", "t": 1795868191.696331, "t0": 1795868187184, "aa_return": 1795868187409, "first_frame": 1795868187687, "delta_ms": 503}
+{"tag": "warmup_end", "t": 1795868482.095332, "wall": "2026-11-28 20:21:22", "pid": "28760", "pid_same": true, "pss_kb": 275071, "arkts_pss_kb": 84453, "arkts_alloc_kb": 0, "native_kb": 73966, "graph_kb": 9600, "hitch_66": 0, "hitch_33": 0, "hitch_16": 0}
+{"tag": "t05", "t": 1795868782.1781414, "wall": "2026-11-28 20:26:22", "pid": "28760", "pid_same": true, "pss_kb": 282933, "arkts_pss_kb": 92537, "arkts_alloc_kb": 0, "native_kb": 74204, "graph_kb": 9600, "hitch_66": 0, "hitch_33": 0, "hitch_16": 0}
+{"tag": "t10", "t": 1795869082.1418633, "wall": "2026-11-28 20:31:22", "pid": "28760", "pid_same": true, "pss_kb": 324938, "arkts_pss_kb": 73383, "arkts_alloc_kb": 0, "native_kb": 109134, "graph_kb": 37952, "hitch_66": 0, "hitch_33": 0, "hitch_16": 0}
+{"tag": "t15", "t": 1795869382.0464325, "wall": "2026-11-28 20:36:22", "pid": "28760", "pid_same": true, "pss_kb": 333438, "arkts_pss_kb": 75370, "arkts_alloc_kb": 0, "native_kb": 114585, "graph_kb": 37952, "hitch_66": 0, "hitch_33": 0, "hitch_16": 0}
+{"tag": "t20", "t": 1795869682.2705157, "wall": "2026-11-28 20:41:22", "pid": "28760", "pid_same": true, "pss_kb": 339760, "arkts_pss_kb": 74418, "arkts_alloc_kb": 0, "native_kb": 121495, "graph_kb": 37952, "hitch_66": 0, "hitch_33": 0, "hitch_16": 0}
+{"tag": "t25", "t": 1795869982.315952, "wall": "2026-11-28 20:46:22", "pid": "28760", "pid_same": true, "pss_kb": 333460, "arkts_pss_kb": 74418, "arkts_alloc_kb": 0, "native_kb": 115838, "graph_kb": 37952, "hitch_66": 0, "hitch_33": 0, "hitch_16": 0}
+{"tag": "t30", "t": 1795870210.9812086, "wall": "2026-11-28 20:50:10", "pid": "28760", "pid_same": true, "pss_kb": 335192, "arkts_pss_kb": 75982, "arkts_alloc_kb": 0, "native_kb": 115876, "graph_kb": 37952, "hitch_66": 0, "hitch_33": 0, "hitch_16": 0}
+{"tag": "cold_end1", "t": 1795870223.8384707, "t0": 1795870219544, "aa_return": 1795870219791, "first_frame": 1795870220040, "delta_ms": 496}
+{"tag": "cold_end2", "t": 1795870235.3108022, "t0": 1795870231067, "aa_return": 1795870231293, "first_frame": 1795870231599, "delta_ms": 532}
+{"tag": "cold_end3", "t": 1795870246.7573206, "t0": 1795870242410, "aa_return": 1795870242673, "first_frame": 1795870242954, "delta_ms": 544}
