@@ -14,7 +14,7 @@ export interface CanvasAnchorSpec {
 
 export const CANVAS_ANCHORS: CanvasAnchorSpec[] = [
   { id: 'typewriter__paper', xRatio: 0.10, yRatio: 0.25, wRatio: 0.80, hRatio: 0.25 },
-  { id: 'typewriter__lever', xRatio: 0.76, yRatio: 0.36, wRatio: 0.20, hRatio: 0.10 },
+  { id: 'typewriter__pullchain', xRatio: 0.02, yRatio: 0.02, wRatio: 0.18, hRatio: 0.20 },
   { id: 'typewriter__function_row', xRatio: 0.00, yRatio: 0.90, wRatio: 1.00, hRatio: 0.06 },
 ];
 

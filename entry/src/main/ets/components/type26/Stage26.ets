@@ -142,7 +142,7 @@ const TAG: string = 'Stage26';
  * 各届由 Index 用 @BuilderParam 传入；高度按 StageLayout 的换算表写死，机器宽列在舞台内居中。
  *
  * 绘制序（批 64 T2 第一步实测口径）：顶栏槽位**单独作为覆盖层排在 Column 之后**。
- * 原因：现行 z 序里顶栏（返回拨杆／边铃／出纸槽／铭牌）压在纸面与纸顶之上——纸顶允许出屏、
+ * 原因：现行 z 序里顶栏（出纸槽等）压在纸面与纸顶之上——纸顶允许出屏、
  * 出纸槽压在纸右缘；若把顶栏当普通 Column 子项排在最前，纸面会盖住顶栏与槽。故 Column 首槽只占位，
  * 真正的顶栏在 Column 之上再画一层。其余七槽仍按设计稿顺序在 Column 内。
  */
@@ -152,6 +152,8 @@ export struct Stage26 {
   @Prop @Watch('onAvailChange') availH: number = 822.5;
   @State layout: StageLayout = new StageLayout(362.7, 822.5);
   @BuilderParam topBarZone: () => void = this.emptyZone;
+  /** 2026-11-29 拉链灯批：拉链灯开关（压在顶栏之上；唯一可交互区域是球热区）。 */
+  @BuilderParam chainZone: () => void = this.emptyZone;
   @BuilderParam paperZone: () => void = this.emptyZone;
   @BuilderParam basketZone: () => void = this.emptyZone;
   @BuilderParam funcRowZone: () => void = this.emptyZone;
@@ -200,7 +202,7 @@ export struct Stage26 {
       // ---- 顶栏覆盖层（压在纸面／出纸槽之上，保持现行 z 序）----
       // 批 79（任务 1）：**显式置顶**——批 70 把纸视口上沿扩到屏顶后，纸的触摸面与顶栏带重叠；
       // 只靠「后渲染的兄弟在上」不够保险（纸的负 margin 溢出会把命中序列搅乱），
-      // 这里给顶栏一个独立 zIndex，保证纸张再长、字车再靠左，返回拨杆/出纸槽也永远先命中。
+      // 这里给顶栏一个独立 zIndex，保证纸张再长、字车再靠左，出纸槽也永远先命中。
       Row() {
         Column() { this.topBarZone() }.width(this.layout.machineW).height(this.layout.topBarH)
       }
@@ -208,6 +210,18 @@ export struct Stage26 {
       .height(this.layout.topBarH)
       .justifyContent(FlexAlign.Center)
       .zIndex(10)
+
+      // ---- 拉链灯（2026-11-29）：顶栏之上，悬挂件可以越过顶栏落到纸前 ----
+      // **不许铺满全屏**：铺满的 Stack 即使 Transparent，也会成为触摸命中的最上层节点，
+      // 挡住键盘 KeyGrid 的原始 onTouch（实测：加层后 Q／RETURN 点击无响应，onClick 件正常）。
+      // 只覆盖拉链自身所在的左上区域（55%×55%，实测能容下整条链＋最大下拉），
+      // 键盘与纸中下部完全不在这一层的命中范围内。
+      Stack({ alignContent: Alignment.TopStart }) { this.chainZone() }
+        .width('55%')
+        .height('55%')
+        .hitTestBehavior(HitTestMode.Transparent)
+        .zIndex(20)
+        .id('p26_chain_layer')
     }
     .width('100%')
     .height('100%')

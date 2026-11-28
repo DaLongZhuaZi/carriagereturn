@@ -304,3 +304,18 @@
 2. HAP 内容核对：清理后 signed HAP 内 `resources/rawfile/` 无上表删除项（抽检 `knob-metal-v2`／`tile-1920s-base-v2`／`1920s-carriage-layer`／`2020s-modern-hero` 均 0 命中）；保留项（`paper-cream-v5`／`cap3d-1920s-matte`／`1920s-typebar-vertical`／`2020s-modern-front`／`tile-1920s-keybed`）均在包内。
 3. 契约工具：`check-part-grain.py` 40 件 PASS；`check-part-colors.py` 的 4 件金属件 FAIL（横尺 30.4%／字篮 34.2%／拨杆 62.1%／旋钮 25.0%）为清理前既有偏差（`docs/自检记录.md` 第 4202／4225 行已记录），非本次引入；查找路径已覆盖 `tools/contract-assets/`。
 4. 静态守卫：字体协议原文全部保留（OFL 要求随包）。
+
+## 9. 拉链灯批新增贴图（2026-11-29）
+
+拉链灯开关的灯光氛围层用两张预渲染软径向 PNG（ArkUI `radialGradient`／`.blur()` 在真机会渲染成亮黄色块，批 40 已实证，光影一律走预渲染贴图）。
+
+- 生成器：`tools/make-lamp-glow.py`（numpy＋Pillow，1024×1024 RGBA，椭圆径向 alpha 边缘归零）
+- 重新生成：`python tools/make-lamp-glow.py`
+- 运行时承载：`components/type26/PullChain26.ets` 的 `LampGlow26`，按 `lightOn` 300ms 交叉淡入淡出；`ImageFit.Fill` 拉伸到 1.05×机器宽。
+
+| 目标路径（rawfile 内） | 尺寸 | 字节 | SHA-256（前 16 位） | 用途 |
+|---|---|---:|---|---|
+| `ui-parts/lamp-glow-warm.png` | 1024×1024 | 98,046 | `4a9d4431722819f5` | 开灯：暖黄光池（中心 alpha 168，径向 2.35 次幂衰减） |
+| `ui-parts/lamp-glow-cool.png` | 1024×1024 | 64,733 | `9413108b22bbb574` | 关灯：冷暗阴影（中心 alpha 150，蓝灰 #0a1630 系） |
+
+> §8.1 的进包文件数在此批后 +2（207 → 209），其余未变。debug signed HAP 实测 **137,506,190 B**（a5705cd 基线 137,254,173 B，+252,017 B）。
