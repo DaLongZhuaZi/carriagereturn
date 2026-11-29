@@ -207,3 +207,34 @@
 
 - 提交 1（另起）：`d19f705 顶盖重构 阶段2：删 5 处死 import（…全仓零引用）`
 - 提交 2：`顶盖重构 阶段2：TopCover26 静态壳 + 5 子模块 + 删静态红条 + 双机四态截图/像素验收`
+
+---
+
+## 阶段 3：门图中间态 + 单测（已完成）
+
+### 3.1 门图中间态（凭截图放行，不更新基线）
+
+- 状态：双机 bm clean → 空纸、Courier Prime、灯开、1920s；A/B 连拍间隔 1.4s。
+- A/B 静止：平板 4266/4267、手机 4268/4269 —— 四区全部 **0.00% / max0**。
+- vs 1920s 基线：
+  - 平板 3578 vs 4267：keyboard **0.00% PASS**；frame_left 7.86%/max228、frame_mid 24.20%/max236、
+    frame_right 5.74%/max228 FAIL（预期内：篮区整块换顶盖）。
+  - 手机 3579 vs 4269：keyboard **0.15% FAIL**、frame_left 12.39%、frame_mid 37.95%、frame_right 12.00%
+    （预期内）。keyboard 的 1807px 差异 bbox **x 258–311 / y 1721–1759**，正是**滚花轮底段**
+    （功能行 1538–1764px，键盘区上沿 0.62H=1721px，功能行底部 43px 落入键盘区；轮 x 248–321px）；
+    键盘本体未动（平板功能行在键盘区之上，keyboard 0.00% 反证）。
+- **结论：差异全部定位到本批合法改动（顶盖/滚花轮），键盘本体未变；按任务书凭本阶段截图放行，
+  不走基线更新仪式，8 张基线不在本批重拍（设计 §6 后续阶段 4 一次性重拍）。**
+- 证据：`docs/evidence/audit/topcover-stage1-gate.txt`；截图 4266–4269。
+
+### 3.2 全套单测
+
+- `node --experimental-strip-types --test tools/tests/*.mjs` → **179 tests / 170 pass / 9 fail**，
+  与任务书基线（179/170/9）逐项一致；9 个失败测试名与 `funcrow-stage3-tests.txt` 完全相同
+  （CustomizePage、SettingsPage dailyGoal、anchorId、arch-single-drive、frame-clock、gpu-crash-fix、
+  knob-static、字号范围、生效字号）→ **0 新增失败**。
+- 证据：`docs/evidence/audit/topcover-stage1-tests.txt`。
+
+### 阶段 3 提交
+
+- `顶盖重构 阶段3：门图中间态凭截图放行（A/B 四区 0.00%；差异全部定位顶盖/滚花轮）+ 单测 179/170/9 新增红 0`
