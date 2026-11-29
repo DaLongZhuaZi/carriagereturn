@@ -121,4 +121,18 @@ blend=mask^0.55）在**实测 OFF 帧**上合成光场，输出 4×3 块 B 差�
 在基底 `57da1ce` 临时 worktree 同命令实跑同为 179/170/9，**9 个失败名逐名相同**（arch-single-drive-p20、
 字号×2、CustomizePage、frame-clock-p17、gpu-crash-fix、anchorId、knob-static、SettingsPage 每日目标）→ **新增红 0**。
 
-## 阶段 5 · 门图与报告（待做）
+## 阶段 5 · 门图与报告（完成）
+
+- 8 张基线 3578／3579／1084／1085／1086／1017／1018／1019 灯开原名重拍（B 帧），证据帧 4206–4221。
+- A/B 八组四区全部 **0.00%／max 0**；四机切换 sanity：平板 1920s vs 1930s 23.82／vs 1950s 117.08／
+  vs 1960s 94.25，手机 23.80／123.07／99.20（画面确实各不相同）。
+- **vs 旧基线**：四区逐像素相同（0.00%／max 0）、frame_left 均值不变（纸面不在四区，四区上沿 0.40H）；
+  全图差异只在纸面区（y<0.40H，平板 max 32 仅 1px>30／手机 max 20）与状态栏时钟；y≥0.40H 全图 max 0。
+- AGENTS.md 标定表 8 行状态、1920s 基线说明、新增本批差异定位 bullet 已同步。
+- REPORT：`docs/evidence/audit/fix-lamp-paper-full-cover.md`。
+- 收尾：`git push origin fix/lamp-paper-full-cover`，`gh api` 确认远端 HEAD 与本地一致。
+
+### 待办
+
+- [ ] 批准人目视确认 8 张新基线（§5 仪式）。
+- [ ] 合 main 后删除本 worktree。
