@@ -1,0 +1,68 @@
+== assets ==
+lid-sheen-v2.png 1224x2776 alpha_max=110 mean=7.04 bbox>5 x[0,1223] y[0,2775]
+  max at (450,145) color=(np.int64(255), np.int64(255), np.int64(255))
+lid-sheen-v2-wide.png 1600x2560 alpha_max=110 mean=7.04 bbox>5 x[0,1599] y[0,2559]
+  max at (588,134) color=(np.int64(255), np.int64(255), np.int64(255))
+lamp-glow-warm.png 1024x1024 alpha_max=167 mean=14.21 bbox>5 x[124,899] y[202,821]
+  max at (511,511) color=(np.int64(254), np.int64(231), np.int64(185))
+   alpha at r=0: 167
+   alpha at r=64: 123
+   alpha at r=128: 85
+   alpha at r=192: 55
+   alpha at r=256: 33
+   alpha at r=320: 16
+   alpha at r=384: 6
+   alpha at r=448: 1
+   alpha at r=512: 0
+lamp-glow-cool.png 1024x1024 alpha_max=149 mean=15.72 bbox>5 x[103,920] y[166,857]
+  max at (510,511) color=(np.int64(10), np.int64(22), np.int64(48))
+
+== on/off pixel diffs (4119/4121 tablet, 4120/4122 phone) ==
+tablet 1600x2560 hook=(132, 143)
+  topband y150 x=160: on=(np.int64(206), np.int64(172), np.int64(108)) off=(np.int64(206), np.int64(172), np.int64(108)) diff=(np.int64(0), np.int64(0), np.int64(0))
+  topband y150 x=400: on=(np.int64(235), np.int64(220), np.int64(191)) off=(np.int64(230), np.int64(223), np.int64(205)) diff=(np.int64(5), np.int64(-3), np.int64(-14))
+  topband y150 x=800: on=(np.int64(229), np.int64(220), np.int64(203)) off=(np.int64(230), np.int64(221), np.int64(204)) diff=(np.int64(-1), np.int64(-1), np.int64(-1))
+  topband y150 x=1200: on=(np.int64(218), np.int64(206), np.int64(180)) off=(np.int64(218), np.int64(206), np.int64(180)) diff=(np.int64(0), np.int64(0), np.int64(0))
+  topband y150 x=1440: on=(np.int64(115), np.int64(108), np.int64(102)) off=(np.int64(115), np.int64(108), np.int64(102)) diff=(np.int64(0), np.int64(0), np.int64(0))
+  diff>2 bbox x[0,879] y[128,690] count=269276
+  maxdiff at (56,145) d=(np.int64(7), np.int64(2), np.int64(-28)) on=(np.int64(244), np.int64(221), np.int64(177)) off=(np.int64(237), np.int64(219), np.int64(205))
+   r 0-50 maxdiff=23 meandiff=3.66
+   r 50-100 maxdiff=28 meandiff=5.64
+   r 100-200 maxdiff=26 meandiff=7.49
+   r 200-300 maxdiff=20 meandiff=7.85
+   r 300-400 maxdiff=23 meandiff=5.77
+   r 400-500 maxdiff=13 meandiff=3.76
+   r 500-600 maxdiff=9 meandiff=1.68
+   r 600-700 maxdiff=7 meandiff=0.44
+   r 700-800 maxdiff=5 meandiff=0.11
+  paper B diff mean/max/min 0.0 0 0
+   paper B diff row0 [0.0, 0.0, 0.0, 0.0]
+   paper B diff row1 [0.0, 0.0, 0.0, 0.0]
+   paper B diff row2 [0.0, 0.0, 0.0, 0.0]
+phone 1224x2776 hook=(101, 155)
+  topband y150 x=122: on=(np.int64(239), np.int64(222), np.int64(194)) off=(np.int64(221), np.int64(214), np.int64(195)) diff=(np.int64(18), np.int64(8), np.int64(-1))
+  topband y150 x=306: on=(np.int64(234), np.int64(219), np.int64(190)) off=(np.int64(230), np.int64(223), np.int64(205)) diff=(np.int64(4), np.int64(-4), np.int64(-15))
+  topband y150 x=612: on=(np.int64(230), np.int64(221), np.int64(204)) off=(np.int64(230), np.int64(221), np.int64(204)) diff=(np.int64(0), np.int64(0), np.int64(0))
+  topband y150 x=918: on=(np.int64(218), np.int64(206), np.int64(180)) off=(np.int64(218), np.int64(206), np.int64(180)) diff=(np.int64(0), np.int64(0), np.int64(0))
+  topband y150 x=1101: on=(np.int64(214), np.int64(200), np.int64(173)) off=(np.int64(214), np.int64(200), np.int64(173)) diff=(np.int64(0), np.int64(0), np.int64(0))
+  diff>2 bbox x[0,671] y[138,607] count=167888
+  maxdiff at (48,153) d=(np.int64(35), np.int64(28), np.int64(12)) on=(np.int64(250), np.int64(232), np.int64(186)) off=(np.int64(215), np.int64(204), np.int64(174))
+   r 0-50 maxdiff=26 meandiff=4.50
+   r 50-100 maxdiff=35 meandiff=6.13
+   r 100-200 maxdiff=25 meandiff=6.73
+   r 200-300 maxdiff=24 meandiff=6.45
+   r 300-400 maxdiff=18 meandiff=3.68
+   r 400-500 maxdiff=10 meandiff=1.17
+   r 500-600 maxdiff=4 meandiff=0.21
+   r 600-700 maxdiff=0 meandiff=0.00
+   r 700-800 maxdiff=0 meandiff=0.00
+  paper B diff mean/max/min 0.0 0 0
+   paper B diff row0 [0.0, 0.0, 0.0, 0.0]
+   paper B diff row1 [0.0, 0.0, 0.0, 0.0]
+   paper B diff row2 [0.0, 0.0, 0.0, 0.0]
+
+== paper geometry from gate baselines ==
+tablet paper top y=741 hook y=143 dist=598  paper top 70% radius=854
+  paper left x=315 dx from hook=183
+phone paper top y=880 hook y=155 dist=725  paper top 70% radius=1036
+  paper left x=241 dx from hook=140
