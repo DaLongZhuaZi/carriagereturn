@@ -22,15 +22,19 @@ light field, not two stacked pools. Canvas-sized RGBA images, one pair per aspec
       whole image is gated by one lampOn opacity (80ms on / 260ms off).
 
   paper field (`lamp-field-paper-v1.png` / `-wide.png`)
-    * warm radial only, same colour ramp / falloff exponent, wider spot
-      (task: PaperPanel26 同一色温、同一衰减口径（放宽光斑）):
-        wide:  rx=1000px, ry=1050px, peak 0.85
-        phone: rx=800px,  ry=1200px, peak 0.90
+    * warm radial only, same colour ramp as the lid pool, spot widened to cover the
+      WHOLE paper (user 2026-11-29 20:29: the paper effect was not obvious enough;
+      the old rx/ry let the light die out at r~1000px while the paper reaches
+      r~1370/1270px, so the right/bottom half got nothing):
+        wide:  rx=2000px, ry=1800px, peak 0.3545, power 1.40
+        phone: rx=2000px, ry=1800px, peak 0.3742, power 1.40
+      peak solved so the empty-paper top-left 4x3 block B diff is -9 (inside the
+      required [-12,-4] band); flatter exponent keeps the far corner visible.
     * canvas-sized and screen-aligned (paper-local origin = paper's screen offset),
       clipped to the paper by PaperPanel26; same lampOn opacity.
-    * tuned so the empty-paper 4x3 block B diff is <= -4 in the top-left block and
-      falls to ~0 by the third block (vs the 10-line reference: tablet -9.5/-2.4/-0.1/0,
-      phone -4.0/-0.6/0/0).
+    * simulated on the measured lamp-off frames (tools/lamp-paper-sim.py):
+      every one of the 12 blocks B diff <= -5.7, far-corner alpha 0.062/0.078,
+      so the whole paper is visibly warm with a smooth top-left -> bottom-right falloff.
 
 Output (RGBA, canvas-sized):
     entry/src/main/resources/rawfile/ui-parts/lamp-field-v1.png            1224x2776
@@ -58,25 +62,26 @@ HOOK_Y = 46.0 / 822.5
 # Warm-pool colour ramp (same as the old lamp-glow-warm.png).
 CORE = np.array([255.0, 232.0, 186.0])
 RIM = np.array([242.0, 178.0, 96.0])
+# Lid pool falloff exponent (unchanged since the lamp-pool-unified batch).
 FALLOFF_POWER = 2.35
 COLOUR_POWER = 0.55
 
-# (output name, canvas W, H, warm rx, warm ry, peak alpha, sheen source or None)
+# (output name, canvas W, H, warm rx, warm ry, peak alpha, falloff power, sheen source or None)
 VARIANTS = [
-    ("lamp-field-v1.png", 1224, 2776, 765.0, 1030.0, 0.75, "lid-sheen-v2.png"),
-    ("lamp-field-v1-wide.png", 1600, 2560, 1000.0, 800.0, 0.75, "lid-sheen-v2-wide.png"),
-    ("lamp-field-paper-v1.png", 1224, 2776, 800.0, 1200.0, 0.90, None),
-    ("lamp-field-paper-v1-wide.png", 1600, 2560, 1000.0, 1050.0, 0.85, None),
+    ("lamp-field-v1.png", 1224, 2776, 765.0, 1030.0, 0.75, FALLOFF_POWER, "lid-sheen-v2.png"),
+    ("lamp-field-v1-wide.png", 1600, 2560, 1000.0, 800.0, 0.75, FALLOFF_POWER, "lid-sheen-v2-wide.png"),
+    ("lamp-field-paper-v1.png", 1224, 2776, 2000.0, 1800.0, 0.3742, 1.40, None),
+    ("lamp-field-paper-v1-wide.png", 1600, 2560, 2000.0, 1800.0, 0.3545, 1.40, None),
 ]
 
 
 def build_field(w: int, h: int, rx: float, ry: float, peak: float,
-                sheen_name: str | None) -> Image.Image:
+                power: float, sheen_name: str | None) -> Image.Image:
     ys, xs = np.mgrid[0:h, 0:w].astype(np.float64)
     dx = xs - HOOK_X * w
     dy = ys - HOOK_Y * h
     r = np.sqrt((dx / rx) ** 2 + (dy / ry) ** 2)
-    mask = np.clip(1.0 - r, 0.0, 1.0) ** FALLOFF_POWER
+    mask = np.clip(1.0 - r, 0.0, 1.0) ** power
 
     blend = (mask ** COLOUR_POWER)[..., None]
     warm_rgb = RIM + (CORE - RIM) * blend
@@ -103,8 +108,8 @@ def build_field(w: int, h: int, rx: float, ry: float, peak: float,
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for name, w, h, rx, ry, peak, sheen_name in VARIANTS:
-        im = build_field(w, h, rx, ry, peak, sheen_name)
+    for name, w, h, rx, ry, peak, power, sheen_name in VARIANTS:
+        im = build_field(w, h, rx, ry, peak, power, sheen_name)
         path = OUT_DIR / name
         im.save(path, optimize=True)
         a = np.array(im)[..., 3]
