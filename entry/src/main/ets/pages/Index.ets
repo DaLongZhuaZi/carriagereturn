@@ -1579,9 +1579,10 @@ struct Index {
   }
 
   /**
-   * 灯光光池中心／尺寸（与 Lid26、PaperPanel26 同参；两层同一中心）。
+   * 灯光光场锚点（与 Lid26 光图、PaperPanel26 纸面光图同一锚点）。
    * 2026-11-29 修正批：光源就是左上角链座挂点那盏灯，光池中心＝挂点；
    * 不再跟链尾球走（chainBallYVp 耦合已断开、派生函数已删）。
+   * 2026-11-29 光池合一：光图尺寸不再由这里给（合图铺满画布，纸面光图按画布尺寸 1:1 对齐）。
    */
   private lampCenterXVp(): number {
     return this.chainMountXVp();
@@ -1589,10 +1590,6 @@ struct Index {
 
   private lampCenterYVp(): number {
     return this.chainMountYVp();
-  }
-
-  private lampSizeVp(): number {
-    return this.machineWidth26() * 1.05;
   }
 
   private machineOffsetX26(): number {
@@ -4892,11 +4889,12 @@ struct Index {
       docTitle: this.docTitle,
       contentOpacity: this.paperContentOpacity,
       pageNo: this.paperPageNo(),
-      // 2026-11-29 拉链灯：纸面侧光池（机器坐标；Carriage26 换算成纸局部坐标）。
+      // 2026-11-29 光池合一：纸面侧光场（机器坐标＋画布尺寸；Carriage26 换算成纸局部坐标）。
       lampOn: this.lampOn,
       lampCenterXVp: this.lampCenterXVp(),
       lampCenterYVp: this.lampCenterYVp(),
-      lampSizeVp: this.lampSizeVp(),
+      lampImageWVp: this.canvasWidthVp(),
+      lampImageHVp: this.canvasHeightVp(),
     })
       .id('p35_carriage')
   }
@@ -5350,11 +5348,8 @@ struct Index {
           widthVp: this.canvasWidthVp(),
           heightVp: this.canvasHeightVp(),
           sx: this.xk(), sy: this.yk(),
-          // 2026-11-29 拉链灯：机身侧光池（纸面侧在 PaperPanel26 内同参绘制）。
+          // 2026-11-29 光池合一：机身侧只有一张光图（白顶光＋挂点暖池），灯态单处控制。
           lampOn: this.lampOn,
-          lampCenterXVp: this.lampCenterXVp(),
-          lampCenterYVp: this.lampCenterYVp(),
-          lampSizeVp: this.lampSizeVp(),
         })
           .id('p26_lid')
 
@@ -5384,7 +5379,7 @@ struct Index {
           // 注意（本仓既有约定，见 AppDialog 的 content）：@BuilderParam 必须用箭头包一层调用父组件 @Builder，
           // 直接把 `this.stageTopBar` 交出去会让 builder 内的 this 指向子组件（Stage26），父组件方法全部取不到。
           topBarZone: (): void => { this.stageTopBar() },
-          // 2026-11-29 拉链灯：拉链压在顶栏之上；光池拆在 Lid26／PaperPanel26 内部，
+          // 2026-11-29 光池合一：拉链压在顶栏之上；光场拆在 Lid26／PaperPanel26 内部，
           // 不做全屏覆盖层（全屏层会吞掉纸面拖动/键盘原始触摸，已实测）。
           chainZone: (): void => { this.stageChain() },
           paperZone: (): void => { this.stagePaper() },

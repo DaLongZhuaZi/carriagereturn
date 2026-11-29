@@ -71,13 +71,16 @@ export struct Carriage26 {
   @Prop pageNo: string = '';
   @Prop strikePhase: number = 0;
   /**
-   * 2026-11-29 拉链灯：纸面光池（机器坐标，由 Index 传入）。
-   * 机身侧光池在 Lid26；这里换算成纸局部坐标交给 PaperPanel26，两层同一贴图／同一中心。
+   * 2026-11-29 光池合一：纸面光场（机器坐标，由 Index 传入）。
+   * 机身侧光图在 Lid26；这里把「画布尺寸的纸面光图」换算到纸局部坐标交给 PaperPanel26，
+   * 两者同一光场（同锚点、同色温／衰减，纸面光斑放宽）。
    */
   @Prop lampOn: boolean = true;
   @Prop lampCenterXVp: number = 0;
   @Prop lampCenterYVp: number = 0;
-  @Prop lampSizeVp: number = 300;
+  /** 画布尺寸（＝Lid26 的 widthVp/heightVp），纸面光图按它 1:1 屏幕对齐。 */
+  @Prop lampImageWVp: number = 0;
+  @Prop lampImageHVp: number = 0;
   /**
    * 批 68（任务 2）：用户拖动纸的位移（vp）。0＝落字位；＞0＝纸被向下拉、露出上半截。
    * 上界由 Index 按「纸高 − 视口高」钳制（自适应，不写死）。
@@ -135,6 +138,24 @@ export struct Carriage26 {
   private lampLocalY(): number {
     const viewportBottom: number = this.paperAreaH() + this.topBarHVp;
     return this.lampCenterYVp - (viewportBottom - this.paperH());
+  }
+
+  /** 纸面光图（画布尺寸）在纸局部坐标的左上角＝画布原点相对纸的偏移。 */
+  private lampImageLeft(): number {
+    return this.lampLocalX() - this.lampCenterXVp;
+  }
+
+  private lampImageTop(): number {
+    return this.lampLocalY() - this.lampCenterYVp;
+  }
+
+  /** 与 Lid26 同口径选画幅：画布盒比更接近平板画幅（0.625）用宽版。 */
+  private lampPaperWide(): boolean {
+    if (this.lampImageWVp > 0 && this.lampImageHVp > 0) {
+      const a: number = this.lampImageWVp / this.lampImageHVp;
+      return Math.abs(a - 1600 / 2560) < Math.abs(a - 1224 / 2776);
+    }
+    return false;
   }
 
   /** 落字指针 x（字车组局部坐标；不再乘 k、不再加 61 魔法数）。 */
@@ -206,9 +227,11 @@ export struct Carriage26 {
                 contentOpacity: this.contentOpacity,
                 pageNo: this.pageNo,
                 lampOn: this.lampOn,
-                lampCenterXVp: this.lampLocalX(),
-                lampCenterYVp: this.lampLocalY(),
-                lampSizeVp: this.lampSizeVp,
+                lampImageLeftVp: this.lampImageLeft(),
+                lampImageTopVp: this.lampImageTop(),
+                lampImageWVp: this.lampImageWVp,
+                lampImageHVp: this.lampImageHVp,
+                lampPaperWide: this.lampPaperWide(),
               })
                 .id('p35_paper')
                 .flexShrink(0)

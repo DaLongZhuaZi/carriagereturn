@@ -1,0 +1,54 @@
+== tablet 1600 2560
+ top band y150 (base -> on, diff):
+  x= 160 base=(np.int64(194), np.int64(152), np.int64(73)) on=(np.int64(239), np.int64(212), np.int64(160)) diff=(np.int64(45), np.int64(60), np.int64(87))
+  x= 400 base=(np.int64(215), np.int64(204), np.int64(176)) on=(np.int64(237), np.int64(220), np.int64(187)) diff=(np.int64(22), np.int64(15), np.int64(11))
+  x= 640 base=(np.int64(217), np.int64(205), np.int64(177)) on=(np.int64(234), np.int64(222), np.int64(199)) diff=(np.int64(18), np.int64(17), np.int64(22))
+  x= 800 base=(np.int64(216), np.int64(202), np.int64(176)) on=(np.int64(231), np.int64(219), np.int64(199)) diff=(np.int64(14), np.int64(17), np.int64(23))
+  x= 960 base=(np.int64(217), np.int64(202), np.int64(176)) on=(np.int64(226), np.int64(214), np.int64(194)) diff=(np.int64(9), np.int64(12), np.int64(18))
+  x=1200 base=(np.int64(216), np.int64(203), np.int64(175)) on=(np.int64(218), np.int64(206), np.int64(180)) diff=(np.int64(2), np.int64(3), np.int64(5))
+  x=1440 base=(np.int64(113), np.int64(106), np.int64(100)) on=(np.int64(115), np.int64(108), np.int64(102)) diff=(np.int64(2), np.int64(2), np.int64(2))
+ brightest visible-lid diff at (223,154) d=(np.int64(35), np.int64(25), np.int64(12)) base=(np.int64(202), np.int64(193), np.int64(169)) on=(np.int64(237), np.int64(218), np.int64(181))  (mount rect x44-220 y133-224)
+  r    0- 100 max= 35 mean=66.90
+  r  100- 200 max= 32 mean=21.63
+  r  200- 300 max= 25 mean=16.17
+  r  300- 400 max= 23 mean=11.64
+  r  400- 500 max= 30 mean= 9.33
+  r  500- 600 max= 24 mean= 6.63
+  r  600- 700 max= 24 mean= 5.21
+  r  700- 800 max= 22 mean= 4.39
+  r  800- 900 max= 19 mean= 2.79
+  r  900-1000 max= 14 mean= 1.71
+ paper 4x3 block B diff:
+  row0 [-5.5, -1.9, -0.0, 0.0]
+  row1 [-4.7, -1.3, 0.0, 0.0]
+  row2 [-3.4, -0.7, 0.0, 0.0]
+ keyboard region lid-field alpha max/mean 18.0 3.031
+ frame band y0.40-0.62 lid-field alpha max/mean 18.0 2.518
+ paper off-frame mean/std 231.7 15.7
+== phone 1224 2776
+ top band y150 (base -> on, diff):
+  x= 122 base=(np.int64(213), np.int64(204), np.int64(180)) on=(np.int64(244), np.int64(224), np.int64(186)) diff=(np.int64(31), np.int64(20), np.int64(6))
+  x= 306 base=(np.int64(215), np.int64(204), np.int64(176)) on=(np.int64(237), np.int64(220), np.int64(187)) diff=(np.int64(22), np.int64(15), np.int64(11))
+  x= 489 base=(np.int64(217), np.int64(205), np.int64(177)) on=(np.int64(234), np.int64(222), np.int64(199)) diff=(np.int64(18), np.int64(17), np.int64(22))
+  x= 612 base=(np.int64(216), np.int64(202), np.int64(176)) on=(np.int64(231), np.int64(219), np.int64(199)) diff=(np.int64(14), np.int64(17), np.int64(23))
+  x= 734 base=(np.int64(217), np.int64(202), np.int64(176)) on=(np.int64(226), np.int64(214), np.int64(194)) diff=(np.int64(9), np.int64(12), np.int64(18))
+  x= 918 base=(np.int64(216), np.int64(203), np.int64(175)) on=(np.int64(218), np.int64(206), np.int64(180)) diff=(np.int64(2), np.int64(3), np.int64(5))
+  x=1101 base=(np.int64(213), np.int64(199), np.int64(172)) on=(np.int64(214), np.int64(200), np.int64(173)) diff=(np.int64(1), np.int64(1), np.int64(1))
+ brightest visible-lid diff at (76,674) d=(np.int64(42), np.int64(36), np.int64(25)) base=(np.int64(14), np.int64(10), np.int64(18)) on=(np.int64(56), np.int64(47), np.int64(43))  (mount rect x33-168 y145-243)
+  r    0- 100 max= 31 mean=60.13
+  r  100- 200 max= 33 mean=22.46
+  r  200- 300 max= 28 mean=17.59
+  r  300- 400 max= 25 mean=12.79
+  r  400- 500 max= 41 mean=10.63
+  r  500- 600 max= 42 mean= 7.72
+  r  600- 700 max= 20 mean= 4.75
+  r  700- 800 max= 13 mean= 2.28
+  r  800- 900 max=  6 mean= 0.87
+  r  900-1000 max= 15 mean= 0.53
+ paper 4x3 block B diff:
+  row0 [-4.9, -1.7, -0.0, 0.0]
+  row1 [-4.1, -1.1, 0.0, 0.0]
+  row2 [-2.8, -0.6, 0.0, 0.0]
+ keyboard region lid-field alpha max/mean 18.0 3.034
+ frame band y0.40-0.62 lid-field alpha max/mean 18.0 2.516
+ paper off-frame mean/std 231.3 16.4

@@ -245,14 +245,16 @@ export struct TopZone26 {
 // ---------------------------------------------------------------------------
 
 /**
- * 批 78：柔光素材是同一设计的两种画幅（数值是**素材自身属性**，不是设备常量）：
- *   手机版 `lid-sheen-v2.png`     1224×2776 ⇒ 0.4409
- *   平板宽版 `lid-sheen-v2-wide.png` 1600×2560 ⇒ 0.625
+ * 2026-11-29 光池合一（用户 18:14 纠正）：顶部白光与挂点暖池不再是两层叠加，
+ * 合成一张预渲染光图，整盖面只留这一层光，由拉链灯单处控制。
+ * 素材是同一设计的两种画幅（数值是**素材自身属性**，不是设备常量）：
+ *   手机版 `lamp-field-v1.png`      1224×2776 ⇒ 0.4409
+ *   平板宽版 `lamp-field-v1-wide.png` 1600×2560 ⇒ 0.625
  * 选图只比「盖板盒宽高比（widthVp/heightVp）更接近哪张」，再配 ImageFit.Contain——
  * 盒比与图比 1:1 ⇒ 铺满且零拉伸（不再需要 Fill 例外）。
  */
-const LID_SHEEN_ASPECT_PHONE: number = 1224 / 2776;
-const LID_SHEEN_ASPECT_WIDE: number = 1600 / 2560;
+const LAMP_FIELD_ASPECT_PHONE: number = 1224 / 2776;
+const LAMP_FIELD_ASPECT_WIDE: number = 1600 / 2560;
 const LID_LOG_TAG: string = 'Lid26';
 const LID_LOG_DOMAIN: number = 0x0100;
 
@@ -265,19 +267,17 @@ export struct Lid26 {
   @Prop sy: number = 1;
   @Prop topVp: number = 104;
   /**
-   * 2026-11-29 拉链灯批：机身侧灯光氛围（暖黄；关灯渐隐到 0，无冷池）。
+   * 2026-11-29 光池合一：机身侧只有一张光图（白顶光＋挂点暖池合成），
+   * 由拉链灯单处控制：亮 80ms／灭 260ms，关灯整层归零（盖面回到底色）。
    * 这一层在机身盖上，纸上与 UI 铬件（顶栏／键盘）都在它上面，所以只染机身、不挡任何交互。
-   * 纸面那一半光池由 PaperPanel26 内部同参数绘制（两者同一张预渲染贴图、同一中心）。
+   * 纸面那一半光场由 PaperPanel26 内部用同一色温／衰减的纸面光图绘制（见 make-lamp-field.py）。
    */
   @Prop lampOn: boolean = true;
-  @Prop lampCenterXVp: number = 0;
-  @Prop lampCenterYVp: number = 0;
-  @Prop lampSizeVp: number = 300;
 
-  /** 批 78：选图打点（每次盖板组件创建一次，供真机取证）。 */
+  /** 选图打点（每次盖板组件创建一次，供真机取证）。 */
   aboutToAppear(): void {
-    hilog.info(LID_LOG_DOMAIN, LID_LOG_TAG, 'lidSheen wide=%{public}d aspect=%{public}s',
-      this.lidSheenWide() ? 1 : 0, this.lidAspect().toFixed(4));
+    hilog.info(LID_LOG_DOMAIN, LID_LOG_TAG, 'lampField wide=%{public}d aspect=%{public}s',
+      this.lampFieldWide() ? 1 : 0, this.lidAspect().toFixed(4));
   }
 
   /** 盖板盒宽高比：由布局量 widthVp/heightVp 派生（异常值回落手机画幅）。 */
@@ -285,25 +285,29 @@ export struct Lid26 {
     if (this.widthVp > 0 && this.heightVp > 0) {
       return this.widthVp / this.heightVp;
     }
-    return LID_SHEEN_ASPECT_PHONE;
+    return LAMP_FIELD_ASPECT_PHONE;
   }
 
-  /** 批 78：盒比更接近平板画幅（0.625）用宽版，否则用手机原图（0.4409）。 */
-  private lidSheenWide(): boolean {
+  /** 盒比更接近平板画幅（0.625）用宽版，否则用手机原图（0.4409）。 */
+  private lampFieldWide(): boolean {
     const a: number = this.lidAspect();
-    return Math.abs(a - LID_SHEEN_ASPECT_WIDE) < Math.abs(a - LID_SHEEN_ASPECT_PHONE);
+    return Math.abs(a - LAMP_FIELD_ASPECT_WIDE) < Math.abs(a - LAMP_FIELD_ASPECT_PHONE);
   }
 
-  /** 柔光层：Contain＋等画幅图 ⇒ 1:1 铺满、不拉伸、无留白。 */
+  /** 唯一光层：Contain＋等画幅图 ⇒ 1:1 铺满、不拉伸、无留白；opacity 由灯态驱动。 */
   @Builder
-  sheen() {
-    if (this.lidSheenWide()) {
-      Image($rawfile('ui-parts/lid-sheen-v2-wide.png'))
+  lampField() {
+    if (this.lampFieldWide()) {
+      Image($rawfile('ui-parts/lamp-field-v1-wide.png'))
         .width('100%').height('100%').objectFit(ImageFit.Contain)
+        .opacity(this.lampOn ? 1 : 0)
+        .animation({ duration: this.lampOn ? 80 : 260, curve: Curve.EaseInOut })
         .hitTestBehavior(HitTestMode.None)
     } else {
-      Image($rawfile('ui-parts/lid-sheen-v2.png'))
+      Image($rawfile('ui-parts/lamp-field-v1.png'))
         .width('100%').height('100%').objectFit(ImageFit.Contain)
+        .opacity(this.lampOn ? 1 : 0)
+        .animation({ duration: this.lampOn ? 80 : 260, curve: Curve.EaseInOut })
         .hitTestBehavior(HitTestMode.None)
     }
   }
@@ -334,20 +338,9 @@ export struct Lid26 {
       // 批 38 §1a：光滑珐琅——纯色底＋边缘倒角线（1.5vp、比 token 亮 L+0.08）
       Column().width('100%').height('100%').backgroundColor(lidColor(this.machine))
         .hitTestBehavior(HitTestMode.None)
-      // 批 40（任务 1）：机盖柔光改预渲染贴图（真机 radial/blur 会出黄块，一律走 PNG 叠加）；
-      // 批 78：按盖板盒宽高比选画幅＋Contain（盒比＝图比 1:1，铺满不拉伸，取消 Fill 例外）。
-      this.sheen()
-
-      // 2026-11-29 拉链灯：机身侧光池（暖黄；亮 80ms／灭 260ms 不对称，预渲染 PNG，真机 radial 会出黄块）。
-      // 2026-11-29 修正批：关灯＝暖池渐隐到 0，不再渲染冷池（原 lamp-glow-cool 图层已删，
-      // 冷色深池会在纸面显出深色污渍）；层序：柔光贴图之上、倒角线／螺丝之下。
-      Image($rawfile('ui-parts/lamp-glow-warm.png'))
-        .width(this.lampSizeVp).height(this.lampSizeVp)
-        .objectFit(ImageFit.Fill)
-        .position({ x: this.lampCenterXVp - this.lampSizeVp / 2, y: this.lampCenterYVp - this.lampSizeVp / 2 })
-        .opacity(this.lampOn ? 1 : 0)
-        .animation({ duration: this.lampOn ? 80 : 260, curve: Curve.EaseInOut })
-        .hitTestBehavior(HitTestMode.None)
+      // 2026-11-29 光池合一：白顶光＋挂点暖池合成一层（预渲染 PNG，真机 radial/blur 会出黄块）；
+      // 亮 80ms／灭 260ms 不对称；关灯整层归零、盖面回到底色。层序：底色之上、倒角线／螺丝之下。
+      this.lampField()
 
       // 批 38 §1b：边缘倒角线（最上层，1.5vp、比 token 亮 L+0.08，沿盖面边缘一圈）
       Column().width('100%').height('100%')
@@ -916,11 +909,17 @@ export struct PaperPanel26 {
   @Prop contentOpacity: number = 1;
   /** 批 39 任务 8：打击相位 0..1（字杆影／色带影同步）。 */
   @Prop strikePhase: number = 0;
-  /** 2026-11-29 拉链灯：纸面侧光池（纸局部坐标，由 Carriage26 换算；裁到纸幅，文字在它上面）。 */
+  /**
+   * 2026-11-29 光池合一：纸面侧光场（纸局部坐标，由 Carriage26 换算；裁到纸幅，文字在它上面）。
+   * 纸面光图与盖面光图同一色温／衰减口径，但光斑放宽（见 tools/make-lamp-field.py）；
+   * 按画布尺寸 1:1 屏幕对齐，只有 lampOn 一处透明度（亮 80ms／灭 260ms）。
+   */
   @Prop lampOn: boolean = true;
-  @Prop lampCenterXVp: number = 0;
-  @Prop lampCenterYVp: number = 0;
-  @Prop lampSizeVp: number = 300;
+  @Prop lampImageLeftVp: number = 0;
+  @Prop lampImageTopVp: number = 0;
+  @Prop lampImageWVp: number = 0;
+  @Prop lampImageHVp: number = 0;
+  @Prop lampPaperWide: boolean = false;
 
   private textW(): number {
     return this.widthVp - this.marginLVp - this.marginRVp;
@@ -957,16 +956,27 @@ export struct PaperPanel26 {
     Stack({ alignContent: Alignment.TopStart }) {
       Column().width('100%').height('100%').backgroundColor('#faf8f2')
       this.texture()
-      // 2026-11-29 拉链灯：纸面侧光池——裁到纸幅，压在纸纹之上、横线／文字之下。
-      // 2026-11-29 修正批：关灯只让暖池渐隐到 0，冷池图层已删（纸面不再出深色块）。
+      // 2026-11-29 光池合一：纸面侧光场——裁到纸幅，压在纸纹之上、横线／文字之下。
+      // 与盖面同一光场：纸面光图按画布尺寸 1:1 屏幕对齐（左/上偏移由 Carriage26 换算），
+      // 同一色温／衰减、光斑放宽；关灯整层归零，纸面回到底色。
       Stack() {
-        Image($rawfile('ui-parts/lamp-glow-warm.png'))
-          .width(this.lampSizeVp).height(this.lampSizeVp)
-          .objectFit(ImageFit.Fill)
-          .position({ x: this.lampCenterXVp - this.lampSizeVp / 2, y: this.lampCenterYVp - this.lampSizeVp / 2 })
-          .opacity(this.lampOn ? 1 : 0)
-          .animation({ duration: this.lampOn ? 80 : 260, curve: Curve.EaseInOut })
-          .hitTestBehavior(HitTestMode.None)
+        if (this.lampPaperWide) {
+          Image($rawfile('ui-parts/lamp-field-paper-v1-wide.png'))
+            .width(this.lampImageWVp).height(this.lampImageHVp)
+            .objectFit(ImageFit.Fill)
+            .position({ x: this.lampImageLeftVp, y: this.lampImageTopVp })
+            .opacity(this.lampOn ? 1 : 0)
+            .animation({ duration: this.lampOn ? 80 : 260, curve: Curve.EaseInOut })
+            .hitTestBehavior(HitTestMode.None)
+        } else {
+          Image($rawfile('ui-parts/lamp-field-paper-v1.png'))
+            .width(this.lampImageWVp).height(this.lampImageHVp)
+            .objectFit(ImageFit.Fill)
+            .position({ x: this.lampImageLeftVp, y: this.lampImageTopVp })
+            .opacity(this.lampOn ? 1 : 0)
+            .animation({ duration: this.lampOn ? 80 : 260, curve: Curve.EaseInOut })
+            .hitTestBehavior(HitTestMode.None)
+        }
       }
       .width('100%').height('100%')
       .clip(true)

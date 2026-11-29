@@ -13,8 +13,9 @@
  *  - 点按＝轻拽 12vp 后走同一条收回链。
  *
  * 灯本身由 Index 持有（@State lampOn，落盘 Prefs），本组件只报 onToggle。
- * 光池不在这里：机身侧在 Lid26、纸面侧在 PaperPanel26 内部用同一张预渲染贴图绘制
- * （全屏覆盖层会吞掉纸面拖动／键盘原始触摸，已实测，见 fix-pullchain-switch 报告 §8）。
+ * 光池不在这里：机身侧在 Lid26（白顶光＋挂点暖池合为一张光图）、纸面侧在 PaperPanel26
+ * 内部用同一光场的预渲染贴图绘制（纸面光斑放宽；全屏覆盖层会吞掉纸面拖动／键盘原始触摸，
+ * 已实测，见 fix-pullchain-switch 报告 §8）。
  * 为什么不用 ArkUI radialGradient：批 40 实证真机 radial／blur 会渲染成亮黄色块
  * （见 docs/designs/26-增补-6-批40.md），光影一律走预渲染 PNG 叠加。
  */
