@@ -1578,18 +1578,17 @@ struct Index {
     return 46 * this.yk();
   }
 
-  /** 链尾球中心 y＝挂点底 23sy ＋ 基准链长 170sy ＋ 球半径 12sx。 */
-  private chainBallYVp(): number {
-    return this.chainMountYVp() + (23 + 170) * this.yk() + 12 * this.xk();
-  }
-
-  /** 灯光光池中心／尺寸（与 Lid26、PaperPanel26 同参；两层同一中心）。 */
+  /**
+   * 灯光光池中心／尺寸（与 Lid26、PaperPanel26 同参；两层同一中心）。
+   * 2026-11-29 修正批：光源就是左上角链座挂点那盏灯，光池中心＝挂点；
+   * 不再跟链尾球走（chainBallYVp 耦合已断开、派生函数已删）。
+   */
   private lampCenterXVp(): number {
-    return this.machineWidth26() * 0.38;
+    return this.chainMountXVp();
   }
 
   private lampCenterYVp(): number {
-    return this.chainBallYVp() + 10 * this.yk();
+    return this.chainMountYVp();
   }
 
   private lampSizeVp(): number {

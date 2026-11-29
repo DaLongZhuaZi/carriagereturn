@@ -49,8 +49,11 @@ const RISE_MS: number = 50;
 const SETTLE_MS: number = 40;
 /** 松垮波浪的横向幅度占富余链长的比例（S 形要看得出来：富余 12vp → 峰值约 10vp）。 */
 const WAVE_RATIO: number = 1.15;
-/** 基准链长（设计基准 vp）：挂点下方到球顶。 */
-const CHAIN_LEN_VP: number = 170;
+/**
+ * 基准链长（设计基准 vp）：挂点下方到球顶。
+ * 2026-11-29 修正批：170 → 85（缩短一半）；球头、珠链、波浪包络、组高全部由它派生。
+ */
+const CHAIN_LEN_VP: number = 85;
 /** 珠距与珠径（设计基准 vp）。 */
 const BEAD_PITCH_VP: number = 5.2;
 const BEAD_D_VP: number = 4.6;

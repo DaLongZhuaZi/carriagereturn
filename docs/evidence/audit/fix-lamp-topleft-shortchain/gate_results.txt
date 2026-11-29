@@ -1,0 +1,29 @@
+== A/B 连拍 8 组（阈值 30，四区；PASS=四区全 0.00%）
+t1920  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+p1920  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+t1930  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+p1930  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+t1950  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+p1950  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+t1960  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+p1960  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+
+== 新基线 vs 对应 B 帧 8 组
+t1920  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+p1920  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+t1930  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+p1930  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+t1950  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+p1950  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+t1960  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+p1960  PASS  keyboard  0.00%/max0   frame_left  0.00%/max0   frame_mid  0.00%/max0   frame_right  0.00%/max0  
+
+== 旧基线 vs 新基线（本批改动量，8 组）
+t1920  FAIL  keyboard  0.00%/max0   frame_left  0.83%/max51  frame_mid  0.00%/max14  frame_right  0.00%/max5  
+p1920  FAIL  keyboard  0.00%/max0   frame_left  0.13%/max40  frame_mid  0.38%/max42  frame_right  0.00%/max9  
+t1930  FAIL  keyboard  0.00%/max0   frame_left  0.27%/max45  frame_mid  0.00%/max17  frame_right  0.00%/max7  
+p1930  FAIL  keyboard  0.00%/max0   frame_left  0.09%/max42  frame_mid  0.24%/max44  frame_right  0.00%/max26 
+t1950  PASS  keyboard  0.00%/max0   frame_left  0.00%/max11  frame_mid  0.00%/max7   frame_right  0.00%/max5  
+p1950  PASS  keyboard  0.00%/max0   frame_left  0.00%/max19  frame_mid  0.00%/max12  frame_right  0.00%/max5  
+t1960  PASS  keyboard  0.00%/max0   frame_left  0.00%/max19  frame_mid  0.00%/max7   frame_right  0.00%/max6  
+p1960  PASS  keyboard  0.00%/max0   frame_left  0.00%/max20  frame_mid  0.00%/max16  frame_right  0.00%/max3  
