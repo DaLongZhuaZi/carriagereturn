@@ -1,0 +1,34 @@
+== tablet 暖池（开灯帧 - 关灯帧）
+mount_px=(132,143)  vis_peak=(61,189)  offset=(-71,46)px=(-29.9,19.4)vp  diff=[27, 23, 12]
+diag: r=50 d=[16, 7, -8] ; r=100 d=[11, 4, -10] ; r=200 d=[7, 0, -9] ; r=300 d=[0, -1, -5] ; r=400 d=[1, -1, 0] ; r=500 d=[0, 0, 0] ; r=600 d=[0, 0, 0] ; r=800 d=[0, 0, 0]
+paper diff mean=[0.0, 0.0, 0.0] min=[0, 0, 0] max=[0, 0, 0]
+off paper blocks 6x3 lum=[[207.5, 210.1, 210.3, 210.4, 209.9, 207.3], [232.0, 235.3, 235.6, 236.0, 235.5, 231.8], [231.5, 235.5, 237.3, 238.0, 236.5, 230.9]]
+== phone 暖池（开灯帧 - 关灯帧）
+mount_px=(101,155)  vis_peak=(48,153)  offset=(-53,-2)px=(-15.7,-0.6)vp  diff=[35, 28, 12]
+diag: r=50 d=[8, 2, -7] ; r=100 d=[9, 0, -13] ; r=200 d=[3, -1, -8] ; r=300 d=[-2, -2, -3] ; r=400 d=[0, 0, 0] ; r=500 d=[0, 0, 0] ; r=600 d=[0, 0, 0] ; r=800 d=[0, 0, 0]
+paper diff mean=[0.0, 0.0, 0.0] min=[0, 0, 0] max=[0, 0, 0]
+off paper blocks 6x3 lum=[[232.0, 235.1, 235.5, 235.6, 235.4, 231.6], [231.9, 234.5, 237.2, 238.1, 236.5, 231.4], [233.5, 228.2, 235.9, 235.9, 235.0, 231.1]]
+
+== 链长（金色球检测；halo 阈值 R-B>75,G-B>45）
+t_old {'top': 749, 'bot': 835, 'cx': 132.7, 'cy': 794.5, 'w': 104}
+t_new {'top': 486, 'bot': 569, 'cx': 132.6, 'cy': 530.6, 'w': 104}
+p_old {'top': 815, 'bot': 875, 'cx': 101.7, 'cy': 846.3, 'w': 81}
+p_new {'top': 528, 'bot': 587, 'cx': 101.7, 'cy': 559.1, 'w': 80}
+tablet: ball center 794 -> 530 (Δ263 px); chain(挂点底->球顶) 534 -> 271 px (ratio 0.508); 球心距挂点底 579 -> 315 (ratio 0.545)
+phone: ball center 846 -> 559 (Δ287 px); chain(挂点底->球顶) 582 -> 295 px (ratio 0.507); 球心距挂点底 613 -> 326 (ratio 0.532)
+
+== 拉程/触发（uinput 5s 拖拽）
+tablet 静止热区 (79,480,185,586) -> 按住 (79,548,185,654): 球心 +68px=28.6vp屏=21.8 设计vp；手指 +450px
+phone  静止热区 (27,486,176,635) -> 按住 (27,560,176,709): 球心 +74px=21.9vp屏=21.9 设计vp；手指 +500px
+hilog: 平板 trigger pull=24.0 / cap pull=28.8 dy=29.0 / recoil over=15.7 fall=5.2 rise=2.6 110/70/50/40ms
+hilog: 手机 trigger pull=18.0 / cap pull=22.0 dy=22.2 / recoil over=12.0 fall=4.0 rise=2.0 110/70/50/40ms
+static tablet: chain region max=0 ; body(excl status) max=0
+static phone: chain region max=0 ; body(excl status) max=0
+
+== 落盘（关灯后冷启动）
+tablet: off-before vs off-after(cold start) lid mean=0.00 max=0 ; off vs on lid mean=0.95 max=14
+phone: off-before vs off-after(cold start) lid mean=0.00 max=0 ; off vs on lid mean=0.59 max=15
+
+== 旧构建关灯冷池（4106，旧灯光中心 608,828）vs 新构建关灯（4121）
+4106 paper@oldCenter=[128.8, 130.2, 135.1] paper@upperLeft=[133.5, 132.7, 132.6]
+4121 paper@oldCenter=[248.2, 238.6, 222.2] paper@upperLeft=[236.3, 224.1, 203.0]
