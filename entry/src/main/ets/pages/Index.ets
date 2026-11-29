@@ -4922,9 +4922,12 @@ struct Index {
   @Builder
   stageFuncRow() {
     FunctionCaps26({
-      // 批 66：功能行按 kx 等比放大（六键 66.9×55.7、行 401×67），选项 B 的延续
-      widthVp: 401,
+      // 2026-11-30 功能行改排批（Q10 滚花轮 A）：容器宽随六键实际跨度 216×xk（不再写死 401，
+      // 手机不再左钳），由 Stage26 槽位 Column 默认居中；行左端预留轮位 6% 机宽
+      // （轮 4.5%W + 隙 1.5%W），六键等分余下跨度并等比缩小（键距 36→32.37·sx）。
+      widthVp: 216 * this.xk(),
       heightVp: 67,
+      wheelSlotVp: 0.06 * this.machineWidth26(),
       sx: this.xk(), sy: this.yk(),
       langActive: this.langZh,
       symbolActive: this.symbolMode,

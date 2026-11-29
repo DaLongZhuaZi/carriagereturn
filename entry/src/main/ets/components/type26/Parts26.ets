@@ -642,8 +642,15 @@ export struct Basket26 {
 // ---------------------------------------------------------------------------
 @Component
 export struct FunctionCaps26 {
-  @Prop widthVp: number = 346.7;
-  @Prop heightVp: number = 36;
+  /** 行实际跨度（六键总宽，手机基准 216vp；Index 传 216×xk）。 */
+  @Prop widthVp: number = 216;
+  @Prop heightVp: number = 67;
+  /**
+   * 2026-11-30 功能行改排批（Q10 滚花轮 A）：行左端预留轮位。
+   * 手机基准 21.762vp = 6% 机宽（轮本体 4.5%W + 轮与首键间隙 1.5%W），Index 传 0.06×machineW。
+   * 键列从 wheelSlotVp 起排，六键等分余下跨度；手机首键左缘 ≥ 20vp 门槛由此外推。
+   */
+  @Prop wheelSlotVp: number = 21.762;
   @Prop sx: number = 1;
   @Prop sy: number = 1;
   @Prop langActive: boolean = false;
@@ -660,6 +667,17 @@ export struct FunctionCaps26 {
   onBackLine: () => void = (): void => {};
   onSymbols: () => void = (): void => {};
 
+  /** 键距＝键宽：行跨度扣掉轮位后六等分（双机同式，随 sx 缩放）。 */
+  private pitchVp(): number {
+    return (this.widthVp - this.wheelSlotVp) / 6;
+  }
+
+  /** 键帽等比缩小系数：相对原 36·sx 键距的缩放（2026-11-30 功能行改排批）。 */
+  private capK(): number {
+    const base: number = 36 * this.sx;
+    return base > 0 ? this.pitchVp() / base : 1;
+  }
+
   /** F5：@Builder 用单个对象参数（按引用），标签/按下态才会随状态刷新。 */
   @Builder
   cap(args: CapArgs) {
@@ -669,7 +687,7 @@ export struct FunctionCaps26 {
           direction: GradientDirection.Bottom,
           colors: [['#f4efe3', 0.0], ['#eae5d9', 0.5], ['#bfb6a4', 1.0]],
         })
-        .borderRadius(4)
+        .borderRadius(4 * this.capK())
         .border({ width: 1, color: args.active ? '#c8322d' : '#8f8677' })
         .shadow({ radius: 4, color: '#00000088', offsetX: 0, offsetY: 2 })
       if (args.label === 'BL') {
@@ -684,7 +702,7 @@ export struct FunctionCaps26 {
         .translate({ y: -1.5 * this.sy })
       } else {
         Text(args.label)
-          .fontSize((args.label.length > 1 ? 11 : 14) * this.sx)
+          .fontSize((args.label.length > 1 ? 11 : 14) * this.sx * this.capK())
           .fontColor('#241f1a')
           .fontFamily('CourierPrime')
           .maxLines(1)
@@ -693,12 +711,13 @@ export struct FunctionCaps26 {
           .padding({ left: 2, right: 2 })
           .translate({ y: -1.5 })
       }
-      Column().width(38 * this.sx).height(2 * this.sx).backgroundColor('#2a221b')
-        .position({ x: -1 * this.sx, y: 31 * this.sx })
+      Column().width(38 * this.sx * this.capK()).height(2 * this.sx * this.capK()).backgroundColor('#2a221b')
+        .position({ x: -1 * this.sx * this.capK(), y: 31 * this.sx * this.capK() })
     }
-    // 批 66：功能行六键按 kx 等比放大（36×30 → 66.9×55.7，宽高同系数，不拉伸）
-    .width(36 * this.sx).height(30 * this.sx)
-    .position({ x: (args.idx * 36) * this.sx, y: 3 * this.sx })
+    // 2026-11-30 功能行改排批：键宽＝键距（行跨度扣轮位后六等分），键高与键内元素等比乘 capK；
+    // 原批 66 的 36×30·sx 键距在行左端让出滚花轮位后缩至 32.37×26.98·sx。
+    .width(this.pitchVp()).height(30 * this.sx * this.capK())
+    .position({ x: this.wheelSlotVp + (args.idx * this.pitchVp()), y: 3 * this.sx })
     // 批 71（用户 2026-11-22 定）：功能键要有**和键盘一样的按下效果**。
     // 口径与 KeyGrid.capCell 完全一致：下沉 2vp（绝对值，不随 sx 缩放——键盘在平板也是 2vp）、
     // scaleY 0.94、90ms springMotion(0.34, 0.9)；按下态由本组件的 pressedIdx 驱动。

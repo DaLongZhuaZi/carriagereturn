@@ -1,0 +1,41 @@
+# 功能行改排批 · 阶段 2 双机六键验证（自动生成）
+
+== tablet (192.168.5.133:42355)
+  key centers px: {'EN': (491, 1355), 'BK': (634, 1355), 'NL': (777, 1355), 'PP': (920, 1355), 'BL': (1063, 1355), 'Aa': (1205, 1355)}
+  container vp: 136.42-537.68 x 539.79-606.74 (w 401.26)
+  key EN bounds vp: 176.84-237.05 (w 60.21)
+  key ⌫ bounds vp: 237.05-297.26 (w 60.21)
+  key ⏎ bounds vp: 297.26-357.47 (w 60.21)
+  key ↻ bounds vp: 357.05-417.26 (w 60.21)
+  key Aa bounds vp: 477.47-537.68 (w 60.21)
+  keyboard H key: (688, 2036)
+  paper rows after typing 3h: [3]
+  EN-> label now: 中
+  EN-> back to EN: yes
+  BK paper rows after: [2] (before [3])
+  BK hilog: afterBackspace
+  NL hilog: trigger newline t=1795978090289 tick=2
+  BL hilog: backline
+  Aa keyboard region mean|diff| = 1.68, >20 pixels = 1.19%
+  PP hilog: sheet count
+  PP paper rows after: []
+
+== phone (2UCUT24724009680)
+  key centers px: {'EN': (376, 1594), 'BK': (485, 1594), 'NL': (595, 1594), 'PP': (704, 1594), 'BL': (813, 1594), 'Aa': (922, 1594)}
+  container vp: 73.48-289.48 x 455.70-522.67 (w 216.00)
+  key EN bounds vp: 95.11-127.41 (w 32.30)
+  key ⌫ bounds vp: 127.70-160.00 (w 32.30)
+  key ⏎ bounds vp: 160.00-192.30 (w 32.30)
+  key ↻ bounds vp: 192.30-224.59 (w 32.30)
+  key Aa bounds vp: 257.19-289.48 (w 32.30)
+  keyboard H key: (526, 2327)
+  paper rows after typing 3h: [3]
+  EN-> label now: 中
+  EN-> back to EN: yes
+  BK paper rows after: [2] (before [3])
+  BK hilog: afterBackspace
+  NL hilog: trigger newline t=1795978136217 tick=1
+  BL hilog: backline
+  Aa keyboard region mean|diff| = 2.47, >20 pixels = 1.85%
+  PP hilog: sheet count
+  PP paper rows after: []

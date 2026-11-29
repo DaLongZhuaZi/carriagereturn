@@ -86,7 +86,63 @@
 - 本进度文件（方案与预计算）
 - 无代码改动
 
-## 阶段 2：实施与双机实拍（待做）
+## 阶段 2：实施与双机实拍（已完成）
+
+### 2.1 代码改动（只动功能行布局）
+
+| 文件 | 改动 |
+|---|---|
+| `entry/src/main/ets/components/type26/Parts26.ets` | `FunctionCaps26`：`widthVp` 默认 216、`heightVp` 默认 67、新增 `wheelSlotVp`（默认 21.762）；新增 `pitchVp()`＝(行跨度−轮位)/6、`capK()`＝pitch/(36·sx)；`cap()` 键宽＝pitch、键高 30·sx·capK、x＝wheelSlot＋idx·pitch，键内标签字号/圆角/键下影线同步乘 capK |
+| `entry/src/main/ets/pages/Index.ets` | `stageFuncRow()`：`widthVp: 216*xk()`（替换写死 401）、`wheelSlotVp: 0.06*machineWidth26()` |
+
+- 无其他文件改动（顶盖/字篮/纸区/键盘未动）；构建过程触碰的 `ngf_framework/BuildProfile.ets`（仅换行符）已还原。
+
+### 2.2 构建与安装
+
+- `ohpm install --all` → 0s 181ms（缓存命中）。
+- `hvigorw --mode module -p module=entry@default -p product=default -p buildMode=debug assembleHap`
+  （`DEVECO_SDK_HOME=G:\DevEco Studio 26\DevEco Studio\sdk`）→ **BUILD SUCCESSFUL in 23 s 166 ms**，
+  43 tasks、0 ERROR；WARN 均为既有（2in1 API、deprecated create、`document_view__body` 重复 id）。
+- 产物：`entry/build/default/outputs/default/entry-default-signed.hap`，138,088,082 B；双机 `install -r` 成功。
+- 开工前双机 `power-shell timeout -o 2147483647`＋`wakeup`＋`setmode 602`，亮度平板 157.4／手机 165.3（>20）。
+
+### 2.3 双机几何实测（dump bounds + 截图色块双证）
+
+| 量 | 平板实测（预计算） | 手机实测（预计算） |
+|---|---|---|
+| 容器宽（行跨度） | 401.26（401.21） | 216.00（216.00） |
+| 容器左缘 / 右缘余量 | 136.42 / 136.02 | 73.48 / 73.22 |
+| 首键左缘（屏内） | 176.84（176.67） | **95.11（95.11）** |
+| 行内轮位（首键左侧预留） | 40.42（40.42） | **21.63（21.76）** |
+| 键距（EN→Aa 左缘/5） | 60.13（60.13） | 32.41（32.37） |
+| 键帽面色块数 / 面长宽比 | 6 / 1.209 | 6 / 1.226 |
+
+- **手机左侧余量 ≥ 20vp 双口径成立**：机器左缘→首键左缘 **95.11vp**；行内轮位 **21.63vp**。
+- 行居中：左右余量差平板 0.40vp、手机 0.26vp（均为 1px 级取整）。
+- 无重叠/出屏：六键色块 6 段连续、全部在容器内，容器在屏内（容器右缘 289.48 < 362.7）。
+- 双机同一落位：轮位 6%W、键距 32.373·sx、键高 26.9775·sx，全部同一 sx 比例，无设备分支。
+
+### 2.4 六键点按功能验证（双机逐键）
+
+| 键 | 平板 | 手机 |
+|---|---|---|
+| EN | 标签 EN→**中**（红框），再点回 EN ✓（4230） | 同 ✓（4236） |
+| ⌫ | 纸面末行 3→2 字，hilog `afterBackspace` ✓（4231） | 3→2 字，`afterBackspace` ✓（4237） |
+| ⏎ | hilog `trigger newline` ✓（4232） | 同 ✓（4238） |
+| BL | hilog `backline sound` ✓（4233） | 同 ✓（4239） |
+| Aa | 符号键盘出现（Aa 红框，键帽变为 ~!@#…），再点回字母 ✓（4234） | 同 ✓（4240） |
+| ↻ | hilog `sheet count`，新纸清空（纸面无 h 行）✓（4235） | 同 ✓（4241） |
+
+- Aa 判定以截图为准（符号键盘键帽为 Canvas 绘制，dump 无文本节点）：键盘区像素差
+  平板 mean 1.68／>20 像素 1.19%，手机 2.47／1.85%，且 4234/4240 截图可见符号键盘。
+
+### 阶段 2 产物
+
+- 代码：`Parts26.ets`、`Index.ets`（见 2.1）
+- 截图：`docs/shots/4228–4229`（改后功能行双机全景）、`4230–4235`（平板六键）、`4236–4241`（手机六键）
+- 量测：`docs/evidence/audit/funcrow-stage2-pixels.txt`、`funcrow-stage2-interaction.txt`
+- dump：`docs/evidence/funcrow-stage2-dump-{tablet,phone}.json`
+- 工具：`tools/_funcrow_phase2.py`、`tools/_funcrow_px.py`
 
 ## 阶段 3：门图基线重拍与单测（待做）
 
