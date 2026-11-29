@@ -1,0 +1,182 @@
+== new baseline frame_left means (R,G,B) ==
+tablet 1920s: 58.5,54.8,48.0   file=3578_1920s_gate_tablet.png
+tablet 1930s: 79.2,79.9,69.7   file=1084_1930s_baseline30_tablet_v13b.png
+tablet 1950s: 211.6,198.3,172.5   file=1085_1950s_baseline30_tablet_v13b.png
+tablet 1960s: 174.7,171.4,159.3   file=1086_1960s_baseline30_tablet_v13b.png
+phone 1920s: 66.3,61.1,56.8   file=3579_1920s_gate_phone.png
+phone 1930s: 88.0,87.6,79.6   file=1017_1930s_baseline30_phone.png
+phone 1950s: 211.9,196.9,173.7   file=1018_1950s_baseline30_phone.png
+phone 1960s: 173.1,168.7,159.9   file=1019_1960s_baseline30_phone.png
+
+== old (HEAD) vs new baseline, four regions ==
+-- tablet 1920s rc=0
+   keyboard       1475200         0   0.00%        29  PASS
+   frame_left      297264         0   0.00%        19  PASS
+   frame_mid       306272         0   0.00%         6  PASS
+   frame_right     297264         0   0.00%        18  PASS
+   结论: PASS
+   whole mean abs diff 3.31 max 236
+   >30 pixels bbox x[6,1444] y[6,620] count=15073
+    band status: 3950
+    band top: 10661
+    band paperband: 462
+    band frame: 0
+    band keyboard: 0
+-- tablet 1930s rc=0
+   keyboard       1475200         0   0.00%        30  PASS
+   frame_left      297264         0   0.00%        22  PASS
+   frame_mid       306272         0   0.00%         6  PASS
+   frame_right     297264         0   0.00%        20  PASS
+   结论: PASS
+   whole mean abs diff 3.06 max 236
+   >30 pixels bbox x[6,342] y[6,574] count=4085
+    band status: 2330
+    band top: 1622
+    band paperband: 133
+    band frame: 0
+    band keyboard: 0
+-- tablet 1950s rc=1
+   keyboard       1475200         7   0.00%        37  FAIL
+   frame_left      297264         0   0.00%        24  PASS
+   frame_mid       306272         0   0.00%         6  PASS
+   frame_right     297264         0   0.00%        25  PASS
+   结论: FAIL
+   whole mean abs diff 2.21 max 236
+   >30 pixels bbox x[33,1464] y[48,1630] count=2814
+    band status: 2807
+    band top: 0
+    band paperband: 0
+    band frame: 0
+    band keyboard: 7
+-- tablet 1960s rc=0
+   keyboard       1475200         0   0.00%        30  PASS
+   frame_left      297264         0   0.00%        27  PASS
+   frame_mid       306272         0   0.00%         6  PASS
+   frame_right     297264         0   0.00%        23  PASS
+   结论: PASS
+   whole mean abs diff 2.39 max 236
+   >30 pixels bbox x[49,1464] y[48,465] count=3026
+    band status: 3024
+    band top: 2
+    band paperband: 0
+    band frame: 0
+    band keyboard: 0
+-- phone 1920s rc=1
+   keyboard       1222776         0   0.00%        26  PASS
+   frame_left      246844         3   0.00%        37  FAIL
+   frame_mid       254176         0   0.00%         0  PASS
+   frame_right     246844         3   0.00%        37  FAIL
+   结论: FAIL
+   whole mean abs diff 4.92 max 138
+   >30 pixels bbox x[5,1199] y[5,1113] count=156676
+    band status: 26524
+    band top: 90208
+    band paperband: 39938
+    band frame: 6
+    band keyboard: 0
+-- phone 1930s rc=1
+   keyboard       1222776         4   0.00%        32  FAIL
+   frame_left      246844         1   0.00%        31  FAIL
+   frame_mid       254176         0   0.00%         0  PASS
+   frame_right     246844         0   0.00%        26  PASS
+   结论: FAIL
+   whole mean abs diff 4.39 max 149
+   >30 pixels bbox x[5,1217] y[5,2679] count=126734
+    band status: 20177
+    band top: 77631
+    band paperband: 28921
+    band frame: 1
+    band keyboard: 4
+-- phone 1950s rc=1
+   keyboard       1222776         0   0.00%        30  PASS
+   frame_left      246844         6   0.00%        36  FAIL
+   frame_mid       254176         0   0.00%         0  PASS
+   frame_right     246844         0   0.00%        26  PASS
+   结论: FAIL
+   whole mean abs diff 2.91 max 206
+   >30 pixels bbox x[5,1183] y[65,1547] count=12112
+    band status: 12099
+    band top: 5
+    band paperband: 2
+    band frame: 6
+    band keyboard: 0
+-- phone 1960s rc=1
+   keyboard       1222776         2   0.00%        31  FAIL
+   frame_left      246844         3   0.00%        36  FAIL
+   frame_mid       254176         0   0.00%         0  PASS
+   frame_right     246844         3   0.00%        36  FAIL
+   结论: FAIL
+   whole mean abs diff 3.19 max 195
+   >30 pixels bbox x[5,1199] y[7,2670] count=24724
+    band status: 11533
+    band top: 11677
+    band paperband: 1506
+    band frame: 6
+    band keyboard: 2
+
+== new baseline A/B gate (tools/gate-compare.py) ==
+-- tablet 1920s
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+-- tablet 1930s
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+-- tablet 1950s
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+-- tablet 1960s
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+-- phone 1920s
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+-- phone 1930s
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+-- phone 1950s
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+-- phone 1960s
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+== new baseline state check (empty paper, lamp on) ==
+tablet 1920s: size=1600x2560 paper_top=741 paper_x=[315,1284] center=799.5 topband(x0.5W,y150)=(np.int64(117), np.int64(114), np.int64(109))
+tablet 1930s: size=1600x2560 paper_top=741 paper_x=[315,1284] center=799.5 topband(x0.5W,y150)=(np.int64(133), np.int64(134), np.int64(126))
+tablet 1950s: size=1600x2560 paper_top=936 paper_x=[0,1599] center=799.5 topband(x0.5W,y150)=(np.int64(230), np.int64(219), np.int64(199))
+tablet 1960s: size=1600x2560 paper_top=975 paper_x=[0,1599] center=799.5 topband(x0.5W,y150)=(np.int64(201), np.int64(198), np.int64(189))
+phone 1920s: size=1224x2776 paper_top=880 paper_x=[241,982] center=611.5 topband(x0.5W,y150)=(np.int64(117), np.int64(114), np.int64(109))
+phone 1930s: size=1224x2776 paper_top=880 paper_x=[241,982] center=611.5 topband(x0.5W,y150)=(np.int64(134), np.int64(135), np.int64(127))
+phone 1950s: size=1224x2776 paper_top=1132 paper_x=[0,1223] center=611.5 topband(x0.5W,y150)=(np.int64(230), np.int64(219), np.int64(199))
+phone 1960s: size=1224x2776 paper_top=1177 paper_x=[0,1223] center=611.5 topband(x0.5W,y150)=(np.int64(201), np.int64(198), np.int64(189))

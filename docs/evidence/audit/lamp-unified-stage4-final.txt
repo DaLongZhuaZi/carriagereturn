@@ -1,0 +1,86 @@
+== tablet 1600 2560
+ top band y150:
+  x= 160 on=(np.int64(206), np.int64(172), np.int64(108)) off=(np.int64(206), np.int64(172), np.int64(108)) diff=(np.int64(0), np.int64(0), np.int64(0))
+  x= 400 on=(np.int64(162), np.int64(147), np.int64(126)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(133), np.int64(119), np.int64(100))
+  x= 640 on=(np.int64(142), np.int64(133), np.int64(124)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(113), np.int64(105), np.int64(98))
+  x= 800 on=(np.int64(117), np.int64(114), np.int64(109)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(88), np.int64(86), np.int64(83))
+  x= 960 on=(np.int64(86), np.int64(82), np.int64(79)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(57), np.int64(54), np.int64(53))
+  x=1200 on=(np.int64(42), np.int64(41), np.int64(39)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(13), np.int64(13), np.int64(13))
+  x=1440 on=(np.int64(107), np.int64(102), np.int64(98)) off=(np.int64(107), np.int64(102), np.int64(98)) diff=(np.int64(0), np.int64(0), np.int64(0))
+ brightest on/off diff (excl chain col) at (129,128) diff=(np.int64(173), np.int64(155), np.int64(127)) (hook (132, 143))
+ paper 4x3 B diff blocks:
+  row0 [-5.7, -1.9, -0.0, 0.0]
+  row1 [-5.0, -1.5, 0.0, 0.0]
+  row2 [-3.3, -0.9, 0.0, 0.0]
+ keyboard region on/off mean abs diff 0.807 max 27
+ off paper 6x3 luminance blocks:
+  row0 [223.9, 229.5, 230.0, 230.3, 229.6, 223.1]
+  row1 [230.1, 235.6, 237.3, 237.9, 236.4, 229.6]
+  row2 [226.2, 236.2, 235.6, 235.7, 234.7, 228.6]
+ off paper interior mean/std 233.3 14.9
+ off lid y150 x0.25/0.5/0.75: (np.int64(29), np.int64(28), np.int64(26)) (np.int64(29), np.int64(28), np.int64(26)) (np.int64(29), np.int64(28), np.int64(26))
+ on A/B max 0 count>0 0
+  chain region A/B max 0
+ paper bright x range 315 1284 center 799.5
+== phone 1224 2776
+ top band y150:
+  x= 122 on=(np.int64(198), np.int64(183), np.int64(150)) off=(np.int64(27), np.int64(30), np.int64(23)) diff=(np.int64(171), np.int64(153), np.int64(127))
+  x= 306 on=(np.int64(163), np.int64(148), np.int64(127)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(134), np.int64(120), np.int64(101))
+  x= 489 on=(np.int64(141), np.int64(135), np.int64(123)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(112), np.int64(107), np.int64(97))
+  x= 612 on=(np.int64(117), np.int64(114), np.int64(109)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(88), np.int64(86), np.int64(83))
+  x= 734 on=(np.int64(85), np.int64(84), np.int64(80)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(56), np.int64(56), np.int64(54))
+  x= 918 on=(np.int64(43), np.int64(42), np.int64(40)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(14), np.int64(14), np.int64(14))
+  x=1101 on=(np.int64(33), np.int64(32), np.int64(30)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(4), np.int64(4), np.int64(4))
+ brightest on/off diff (excl chain col) at (96,141) diff=(np.int64(173), np.int64(158), np.int64(126)) (hook (101, 155))
+ paper 4x3 B diff blocks:
+  row0 [-5.1, -1.6, 0.0, 0.0]
+  row1 [-4.2, -1.5, 0.0, 0.0]
+  row2 [-2.8, -0.9, 0.0, 0.0]
+ keyboard region on/off mean abs diff 1.365 max 22
+ off paper 6x3 luminance blocks:
+  row0 [222.4, 228.0, 228.5, 228.7, 228.2, 221.5]
+  row1 [230.8, 236.2, 237.4, 237.8, 236.5, 229.4]
+  row2 [230.3, 231.3, 236.5, 237.1, 235.4, 230.7]
+ off paper interior mean/std 233.0 15.3
+ off lid y150 x0.25/0.5/0.75: (np.int64(29), np.int64(28), np.int64(26)) (np.int64(29), np.int64(28), np.int64(26)) (np.int64(29), np.int64(28), np.int64(26))
+ on A/B max 0 count>0 0
+  chain region A/B max 0
+ paper bright x range 241 982 center 611.5
+== persistence (lamp off across cold start) ==
+tablet excl status bar: mean 0.0 max 0 count>0 0
+  upper frame y5-35%: max 0 count>0 0
+phone excl status bar: mean 0.0 max 0 count>0 0
+  upper frame y5-35%: max 0 count>0 0
+== static chain A/B after release ==
+tablet whole excl status max 0
+  chain region max 0
+phone whole excl status max 0
+  chain region max 0
+== tablet radial on/off diff (max channel)
+  r    0-  50 max=177 mean=45.94
+  r   50- 100 max=180 mean=87.40
+  r  100- 200 max=155 mean=115.18
+  r  200- 300 max=140 mean=89.62
+  r  300- 400 max=131 mean=64.72
+  r  400- 500 max=123 mean=47.33
+  r  500- 600 max=114 mean=33.50
+  r  600- 700 max=101 mean=21.85
+  r  700- 800 max= 81 mean=13.44
+  r  800- 900 max= 64 mean= 7.81
+  r  900-1000 max= 42 mean= 4.22
+  r 1000-1100 max= 24 mean= 2.19
+  keyboard max at (1559,2491) d=27
+== phone radial on/off diff (max channel)
+  r    0-  50 max=177 mean=50.23
+  r   50- 100 max=178 mean=105.29
+  r  100- 200 max=158 mean=121.06
+  r  200- 300 max=135 mean=97.83
+  r  300- 400 max=123 mean=72.94
+  r  400- 500 max=112 mean=51.24
+  r  500- 600 max= 91 mean=33.10
+  r  600- 700 max= 66 mean=18.42
+  r  700- 800 max= 39 mean= 8.23
+  r  800- 900 max= 21 mean= 3.22
+  r  900-1000 max= 28 mean= 0.76
+  r 1000-1100 max= 20 mean= 2.32
+  keyboard max at (1199,2032) d=22

@@ -1,0 +1,85 @@
+== tablet 1600 2560
+ top band y150:
+  x= 160 on=(np.int64(206), np.int64(172), np.int64(108)) off=(np.int64(206), np.int64(172), np.int64(108)) diff=(np.int64(0), np.int64(0), np.int64(0))
+  x= 400 on=(np.int64(173), np.int64(163), np.int64(138)) off=(np.int64(58), np.int64(63), np.int64(56)) diff=(np.int64(115), np.int64(100), np.int64(82))
+  x= 640 on=(np.int64(155), np.int64(151), np.int64(139)) off=(np.int64(58), np.int64(63), np.int64(56)) diff=(np.int64(97), np.int64(88), np.int64(83))
+  x= 800 on=(np.int64(133), np.int64(134), np.int64(126)) off=(np.int64(58), np.int64(63), np.int64(56)) diff=(np.int64(75), np.int64(71), np.int64(70))
+  x= 960 on=(np.int64(106), np.int64(109), np.int64(102)) off=(np.int64(58), np.int64(63), np.int64(56)) diff=(np.int64(48), np.int64(46), np.int64(46))
+  x=1200 on=(np.int64(70), np.int64(75), np.int64(68)) off=(np.int64(58), np.int64(63), np.int64(56)) diff=(np.int64(12), np.int64(12), np.int64(12))
+  x=1440 on=(np.int64(113), np.int64(110), np.int64(103)) off=(np.int64(113), np.int64(110), np.int64(103)) diff=(np.int64(0), np.int64(0), np.int64(0))
+  right base y150 x=1520 (np.int64(113), np.int64(110), np.int64(101))
+ brightest on/off diff (excl chain col) at (128,131) diff=(np.int64(151), np.int64(130), np.int64(103)) (hook (132, 143))
+  top8: [(134, 131, (np.int64(151), np.int64(130), np.int64(103))), (129, 131, (np.int64(151), np.int64(130), np.int64(103))), (131, 131, (np.int64(151), np.int64(130), np.int64(103))), (128, 131, (np.int64(151), np.int64(130), np.int64(103))), (130, 131, (np.int64(151), np.int64(130), np.int64(103))), (135, 131, (np.int64(151), np.int64(130), np.int64(103))), (132, 131, (np.int64(151), np.int64(130), np.int64(103))), (133, 131, (np.int64(151), np.int64(130), np.int64(103)))]
+ paper 4x3 B diff blocks:
+  row0 [-5.4, -1.4, -0.0, 0.0]
+  row1 [-4.9, -1.4, 0.0, 0.0]
+  row2 [-3.2, -0.9, 0.0, 0.0]
+ keyboard region on/off mean abs diff 0.679 max 27
+ off paper 6x3 luminance blocks:
+  row0 [225.2, 229.3, 229.3, 229.8, 228.8, 197.6]
+  row1 [232.4, 235.9, 237.5, 237.7, 236.1, 203.5]
+  row2 [230.4, 236.5, 236.3, 236.1, 235.2, 203.1]
+ off lid sample y150 x0.25/0.5/0.75: (np.int64(58), np.int64(63), np.int64(56)) (np.int64(58), np.int64(63), np.int64(56)) (np.int64(58), np.int64(63), np.int64(56))
+== tablet 1600 2560
+ top band y150:
+  x= 160 on=(np.int64(206), np.int64(172), np.int64(108)) off=(np.int64(206), np.int64(172), np.int64(108)) diff=(np.int64(0), np.int64(0), np.int64(0))
+  x= 400 on=(np.int64(173), np.int64(163), np.int64(138)) off=(np.int64(58), np.int64(63), np.int64(56)) diff=(np.int64(115), np.int64(100), np.int64(82))
+  x= 640 on=(np.int64(155), np.int64(151), np.int64(139)) off=(np.int64(58), np.int64(63), np.int64(56)) diff=(np.int64(97), np.int64(88), np.int64(83))
+  x= 800 on=(np.int64(133), np.int64(134), np.int64(126)) off=(np.int64(58), np.int64(63), np.int64(56)) diff=(np.int64(75), np.int64(71), np.int64(70))
+  x= 960 on=(np.int64(106), np.int64(109), np.int64(102)) off=(np.int64(58), np.int64(63), np.int64(56)) diff=(np.int64(48), np.int64(46), np.int64(46))
+  x=1200 on=(np.int64(70), np.int64(75), np.int64(68)) off=(np.int64(58), np.int64(63), np.int64(56)) diff=(np.int64(12), np.int64(12), np.int64(12))
+  x=1440 on=(np.int64(113), np.int64(110), np.int64(103)) off=(np.int64(113), np.int64(110), np.int64(103)) diff=(np.int64(0), np.int64(0), np.int64(0))
+ brightest on/off diff (excl chain col) at (128,131) diff=(np.int64(151), np.int64(130), np.int64(103)) (hook (132, 143))
+ paper 4x3 B diff blocks:
+  row0 [-5.4, -1.4, -0.0, 0.0]
+  row1 [-4.9, -1.4, 0.0, 0.0]
+  row2 [-3.2, -0.9, 0.0, 0.0]
+ keyboard region on/off mean abs diff 0.679 max 27
+ off paper 6x3 luminance blocks:
+  row0 [225.2, 229.3, 229.3, 229.8, 228.8, 197.6]
+  row1 [232.4, 235.9, 237.5, 237.7, 236.1, 203.5]
+  row2 [230.4, 236.5, 236.3, 236.1, 235.2, 203.1]
+ off paper interior mean/std 233.2 14.5
+ off lid sample y150 x0.25/0.5/0.75: (np.int64(58), np.int64(63), np.int64(56)) (np.int64(58), np.int64(63), np.int64(56)) (np.int64(58), np.int64(63), np.int64(56))
+ on A/B max 0 count>0 0
+  chain region A/B max 0
+== phone 1224 2776
+ top band y150:
+  x= 122 on=(np.int64(198), np.int64(183), np.int64(150)) off=(np.int64(27), np.int64(30), np.int64(23)) diff=(np.int64(171), np.int64(153), np.int64(127))
+  x= 306 on=(np.int64(163), np.int64(148), np.int64(127)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(134), np.int64(120), np.int64(101))
+  x= 489 on=(np.int64(141), np.int64(135), np.int64(123)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(112), np.int64(107), np.int64(97))
+  x= 612 on=(np.int64(117), np.int64(114), np.int64(109)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(88), np.int64(86), np.int64(83))
+  x= 734 on=(np.int64(85), np.int64(84), np.int64(80)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(56), np.int64(56), np.int64(54))
+  x= 918 on=(np.int64(43), np.int64(42), np.int64(40)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(14), np.int64(14), np.int64(14))
+  x=1101 on=(np.int64(33), np.int64(32), np.int64(30)) off=(np.int64(29), np.int64(28), np.int64(26)) diff=(np.int64(4), np.int64(4), np.int64(4))
+ brightest on/off diff (excl chain col) at (96,141) diff=(np.int64(173), np.int64(158), np.int64(126)) (hook (101, 155))
+ paper 4x3 B diff blocks:
+  row0 [-5.1, -1.6, 0.0, 0.0]
+  row1 [-4.1, -1.5, 0.0, 0.0]
+  row2 [-2.7, -0.8, 0.0, 0.0]
+ keyboard region on/off mean abs diff 1.365 max 22
+ off paper 6x3 luminance blocks:
+  row0 [222.6, 228.1, 228.7, 228.9, 228.3, 215.3]
+  row1 [230.7, 236.2, 237.4, 237.8, 236.4, 222.8]
+  row2 [230.5, 231.2, 236.5, 237.0, 235.4, 223.8]
+ off paper interior mean/std 233.0 15.3
+ off lid sample y150 x0.25/0.5/0.75: (np.int64(29), np.int64(28), np.int64(26)) (np.int64(29), np.int64(28), np.int64(26)) (np.int64(29), np.int64(28), np.int64(26))
+ on A/B max 0 count>0 0
+== off-repeat noise (two consecutive off frames) ==
+tablet whole max 5 keyboard mean 0.0 keyboard max 0
+ paper diff mean/max 0.0 0
+  off paper row0 [225.2, 229.3, 229.3, 229.8, 228.8, 197.6]
+  off paper row1 [232.4, 235.9, 237.5, 237.7, 236.1, 203.5]
+  off paper row2 [230.4, 236.5, 236.3, 236.1, 235.2, 203.1]
+phone whole max 41 keyboard mean 0.0 keyboard max 0
+ paper diff mean/max 0.0 0
+  off paper row0 [222.6, 228.1, 228.7, 228.9, 228.3, 215.3]
+  off paper row1 [230.7, 236.2, 237.4, 237.8, 236.4, 222.8]
+  off paper row2 [230.5, 231.2, 236.5, 237.0, 235.4, 223.8]
+== old build off paper blocks (4121 tablet / 4122 phone, 1950s) ==
+  tablet row0 [224.4, 229.9, 230.1, 230.5, 230.0, 223.2]
+  tablet row1 [230.3, 235.7, 237.3, 237.8, 236.5, 229.2]
+  tablet row2 [228.3, 236.5, 236.2, 236.4, 235.2, 228.8]
+  phone row0 [224.2, 229.5, 229.9, 230.2, 229.9, 222.1]
+  phone row1 [230.6, 236.1, 237.4, 237.9, 236.4, 228.2]
+  phone row2 [230.5, 231.1, 236.4, 237.0, 235.3, 229.3]
