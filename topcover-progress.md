@@ -265,3 +265,9 @@
 - 提交：`阶段4：自检通过（数字一致/范围仅 4 个代码文件）+ REPORT 草稿`
 - 推送：`git push origin topcover/stage1-shell`
 - 远端 HEAD 核对：`gh api` 查询 `topcover/stage1-shell` 的 commit sha，与本地 HEAD 比对一致后回报。
+
+### 4.3 推送回执
+
+- 首次推送 `c7d82d2a89cc173bc7d6efbaaebf0b62f61bec40`（阶段 4 报告提交）；
+  `gh api repos/DaLongZhuaZi/carriagereturn/commits/topcover/stage1-shell` 与 `git rev-parse HEAD` 一致。
+- 本回执提交后，远端 HEAD 以本提交为准（最终提交号见回报）。
