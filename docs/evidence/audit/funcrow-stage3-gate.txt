@@ -1,0 +1,59 @@
+funcrow shrink stage 3 gate baseline re-shoot (2026-11-30)
+state: bm clean -> empty paper, default Courier Prime, lamp on; machine switched via theme pills
+build: funcrow/shrink-keys @ phase 2 (function row shrunk, wheel slot reserved)
+
+tablet 1920s: A/B 4-region keyboard=0.00%/max0 frame_left=0.00%/max0 frame_mid=0.00%/max0 frame_right=0.00%/max0 -> PASS
+tablet 1930s: A/B 4-region keyboard=0.00%/max0 frame_left=0.00%/max0 frame_mid=0.00%/max0 frame_right=0.00%/max0 -> PASS
+tablet 1950s: A/B 4-region keyboard=0.00%/max0 frame_left=0.00%/max0 frame_mid=0.00%/max0 frame_right=0.00%/max0 -> PASS
+tablet 1960s: A/B 4-region keyboard=0.00%/max0 frame_left=0.00%/max0 frame_mid=0.00%/max0 frame_right=0.00%/max0 -> PASS
+tablet machine switch sanity (full-image mean |diff| between B frames):
+  1920s vs 1930s: 24.04
+  1920s vs 1950s: 118.21
+  1920s vs 1960s: 95.16
+  1930s vs 1950s: 101.23
+  1930s vs 1960s: 76.52
+  1950s vs 1960s: 29.01
+
+phone 1920s: A/B 4-region keyboard=0.00%/max0 frame_left=0.00%/max0 frame_mid=0.00%/max0 frame_right=0.00%/max0 -> PASS
+phone 1930s: A/B 4-region keyboard=0.00%/max0 frame_left=0.00%/max0 frame_mid=0.00%/max0 frame_right=0.00%/max0 -> PASS
+phone 1950s: A/B 4-region keyboard=0.00%/max0 frame_left=0.00%/max0 frame_mid=0.00%/max0 frame_right=0.00%/max0 -> PASS
+phone 1960s: A/B 4-region keyboard=0.00%/max0 frame_left=0.00%/max0 frame_mid=0.00%/max0 frame_right=0.00%/max0 -> PASS
+phone machine switch sanity (full-image mean |diff| between B frames):
+  1920s vs 1930s: 23.91
+  1920s vs 1950s: 123.76
+  1920s vs 1960s: 99.75
+  1930s vs 1950s: 104.79
+  1930s vs 1960s: 79.70
+  1950s vs 1960s: 28.16
+
+== new baselines vs old baselines (four regions, threshold 30)
+tablet 1920s: keyboard=0.00%/max0 frame_left=5.17%/max234 frame_mid=5.33%/max241 frame_right=1.72%/max229 | frame_left old (58.5, 54.8, 48.0) new (49.6, 46.0, 39.8) | FAIL
+tablet 1930s: keyboard=0.00%/max0 frame_left=5.39%/max220 frame_mid=5.70%/max240 frame_right=1.86%/max229 | frame_left old (79.2, 79.9, 69.7) new (71.7, 72.9, 63.0) | FAIL
+tablet 1950s: keyboard=0.00%/max0 frame_left=4.17%/max220 frame_mid=6.22%/max240 frame_right=2.09%/max229 | frame_left old (211.6, 198.3, 172.5) new (212.1, 198.4, 171.9) | FAIL
+tablet 1960s: keyboard=0.00%/max0 frame_left=5.35%/max220 frame_mid=6.20%/max240 frame_right=2.09%/max229 | frame_left old (174.7, 171.4, 159.3) new (172.7, 169.7, 157.9) | FAIL
+phone 1920s: keyboard=0.00%/max0 frame_left=13.52%/max231 frame_mid=7.05%/max235 frame_right=5.62%/max227 | frame_left old (66.3, 61.1, 56.8) new (42.8, 38.4, 35.6) | FAIL
+phone 1930s: keyboard=0.00%/max0 frame_left=14.38%/max225 frame_mid=7.54%/max232 frame_right=5.78%/max202 | frame_left old (88.0, 87.6, 79.6) new (68.4, 69.6, 62.5) | FAIL
+phone 1950s: keyboard=0.00%/max0 frame_left=10.09%/max225 frame_mid=6.71%/max232 frame_right=4.07%/max213 | frame_left old (211.9, 196.9, 173.7) new (214.0, 198.0, 173.0) | FAIL
+phone 1960s: keyboard=0.00%/max0 frame_left=13.73%/max225 frame_mid=7.48%/max232 frame_right=5.52%/max168 | frame_left old (173.1, 168.7, 159.9) new (168.5, 165.1, 157.0) | FAIL
+
+== function-row band difference (new vs old, full width)
+band: tablet y 0.500-0.563 (1282-1441px); phone y 0.554-0.635 (1538-1764px)
+  tablet 1920s: 14.29%/max241
+  tablet 1930s: 15.14%/max240
+  tablet 1950s: 14.61%/max240
+  tablet 1960s: 15.96%/max240
+  phone 1920s: 23.66%/max235
+  phone 1930s: 25.02%/max232
+  phone 1950s: 18.89%/max232
+  phone 1960s: 24.16%/max232
+
+== new baseline frame_left means (x0-0.33, y0.40-0.62)
+  tablet 1920s: 49.6,46.0,39.8
+  tablet 1930s: 71.7,72.9,63.0
+  tablet 1950s: 212.1,198.4,171.9
+  tablet 1960s: 172.7,169.7,157.9
+  phone 1920s: 42.8,38.4,35.6
+  phone 1930s: 68.4,69.6,62.5
+  phone 1950s: 214.0,198.0,173.0
+  phone 1960s: 168.5,165.1,157.0
+

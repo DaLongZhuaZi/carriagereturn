@@ -1,0 +1,38 @@
+# 功能行改排批 · 阶段 3 单测对照（自动生成）
+
+命令：`node --experimental-strip-types --test tools/tests/*.mjs`
+
+| 树 | tests | pass | fail |
+|---|---|---|---|
+| 本 worktree（funcrow/shrink-keys @ 阶段2 代码） | 179 | 170 | 9 |
+| 基底 ea7d34f（临时 worktree 实跑，已删） | 179 | 170 | 9 |
+
+## 失败名对照（去掉耗时后缀）
+
+本 worktree：
+- ✖ CustomizePage：两个入口行 + 字号滑杆 + 每机字体（不破坏旧回调）
+- ✖ SettingsPage / SettingsRow：每日目标行
+- ✖ anchorId 全仓唯一且每页按 §6 配对表挂到目标组件
+- ✖ tools\tests\arch-single-drive-p20.test.mjs
+- ✖ tools\tests\frame-clock-p17.test.mjs
+- ✖ tools\tests\gpu-crash-fix.test.mjs
+- ✖ tools\tests\knob-static.test.mjs
+- ✖ 字号：范围 12–26，坏输入回落 17（不套 17 下限）
+- ✖ 生效字号：userSize<=0／NaN → computed 现算值
+
+基底 ea7d34f：
+- ✖ CustomizePage：两个入口行 + 字号滑杆 + 每机字体（不破坏旧回调）
+- ✖ SettingsPage / SettingsRow：每日目标行
+- ✖ anchorId 全仓唯一且每页按 §6 配对表挂到目标组件
+- ✖ tools\tests\arch-single-drive-p20.test.mjs
+- ✖ tools\tests\frame-clock-p17.test.mjs
+- ✖ tools\tests\gpu-crash-fix.test.mjs
+- ✖ tools\tests\knob-static.test.mjs
+- ✖ 字号：范围 12–26，坏输入回落 17（不套 17 下限）
+- ✖ 生效字号：userSize<=0／NaN → computed 现算值
+
+## 结论
+
+- 数量一致：179 / 170 / 9（与任务书基线 179 通过 170 待修 9 一致）。
+- 失败名逐名相同：完全一致（9/9）。
+- **新增失败 0**。
