@@ -1,0 +1,51 @@
+lamp-paper-full-cover stage 3 pixel verification (2026-11-29)
+state: empty paper, default 1920s, Courier Prime, lamp on (default), both devices
+
+tablet: frames 4196/4197 (on A/B), 4198 (off)
+phone: frames 4199/4200 (on A/B), 4201 (off)
+
+== tablet (1600x2560) paper bbox (315, 741, 1285, 897) 970x156px
+  empty paper 4x3 block B diff: [[-8.75, -9.64, -8.44, -6.36], [-10.06, -10.58, -9.28, -6.81], [-8.22, -8.2, -6.55, -5.21]]
+  all blocks <= -2: True   top-left = -8.75 (in [-12,-4]: True)
+  brightest ON block mean luminance = 232.9 (<=250)
+  paper-interior 8x6 B diff map: [[-8.03, -8.4, -9.2, -9.16, -8.14, -7.69, -6.95, -4.86], [-9.6, -10.68, -10.76, -10.2, -9.48, -8.84, -7.98, -6.43], [-10.01, -10.92, -10.79, -10.37, -9.93, -8.64, -8.07, -6.46], [-9.23, -11.19, -10.64, -10.38, -9.74, -8.83, -7.66, -5.95], [-9.55, -10.49, -10.57, -10.78, -9.29, -9.28, -7.52, -5.94], [-9.73, -11.0, -10.58, -10.38, -9.29, -7.87, -7.03, -5.46]]
+  max adjacent 8x6 block step = 2.28 B levels (smooth, no hard edge)
+  light-image alpha: max adjacent pixel step = 0.0039 (=1/255 quantisation)
+  keyboard region (y 1587-2508) on/off: mean abs diff = 0.807 (<=2), max = 27
+  off paper 6x3 luminance blocks: [[221.4, 225.2, 220.8], [233.1, 236.1, 233.1], [233.6, 237.6, 232.3], [231.8, 237.5, 233.6], [232.4, 235.9, 231.9], [210.0, 209.2, 212.5]]
+  off paper horizontal max spread = 5.7
+  off lid samples: [(29, 28, 26), (29, 28, 26), (29, 28, 26), (29, 28, 26), (29, 28, 26), (29, 28, 26), (29, 28, 26), (29, 28, 26), (29, 28, 26)]
+  off lid sample spread RGB = (0, 0, 0)
+  chain region A/B max = 0   whole frame (y>=104) A/B max = 0
+
+== phone (1224x2776) paper bbox (241, 880, 983, 1076) 742x196px
+  empty paper 4x3 block B diff: [[-9.18, -9.93, -9.06, -7.38], [-9.82, -10.49, -9.35, -7.66], [-7.28, -8.1, -7.08, -5.77]]
+  all blocks <= -2: True   top-left = -9.18 (in [-12,-4]: True)
+  brightest ON block mean luminance = 232.7 (<=250)
+  paper-interior 8x6 B diff map: [[-8.14, -8.73, -9.33, -9.29, -8.47, -8.37, -7.67, -6.68], [-10.38, -10.95, -10.75, -10.94, -10.05, -9.86, -8.64, -7.57], [-10.23, -11.06, -10.78, -10.41, -10.49, -9.09, -8.59, -7.33], [-8.78, -10.48, -10.32, -10.56, -10.14, -8.83, -8.44, -7.22], [-9.54, -9.76, -10.47, -10.37, -9.05, -8.34, -8.18, -6.98], [-9.33, -9.85, -10.76, -10.03, -9.11, -8.49, -8.2, -6.57]]
+  max adjacent 8x6 block step = 2.24 B levels (smooth, no hard edge)
+  light-image alpha: max adjacent pixel step = 0.0039 (=1/255 quantisation)
+  keyboard region (y 1721-2720) on/off: mean abs diff = 1.365 (<=2), max = 22
+  off paper 6x3 luminance blocks: [[221.2, 225.0, 220.7], [233.0, 236.1, 233.1], [233.5, 237.7, 232.4], [230.7, 237.4, 233.6], [231.2, 236.0, 231.9], [203.5, 210.8, 208.3]]
+  off paper horizontal max spread = 7.3
+  off lid samples: [(29, 28, 26), (29, 28, 26), (29, 28, 26), (29, 28, 26), (29, 28, 26), (29, 28, 26), (29, 28, 26), (29, 28, 26), (29, 28, 26)]
+  off lid sample spread RGB = (0, 0, 0)
+  chain region A/B max = 0   whole frame (y>=132) A/B max = 0
+
+== 10-line paper (9 newline presses from empty)
+  tablet: 10-line paper bbox (315, 129, 1285, 896)
+  phone: 10-line paper bbox (241, 243, 983, 1076)
+
+  tablet 10-line paper bbox (315, 129, 1285, 896) bottom band y 826-886:
+    bottom-row 4-col B diff: [-8.18, -8.79, -7.72, -5.44]  all <= -2: True
+    10th-line band y 769-837: 4-col B diff: [-10.1, -10.61, -9.21, -6.56]  all <= -2: True
+    full 10-line paper 4x3 B diff: [[-9.1, -10.97, -10.14, -7.93], [-11.08, -12.46, -11.11, -8.45], [-9.98, -10.12, -8.94, -6.42]]
+    10-line brightest block mean luminance = 232.2 (info, <=250)
+    top band 4-col B diff (info): [-4.69, -7.26, -7.34, -5.86]
+  phone 10-line paper bbox (241, 243, 983, 1076) bottom band y 1006-1066:
+    bottom-row 4-col B diff: [-7.58, -7.99, -7.23, -5.93]  all <= -2: True
+    10th-line band y 922-993: 4-col B diff: [-10.17, -10.49, -9.67, -7.52]  all <= -2: True
+    full 10-line paper 4x3 B diff: [[-9.55, -11.48, -11.4, -9.34], [-11.4, -13.02, -12.36, -9.83], [-9.61, -10.02, -9.18, -7.37]]
+    10-line brightest block mean luminance = 231.7 (info, <=250)
+    top band 4-col B diff (info): [-4.52, -7.28, -7.59, -6.42]
+
