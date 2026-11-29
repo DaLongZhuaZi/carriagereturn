@@ -55,7 +55,8 @@
 - 面板按机型 slug（`1920s-upright` → `1920s`）选 `topcover-panel-<slug>-v1(-wide).png`；Q3 默认跟机型 token。
 - 滚花轮：整功能行画布（手机 2448×452 / 平板 3200×318），挂在 `stageFuncRow` 的 `Stack(216·xk × 67)` 上层；
   容器宽 6%W（行内预留轮位）并 clip，内部整行画布宽 machineW ⇒ 轮落在 0.75%W–5.25%W，
-  与 `FunctionCaps26` 首键 6%W 起排对齐。
+  与 `FunctionCaps26` 首键 6%W 起排对齐。肋纹周期由资产生成脚本保证整除轮高
+  （`period = h/k`，`k = round(h/8)`），本批 1:1 挂载、无位移；后续滚动按 period 取模平铺。
 
 ### 3.2 层叠与色带裁剪
 
