@@ -1,0 +1,68 @@
+lamp-paper-full-cover stage 1 measurement (2026-11-29)
+frames: docs/shots/_s1_<dev>_on.png (lamp on) / _s1_<dev>_off.png (lamp off)
+state: bm clean -n com.dlzz.carriagereturn -d, empty paper, default 1920s, Courier Prime, lamp on
+
+== tablet canvas 1600x2560 paper bbox (315,741)-(1285,897) 970x156px
+  current params: rx=1000 ry=1050 peak=0.85 power=2.35
+  current 4x3 block B diff (measured): [[-5.71, -1.88, -0.04, 0.0], [-4.8, -1.41, 0.0, 0.0], [-2.74, -0.67, 0.0, 0.0]]
+  current 4x3 block B diff (sim):      [[-5.63, -2.03, -0.08, 0.0], [-4.52, -1.41, -0.01, 0.0], [-2.94, -0.73, 0.0, 0.0]]
+  radial decay (current, measured B diff / field alpha):
+  hook=(132.3,143.2)  paper far corner r=1376px
+   r 600-700  n= 8121  Bdiff mean= -6.32  alpha mean=0.0743  alpha min=0.0603
+   r 700-800  n=28981  Bdiff mean= -4.24  alpha mean=0.0414  alpha min=0.0246
+   r 800-900  n=26673  Bdiff mean= -1.39  alpha mean=0.0154  alpha min=0.0057
+   r 900-1000 n=22459  Bdiff mean= -0.27  alpha mean=0.0023  alpha min=0.0001
+   r1000-1100 n=20509  Bdiff mean=  0.00  alpha mean=0.0000  alpha min=0.0000
+   r1100-1250 n=28718  Bdiff mean=  0.00  alpha mean=0.0000  alpha min=0.0000
+   r1250-1500 n=15859  Bdiff mean=  0.00  alpha mean=0.0000  alpha min=0.0000
+
+  NEW params: rx=2000 ry=1800 peak=0.3545 power=1.40
+  NEW 4x3 block B diff (sim):          [[-9.0, -9.6, -8.54, -6.36], [-9.94, -10.53, -9.31, -6.69], [-8.31, -8.62, -7.53, -5.7]]
+  min |diff| = 5.70  max |diff| = 10.53  brightest ON block mean lum = 233.0
+  checks: all blocks <= -2: True | top-left in [-12,-4]: True | brightest block lum <= 250: True
+  radial (NEW, simulated B diff / field alpha):
+  hook=(132.3,143.2)  paper far corner r=1376px
+   r 600-700  n= 8121  Bdiff mean= -8.09  alpha mean=0.1859  alpha min=0.1790
+   r 700-800  n=28981  Bdiff mean= -9.63  alpha mean=0.1691  alpha min=0.1577
+   r 800-900  n=26673  Bdiff mean= -9.56  alpha mean=0.1516  alpha min=0.1398
+   r 900-1000 n=22459  Bdiff mean= -9.13  alpha mean=0.1335  alpha min=0.1224
+   r1000-1100 n=20509  Bdiff mean= -8.38  alpha mean=0.1160  alpha min=0.1055
+   r1100-1250 n=28718  Bdiff mean= -7.06  alpha mean=0.0951  alpha min=0.0812
+   r1250-1500 n=15859  Bdiff mean= -5.25  alpha mean=0.0754  alpha min=0.0621
+  NEW alpha at paper corners:
+   TL (315,741) r=0.344 alpha=0.1963
+   TR (1284,741) r=0.665 alpha=0.0768
+   BL (315,896) r=0.428 alpha=0.1621
+   BR (1284,896) r=0.712 alpha=0.0621
+
+== phone canvas 1224x2776 paper bbox (241,880)-(983,1076) 742x196px
+  current params: rx=800 ry=1200 peak=0.90 power=2.35
+  current 4x3 block B diff (measured): [[-5.09, -1.65, 0.0, 0.0], [-3.46, -1.21, 0.0, 0.0], [-1.73, -0.43, 0.0, 0.0]]
+  current 4x3 block B diff (sim):      [[-4.98, -1.85, -0.08, 0.0], [-3.7, -1.15, -0.0, 0.0], [-2.12, -0.49, 0.0, 0.0]]
+  radial decay (current, measured B diff / field alpha):
+  hook=(101.2,155.3)  paper far corner r=1273px
+   r 700-800  n= 7343  Bdiff mean= -5.27  alpha mean=0.0630  alpha min=0.0390
+   r 800-900  n=32623  Bdiff mean= -2.90  alpha mean=0.0301  alpha min=0.0041
+   r 900-1000 n=42483  Bdiff mean= -0.72  alpha mean=0.0076  alpha min=0.0000
+   r1000-1100 n=32481  Bdiff mean=  0.00  alpha mean=0.0001  alpha min=0.0000
+   r1100-1250 n=29916  Bdiff mean=  0.00  alpha mean=0.0000  alpha min=0.0000
+   r1250-1500 n=  586  Bdiff mean=  0.00  alpha mean=0.0000  alpha min=0.0000
+
+  NEW params: rx=2000 ry=1800 peak=0.3742 power=1.40
+  NEW 4x3 block B diff (sim):          [[-8.99, -9.73, -9.08, -7.37], [-9.59, -10.47, -9.78, -7.69], [-7.46, -8.53, -7.81, -6.26]]
+  min |diff| = 6.26  max |diff| = 10.47  brightest ON block mean lum = 232.8
+  checks: all blocks <= -2: True | top-left in [-12,-4]: True | brightest block lum <= 250: True
+  radial (NEW, simulated B diff / field alpha):
+  hook=(101.2,155.3)  paper far corner r=1273px
+   r 700-800  n= 7343  Bdiff mean= -7.87  alpha mean=0.1708  alpha min=0.1649
+   r 800-900  n=32623  Bdiff mean= -9.81  alpha mean=0.1542  alpha min=0.1423
+   r 900-1000 n=42483  Bdiff mean= -9.06  alpha mean=0.1358  alpha min=0.1234
+   r1000-1100 n=32481  Bdiff mean= -8.50  alpha mean=0.1180  alpha min=0.1062
+   r1100-1250 n=29916  Bdiff mean= -6.80  alpha mean=0.0988  alpha min=0.0815
+   r1250-1500 n=  586  Bdiff mean= -3.62  alpha mean=0.0805  alpha min=0.0777
+  NEW alpha at paper corners:
+   TL (241,880) r=0.409 alpha=0.1793
+   TR (982,880) r=0.597 alpha=0.1050
+   BL (241,1075) r=0.516 alpha=0.1356
+   BR (982,1075) r=0.675 alpha=0.0777
+
