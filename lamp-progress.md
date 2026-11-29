@@ -103,6 +103,22 @@ blend=mask^0.55）在**实测 OFF 帧**上合成光场，输出 4×3 块 B 差�
 - 如实记录：10 行纸整幅 4×3 最强块平板 −12.46／手机 −13.02（纸的上半靠近挂点，物理上更亮）；
   任务书只对「纸底行」设门槛（已过），该数字作信息项；10 行纸最亮块均值 232.2／231.7 ≤250。
 
-## 阶段 4 · 交互回归（待做）
+## 阶段 4 · 交互回归（完成）
+
+证据：`docs/evidence/audit/lamp-paper-stage4-interaction.txt`；`_s4_*` 帧（灯态落盘前后）。
+
+| 项 | 平板 | 手机 |
+|---|---|---|
+| 拉程封顶 | `cap pull=28.8 dy=29.2`（22×sy=28.8） | `cap pull=22.0 dy=22.5`（22×sy=22.0） |
+| 触发 | `trigger pull=24.4`（阈值 18×sy=23.6，首个越阈采样） | `trigger pull=18.1`（阈值 18.0） |
+| 收回四段 | `over=15.7 fall=5.2 rise=2.6 overMs=110 fallMs=70 riseMs=50 settleMs=40` | `over=12.0 fall=4.0 rise=2.0` 同四段 |
+| 灯态落盘冷启 | 关灯→冷启→打字页逐像素 **max 0**（y≥104） | 同，**max 0**（y≥132） |
+| 键入 | `committed ch=[q] shift=off sym=off` | 同 |
+| 出纸槽 | `direct export ok format=text path=.../carriage-1795962820411.txt` | `...carriage-1795962878608.txt` |
+| 系统返回 | `home=True typing_stage=False` | 同 |
+
+单测：`node --experimental-strip-types --test tools/tests/*.mjs` → **179 tests / 170 pass / 9 fail**；
+在基底 `57da1ce` 临时 worktree 同命令实跑同为 179/170/9，**9 个失败名逐名相同**（arch-single-drive-p20、
+字号×2、CustomizePage、frame-clock-p17、gpu-crash-fix、anchorId、knob-static、SettingsPage 每日目标）→ **新增红 0**。
 
 ## 阶段 5 · 门图与报告（待做）

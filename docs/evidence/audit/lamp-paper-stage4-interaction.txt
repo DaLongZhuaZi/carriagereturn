@@ -1,0 +1,43 @@
+lamp-paper-full-cover stage 4 interaction regression (2026-11-29)
+
+== tablet
+  trigger pull=24.4
+  pullchain lamp on=0
+  cap pull=28.8 dy=29.2
+  recoil over=15.7 fall=5.2 rise=2.6 overMs=110 fallMs=70 riseMs=50 settleMs=40
+  parsed: cap=28.8 trigger=24.4 lamp=0
+  parsed recoil: over=15.7 fall=5.2 rise=2.6 overMs=110 fallMs=70 riseMs=50 settleMs=40
+  checks: cap 22vp*sy=28.8 -> True; trigger 18vp*sy=24.0 -> True; recoil 110/70/50/40 + 15.7/5.2/2.6 -> True; lamp toggled -> 0
+  lamp-off cold start: frame max (y>=104) = 0, paper max = 0
+  type Q: committed ch=[q] shift=off sym=off
+  export slot: direct export ok format=text path=/data/storage/el2/base/haps/entry/files/exports/carriage-1795962820411.txt
+  system Back -> home=True typing_stage=False
+
+== phone
+  trigger pull=18.1
+  pullchain lamp on=0
+  cap pull=22.0 dy=22.5
+  recoil over=12.0 fall=4.0 rise=2.0 overMs=110 fallMs=70 riseMs=50 settleMs=40
+  parsed: cap=22.0 trigger=18.1 lamp=0
+  parsed recoil: over=12.0 fall=4.0 rise=2.0 overMs=110 fallMs=70 riseMs=50 settleMs=40
+  checks: cap 22vp*sy=22.0 -> True; trigger 18vp*sy=18.0 -> True; recoil 110/70/50/40 + 12.0/4.0/2.0 -> True; lamp toggled -> 0
+  lamp-off cold start: frame max (y>=132) = 0, paper max = 0
+  type Q: committed ch=[q] shift=off sym=off
+  export slot: direct export ok format=text path=/data/storage/el2/base/haps/entry/files/exports/carriage-1795962878608.txt
+  system Back -> home=True typing_stage=False
+
+
+== unit tests (node --experimental-strip-types --test tools/tests/*.mjs)
+current branch fix/lamp-paper-full-cover: tests 179 / pass 170 / fail 9
+base 57da1ce (temp worktree, same command): tests 179 / pass 170 / fail 9
+failure names identical: YES
+  - tools\tests\arch-single-drive-p20.test.mjs
+  - 字号：范围 12–26，坏输入回落 17（不套 17 下限）
+  - 生效字号：userSize<=0／NaN → computed 现算值
+  - CustomizePage：两个入口行 + 字号滑杆 + 每机字体（不破坏旧回调）
+  - tools\tests\frame-clock-p17.test.mjs
+  - tools\tests\gpu-crash-fix.test.mjs
+  - anchorId 全仓唯一且每页按 §6 配对表挂到目标组件
+  - tools\tests\knob-static.test.mjs
+  - SettingsPage / SettingsRow：每日目标行
+new red: 0
