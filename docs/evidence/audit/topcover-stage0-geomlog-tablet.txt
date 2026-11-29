@@ -1,0 +1,6 @@
+11-30 02:00:17.825 45023 45023 I A00100/com.dlzz.carriagereturn/MainScreen: layout dev=tablet diag=7.94 availW=673.7 availH=1006.3 tablet=true stageW=673.7 region=454.1 fs=16.21 paper=577.3 kmW=673.7 kmH=230.6 cap=0.0
+11-30 02:00:17.825 45023 45023 I A00100/com.dlzz.carriagereturn/MainScreen: stage26 stage=673.7x1077.9 machineW=673.7 left=0.0 paperH=337.9 basketH=145.7 keyH=371.7 fixed=222.6 Pw=408.3 fs=16.21 cpl=44 capped=0
+11-30 02:00:17.825 45023 45023 I A00100/com.dlzz.carriagereturn/MainScreen: geom26 k=1.857 offsetX=99.2 canvas=673.7x1077.9 Pw=408.3 paper290k=538.7 win=673.7x1077.9
+11-30 02:00:27.608 45023 45023 I A00100/com.dlzz.carriagereturn/MainScreen: layout dev=tablet diag=7.94 availW=673.7 availH=1006.3 tablet=true stageW=673.7 region=454.1 fs=16.21 paper=577.3 kmW=673.7 kmH=230.6 cap=0.0
+11-30 02:00:27.609 45023 45023 I A00100/com.dlzz.carriagereturn/MainScreen: stage26 stage=673.7x1077.9 machineW=673.7 left=0.0 paperH=337.9 basketH=145.7 keyH=371.7 fixed=222.6 Pw=408.3 fs=16.21 cpl=44 capped=0
+11-30 02:00:27.609 45023 45023 I A00100/com.dlzz.carriagereturn/MainScreen: geom26 k=1.857 offsetX=99.2 canvas=673.7x1077.9 Pw=408.3 paper290k=538.7 win=673.7x1077.9

@@ -1,0 +1,27 @@
+11-30 01:58:36.309 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: committed ch=[h] shift=off sym=off
+11-30 01:58:36.309 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: landTrace line=8 col=1 paperTop=66.7 O=-9.7
+11-30 01:58:36.309 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: pointerTrace afterCommit curX=10.11 measW=10.11 accumW=9.73 O=-9.73 pointerX=61.38
+11-30 01:58:39.075 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: committed ch=[h] shift=off sym=off
+11-30 01:58:39.075 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: landTrace line=8 col=2 paperTop=66.7 O=-19.5
+11-30 01:58:39.075 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: pointerTrace afterCommit curX=19.79 measW=19.79 accumW=19.45 O=-19.45 pointerX=61.34
+11-30 01:58:41.992 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: committed ch=[h] shift=off sym=off
+11-30 01:58:41.992 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: landTrace line=8 col=3 paperTop=66.7 O=-29.2
+11-30 01:58:41.992 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: pointerTrace afterCommit curX=29.47 measW=29.47 accumW=29.18 O=-29.18 pointerX=61.29
+11-30 01:58:44.798 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: committed ch=[h] shift=off sym=off
+11-30 01:58:44.798 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: landTrace line=8 col=4 paperTop=66.7 O=-38.9
+11-30 01:58:44.799 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: pointerTrace afterCommit curX=39.16 measW=39.16 accumW=38.91 O=-38.91 pointerX=61.25
+11-30 01:58:47.591 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: committed ch=[h] shift=off sym=off
+11-30 01:58:47.591 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: landTrace line=8 col=5 paperTop=66.7 O=-48.6
+11-30 01:58:47.591 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: pointerTrace afterCommit curX=48.84 measW=48.84 accumW=48.63 O=-48.63 pointerX=61.21
+11-30 01:58:50.233 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: committed ch=[h] shift=off sym=off
+11-30 01:58:50.233 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: landTrace line=8 col=6 paperTop=66.7 O=-58.4
+11-30 01:58:50.233 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: pointerTrace afterCommit curX=58.53 measW=58.53 accumW=58.36 O=-58.36 pointerX=61.17
+11-30 01:58:52.763 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: committed ch=[h] shift=off sym=off
+11-30 01:58:52.763 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: landTrace line=8 col=7 paperTop=66.7 O=-65.0
+11-30 01:58:52.763 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: pointerTrace afterCommit curX=68.21 measW=68.21 accumW=68.08 O=-65.00 pointerX=64.21
+11-30 01:58:55.289 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: committed ch=[h] shift=off sym=off
+11-30 01:58:55.289 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: landTrace line=8 col=8 paperTop=66.7 O=-65.0
+11-30 01:58:55.289 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: pointerTrace afterCommit curX=77.89 measW=77.89 accumW=77.81 O=-65.00 pointerX=73.89
+11-30 01:58:57.978 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: committed ch=[h] shift=off sym=off
+11-30 01:58:57.979 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: landTrace line=8 col=9 paperTop=66.7 O=-65.0
+11-30 01:58:57.979 41309 41309 I A00100/com.dlzz.carriagereturn/MainScreen: pointerTrace afterCommit curX=87.58 measW=87.58 accumW=87.54 O=-65.00 pointerX=83.58

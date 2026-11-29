@@ -1,0 +1,30 @@
+# image docs/shots/4222_topcover_stage0_typed_tablet.png 1600 2560 density 2.375
+# paper rows vruns(px)= [(267, 575), (592, 883)] merged= [(267, 883)]
+# paper top/bottom px= (267, 883) vp= 112.42 372.21
+# paper left/right at y=271 px= (161, 1129) vp= 67.79 475.79
+# text bands (y0,y1,h) px: [(831, 859, 29)]
+# last band y=831..859 components(px)= [(278, 294), (301, 317), (324, 340), (347, 363), (370, 386), (393, 410), (416, 433), (439, 456), (462, 479), (483, 486)]
+# components vp(left,right,w): [(117.05, 124.21, 7.16), (126.74, 133.89, 7.16), (136.42, 143.58, 7.16), (146.11, 153.26, 7.16), (155.79, 162.95, 7.16), (165.47, 173.05, 7.58), (175.16, 182.74, 7.58), (184.84, 192.42, 7.58), (194.53, 202.11, 7.58), (203.37, 205.05, 1.68)]
+# red ribbon bands (y0,y1,h,maxcount) px: [(926, 935, 10, 267), (1473, 1475, 3, 11), (1487, 1491, 5, 267)]
+# red ribbon vp: [(389.89, 394.11), (620.21, 621.47), (626.11, 628.21)]
+# screw sampling sx=1.8575 sy=1.3105
+# screw (106,1214)px vp(24,390) meanRGB=(126,125,130) ref+20px=(144,167,156)
+# screw (1491,1214)px vp(338,390) meanRGB=(125,126,129) ref+20px=(144,166,155)
+# screw (106,1463)px vp(24,470) meanRGB=(126,125,130) ref+20px=(145,167,155)
+# screw (1491,1463)px vp(338,470) meanRGB=(125,125,130) ref+20px=(145,167,155)
+# grey tall columns in paper (x,count): [(485, 13)]
+# strikeX reconciliation (Carriage26 render formula)
+# paperLeft=132.70 O=-65.00 marginL=48.00
+# k  prefix_vp  expected_vp  measured_vp  diff_vp  diff_px
+# 0  0.00  115.70  117.05  +1.35  +3.21
+# 1  10.11  125.81  126.74  +0.93  +2.21
+# 2  19.79  135.49  136.42  +0.93  +2.21
+# 3  29.47  145.17  146.11  +0.94  +2.23
+# 4  39.16  154.86  155.79  +0.93  +2.21
+# 5  48.84  164.54  165.47  +0.93  +2.21
+# 6  58.53  174.23  175.16  +0.93  +2.21
+# 7  68.21  183.91  184.84  +0.93  +2.21
+# 8  77.89  193.59  194.53  +0.94  +2.23
+# caret(expected end) expected=203.28 measured=203.37 diff=+0.09
+# max |diff| over glyphs+caret = 1.35 vp (tolerance 2.0)
+# VERDICT: PASS
