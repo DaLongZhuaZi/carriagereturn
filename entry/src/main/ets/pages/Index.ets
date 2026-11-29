@@ -91,10 +91,7 @@ import { TopZone26, Lid26, Basket26, FunctionCaps26, FontPlate26, CandStrip26, T
 import { Carriage26 } from '../components/type26/Carriage26';
 import { PullChain26 } from '../components/type26/PullChain26';
 
-import { TypebarLayer } from '../components/TypebarLayer';
-import { TypebarAssembly1920 } from '../machines/1920s/TypebarAssembly1920';
 // §14：拨杆暂留 Index（几何已由 Blueprint 提供）
-import { TypebarLayer1930 } from '../machines/1930s/TypebarLayer1930';
 import { MachineBlueprint } from '../machines/BlueprintTypes';
 import { CANDIDATE_COUNT_DEFAULT, CANDIDATE_SIZE_DEFAULT, clampCandidateCount, clampCandidateSize } from '../model/CandidateCore';
 import { CustomizeStore, PaperValues } from '../services/CustomizeStore';
@@ -105,8 +102,6 @@ import { BLUEPRINT_1920 } from '../machines/1920s/Blueprint';
 import { BLUEPRINT_1930 } from '../machines/1930s/Blueprint';
 import { BLUEPRINT_1950 } from '../machines/1950s/Blueprint';
 import { BLUEPRINT_1960 } from '../machines/1960s/Blueprint';
-import { TypebarLayer1950 } from '../machines/1950s/TypebarLayer';
-import { TypebarLayer1960 } from '../machines/1960s/TypebarLayer';
 
 /** 第 28 批：两色中点（档界 1vp 边线用；相邻档中间值）。 */
 function mixHexColor(a: string, b: string): string {
