@@ -190,4 +190,28 @@
 - `AGENTS.md` 标定表与 bullet
 - 工具：`tools/_funcrow_gate.py`
 
-## 阶段 4：自验与报告（待做）
+## 阶段 4：自验与报告（已完成）
+
+### 4.1 自验（脚本核对 + 人工复核）
+
+- **范围完整**：`git diff --name-only ea7d34f..HEAD -- '*.ets'` 只有 2 个文件——
+  `components/type26/Parts26.ets`（FunctionCaps26）与 `pages/Index.ets`（stageFuncRow）；
+  顶盖/字篮/纸区/键盘/音效/灯链零改动；`ngf_framework` 未改（构建触碰的 BuildProfile 仅换行符，已还原）。
+- **数字内部一致**（脚本逐项核对，全部 OK）：
+  - 门图 A/B PASS 行数 = 8；新基线 frame_left 8 行均值与 REPORT/AGENTS 逐串相同；
+  - 功能行带 8 个 >30 占比数字全部出现在 REPORT（平板 14.29/15.14/14.61/15.96、手机 23.66/25.02/18.89/24.16）；
+  - 几何 8 个关键数（95.11／21.63／32.41／216.00／176.84／40.42／60.13／401.26）全部出现在 REPORT；
+  - 单测 179/170/9 在 REPORT、进度、证据 txt 三处一致。
+- **基线文件即 B 帧**：8 个基线文件与对应 `*_gate_b.png` SHA1 逐字节相同（脚本核对 8/8 OK）。
+- **证据齐全**：4228–4257 共 30 张截图（全景 2、六键 12、门图 A/B 16）；量测/交互/门图/单测 4 份 txt；
+  2 份 dump JSON；3 个工具脚本。
+
+### 4.2 REPORT
+
+- `docs/evidence/audit/funcrow-shrink-REPORT.md`：目标、结论 6 条、改动清单、设计参数、双机验真
+  （几何 + 六键）、门图重拍与差异定位、构建与单测、如实报缺 7 条、证据索引。
+
+### 4.3 收口
+
+- `git push origin funcrow/shrink-keys` 与远端 HEAD 核对在交付时执行，提交号随交付回报
+  （本文件不写自身提交号，避免自指）。
