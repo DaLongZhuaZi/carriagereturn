@@ -1,0 +1,102 @@
+顶盖重构 阶段 1 静态壳像素验收 · phone · 2026-11-30
+口径：槽位 1224x2776 px（362.7×120.5 vp，density 3.375）；资产分数见进度文件 §1.2
+
+== 4262_topcover_empty_lamp_on_phone.png (1224x2776, density 3.375)
+slot px: top=1132 bottom=1539 (120.5vp high); panel rect=(24.5,1152.3,1175.0,366.0)px
+panel top edge: measured=1153 expected=1152.3 tol=6.8 -> PASS
+panel body RGB=(27.0, 26.0, 24.0) (1920s 深色：R<80 且通道差<25)
+  -> PASS
+groove interior RGB=(22.0, 21.0, 26.0) (期望 <=35 暗腔)
+  -> PASS
+fork hub: bright px=1968 in x 379..469, centroid x=126.25vp
+  -> PASS (叉已渲染)
+ribbon red band: 6186 px, x=351..873, y=1172..1186 (expected y 1172.6..1186.1, width<=526.3)
+  -> PASS (红带存在且被裁在凹槽内)
+  arch clip @y=1185 (9.7vp): x=354..870, ellipse predicts 353.7..870.3 (±3px) -> PASS
+old static red band (y 1118..1131): red px=0 -> PASS
+dial slider bbox=(119, 1209, 136, 1223) px, center=(37.78,360.30)vp, expected y=360.51vp, 270 px
+  -> PASS (BLACK 档 1/6 处，±2vp)
+odometer window: bright px=1361, digit cells lit=4/4
+  -> PASS
+nameplate surface RGB=(173.9, 175.5, 178.5), dark text px=3560
+  -> PASS
+knurl wheel RGB=(67.8, 71.2, 74.0) (期望 45..130 暗钢)
+  -> PASS
+
+== 4263_topcover_empty_lamp_off_phone.png (1224x2776, density 3.375)
+slot px: top=1132 bottom=1539 (120.5vp high); panel rect=(24.5,1152.3,1175.0,366.0)px
+panel top edge: measured=1153 expected=1152.3 tol=6.8 -> PASS
+panel body RGB=(27.0, 26.0, 24.0) (1920s 深色：R<80 且通道差<25)
+  -> PASS
+groove interior RGB=(22.0, 21.0, 26.0) (期望 <=35 暗腔)
+  -> PASS
+fork hub: bright px=1968 in x 379..469, centroid x=126.25vp
+  -> PASS (叉已渲染)
+ribbon red band: 6186 px, x=351..873, y=1172..1186 (expected y 1172.6..1186.1, width<=526.3)
+  -> PASS (红带存在且被裁在凹槽内)
+  arch clip @y=1185 (9.7vp): x=354..870, ellipse predicts 353.7..870.3 (±3px) -> PASS
+old static red band (y 1118..1131): red px=0 -> PASS
+dial slider bbox=(119, 1209, 136, 1223) px, center=(37.78,360.30)vp, expected y=360.51vp, 270 px
+  -> PASS (BLACK 档 1/6 处，±2vp)
+odometer window: bright px=1361, digit cells lit=4/4
+  -> PASS
+nameplate surface RGB=(173.9, 175.5, 178.5), dark text px=3560
+  -> PASS
+knurl wheel RGB=(67.8, 71.2, 74.0) (期望 45..130 暗钢)
+  -> PASS
+
+== 4264_topcover_10lines_lamp_on_phone.png (1224x2776, density 3.375)
+slot px: top=1132 bottom=1539 (120.5vp high); panel rect=(24.5,1152.3,1175.0,366.0)px
+panel top edge: measured=1153 expected=1152.3 tol=6.8 -> PASS
+panel body RGB=(27.0, 26.0, 24.0) (1920s 深色：R<80 且通道差<25)
+  -> PASS
+groove interior RGB=(22.0, 21.0, 26.0) (期望 <=35 暗腔)
+  -> PASS
+fork hub: bright px=1968 in x 379..469, centroid x=126.25vp
+  -> PASS (叉已渲染)
+ribbon red band: 6186 px, x=351..873, y=1172..1186 (expected y 1172.6..1186.1, width<=526.3)
+  -> PASS (红带存在且被裁在凹槽内)
+  arch clip @y=1185 (9.7vp): x=354..870, ellipse predicts 353.7..870.3 (±3px) -> PASS
+old static red band (y 1118..1131): red px=0 -> PASS
+dial slider bbox=(119, 1209, 136, 1223) px, center=(37.78,360.30)vp, expected y=360.51vp, 270 px
+  -> PASS (BLACK 档 1/6 处，±2vp)
+odometer window: bright px=1361, digit cells lit=4/4
+  -> PASS
+nameplate surface RGB=(173.9, 175.5, 178.5), dark text px=3560
+  -> PASS
+knurl wheel RGB=(67.8, 71.2, 74.0) (期望 45..130 暗钢)
+  -> PASS
+
+== 4265_topcover_10lines_lamp_off_phone.png (1224x2776, density 3.375)
+slot px: top=1132 bottom=1539 (120.5vp high); panel rect=(24.5,1152.3,1175.0,366.0)px
+panel top edge: measured=1153 expected=1152.3 tol=6.8 -> PASS
+panel body RGB=(27.0, 26.0, 24.0) (1920s 深色：R<80 且通道差<25)
+  -> PASS
+groove interior RGB=(22.0, 21.0, 26.0) (期望 <=35 暗腔)
+  -> PASS
+fork hub: bright px=1968 in x 379..469, centroid x=126.25vp
+  -> PASS (叉已渲染)
+ribbon red band: 6186 px, x=351..873, y=1172..1186 (expected y 1172.6..1186.1, width<=526.3)
+  -> PASS (红带存在且被裁在凹槽内)
+  arch clip @y=1185 (9.7vp): x=354..870, ellipse predicts 353.7..870.3 (±3px) -> PASS
+old static red band (y 1118..1131): red px=0 -> PASS
+dial slider bbox=(119, 1209, 136, 1223) px, center=(37.78,360.30)vp, expected y=360.51vp, 270 px
+  -> PASS (BLACK 档 1/6 处，±2vp)
+odometer window: bright px=1361, digit cells lit=4/4
+  -> PASS
+nameplate surface RGB=(173.9, 175.5, 178.5), dark text px=3560
+  -> PASS
+knurl wheel RGB=(67.8, 71.2, 74.0) (期望 45..130 暗钢)
+  -> PASS
+
+== 顶盖区域跨态一致性（面板内缩 6%W/12%H，排除圆角缺口；max 通道差，期望 max<=10）
+空纸 灯开 vs 灯关: mean=0.00 max=0 >10 像素=0.000% -> PASS
+10 行 灯开 vs 灯关: mean=0.00 max=0 >10 像素=0.000% -> PASS
+空纸 vs 10 行（灯开）: mean=0.00 max=0 >10 像素=0.000% -> PASS
+空纸 vs 10 行（灯关）: mean=0.00 max=0 >10 像素=0.000% -> PASS
+
+== 叉中心对账（Index topCoverForkXVp 公式值 125.70vp，允差 ±2vp）
+4262_topcover_empty_lamp_on_phone.png: 126.25vp diff=+0.55 -> PASS
+4263_topcover_empty_lamp_off_phone.png: 126.25vp diff=+0.55 -> PASS
+4264_topcover_10lines_lamp_on_phone.png: 126.25vp diff=+0.55 -> PASS
+4265_topcover_10lines_lamp_off_phone.png: 126.25vp diff=+0.55 -> PASS

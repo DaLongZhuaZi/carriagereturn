@@ -129,3 +129,81 @@
 ### 阶段 1 提交
 
 - 提交 1：`顶盖重构 阶段1：读码定方案（挂载点/Lid26 螺丝/红条/5 死 import）+ 20 张资产入库`
+
+---
+
+## 阶段 2：实施 + 双机实拍（已完成）
+
+### 2.1 代码改动
+
+| 文件 | 改动 |
+|---|---|
+| `entry/src/main/ets/components/type26/TopCover26.ets`（新，约 470 行） | `TopCover26` + `RibbonVibrator26`（静态）+ `RibbonDial26`（静态）+ `Odometer26`（静态）+ `Nameplate26` + `KnurlWheel26`（静态）；全部整槽画布资产 `(0,0,W,H)` + `ImageFit.Fill`；色带段（346.7·sx × 8vp，上黑下红）画在面板之上，用 `EllipseShape`（中心在盖板顶沿、rx=21.5%W、ry=42%H）下半拱裁剪；叉整槽画布 `translateX = forkX − 0.5W`（阶段 1 无 translateY/残影）；拨片滑块/三色点、计数器数字、铭牌文字代码绘制；滚花轮容器 6%W、内部整行画布 machineW、clip 到槽位 |
+| `entry/src/main/ets/pages/Index.ets` | `stageBasket()` 改挂 `TopCover26`（machine/machineW/basketH/sx/sy/forkXVp），dump id 沿用 `p26_basket`；`stageFuncRow()` 改为 `Stack(216·xk × 67)`：底层 `FunctionCaps26`、上层 `KnurlWheel26`（§3.4 A 行内轮位 6%W）；新增 `topCoverForkXVp()`（Q9 分支 A 公式 + 凹槽内钳制）与模块常量 `TOPCOVER_FORK_TAN25`；删 `fanAspect26()`（随 Basket26 退役，已 grep 无其他调用） |
+| `entry/src/main/ets/components/type26/Parts26.ets` | `Lid26` 跳过 y=390 两颗螺丝（y=470 照常画，D5）；整块删除 `Basket26` 结构体 + 私有常量 `TB_KEYS/TB_I_Q/TB_I_H/TB_I_P/TB_I_LAST`（L365–638，Basket26 不是独立文件，删结构体不删 Parts26.ets）；文件头层序注释改 TopCover26 |
+| `entry/src/main/ets/components/type26/Carriage26.ets` | 删纸区底部静态红条渐变（D6）；**保留 4vp 空色带位**（无背景 Column），维持 `BOTTOM_FURNITURE=18` 与纸区几何不变 |
+| 死 import（另起提交 `d19f705`） | `Index.ets` L94/95/97/108/109 五处 `TypebarLayer`/`TypebarAssembly1920`/`TypebarLayer1930`/`TypebarLayer1950`/`TypebarLayer1960` 删除；全仓 grep 确认零引用；`MachineBlueprint` 保留 |
+
+- 阶段 1 静态口径：计数器固定 `0000`、拨片固定 BLACK 档（1/6 处）、滚花轮无手势、整层 `HitTestMode.None`（无交互，不挡下层）。
+- `shiftLiftVp` 状态与赋值逻辑未动（Q8 的 Shift 反馈留后续阶段接 V 叉；本批旧扇子退役后暂无消费者）。
+
+### 2.2 实施中发现并解决的两个问题（如实记录）
+
+1. **PathShape 裁剪在真机上不生效**：`clipShape(new PathShape({commands}))` 与官方示例写法 `clipShape(new Path({commands}))` 都使整条色带不可见（实测色带区只有凹槽底色，无红/黑带；改 `.clip(true)` 后带立刻出现，证明带本身绘制正常）。改用 `EllipseShape({width: 2rx, height: 2ry}).position({x:0, y:-ry})`——椭圆中心落在盖板顶沿，容器只取下半拱；真机实测红带左右端随深度收窄：y=976px（9.6vp）时 x=460..1139，椭圆公式预测 460.2..1139.8（±3px）→ 拱形裁剪成立。
+2. **D8 与资产几何不一致**：草案 D8 写凹槽 25–68%（中心 46.5%），实际 20 张资产按中心 50%、宽 43%（28.5–71.5%）生成。资产按 1:1 挂载，故映射/钳制一律用资产几何：叉钳制区间手机 **125.70–237.00vp**、平板 **221.23–452.46vp**（按真实臂展 `tan25°·0.336H + 0.0095W`）；行首左钳量平板 40.53vp、手机 6.25vp。实拍叉心：平板 221.88（+0.65）、手机 126.25（+0.55），均 <2vp。
+
+### 2.3 构建与安装
+
+- `ohpm install --all` → 0s 181ms（缓存命中）。
+- `hvigorw --mode module -p module=entry@default -p product=default -p buildMode=debug assembleHap`
+  （`DEVECO_SDK_HOME=G:\DevEco Studio 26\DevEco Studio\sdk`）→ **BUILD SUCCESSFUL**，0 ERROR；
+  WARN 均为既有（2in1 API、deprecated create、`document_view__body` 重复 id）。
+- 产物 `entry/build/default/outputs/default/entry-default-signed.hap` **139,531,450 B**；
+  vs 草案基线 138,081,994 B **+1,449,456 B（1.38 MiB）**；20 张资产合计 **1,387,889 B**
+  （单张最大 122,722 B）——总增量 <2MB、单张 <200KB，预算内。
+- 双机 `install -r` 成功；开工前 `power-shell timeout/wakeup/setmode 602`，亮度平板 53.9／手机 159.4（>20）。
+- 构建触碰的 `ngf_framework/BuildProfile.ets`（仅换行符）已还原，未入库。
+
+### 2.4 双机四态截图（4258–4265）
+
+| 证据号 | 设备 | 状态 |
+|---|---|---|
+| 4258 | 平板 MLR-AL10 | 空纸、灯开（1920s、letter、Courier Prime、bm clean 默认态） |
+| 4259 | 平板 | 空纸、灯关（拉链球点击，hilog `pullchain lamp on=0`） |
+| 4260 | 平板 | 10 行纸（10 行 'h'，dump 复核 10 行）、灯开 |
+| 4261 | 平板 | 10 行纸、灯关 |
+| 4262 | 手机 ADA-AL00U | 空纸、灯开 |
+| 4263 | 手机 | 空纸、灯关 |
+| 4264 | 手机 | 10 行纸（10 行 'h'，dump 复核 10 行）、灯开 |
+| 4265 | 手机 | 10 行纸、灯关 |
+
+- 截图：`docs/shots/4258–4265_topcover_*.png`；像素 txt：`docs/evidence/audit/topcover-stage1-pixels-{tablet,phone}.txt`。
+- 工具：`tools/_topcover_stage1.py`（冷启/灯态/10 行/截图）、`tools/_topcover_stage1_px.py`（像素验收）。
+- 打字节奏：0.20/0.32s 会被换行后纸上滑动画吞 1 次点按（实测两次），放慢到 0.50/0.60s 后双机均 10/10 行。
+
+### 2.5 像素验收结果（每机 4 张 × 13 项 = 52 PASS / 0 FAIL）
+
+- 面板顶沿：平板 954px vs 953.3（容差 4.8px）、手机 1153 vs 1152.3（6.8）→ PASS。
+- 面板本体：平板 (24.5,23.5,21.5)、手机 (27.0,26.0,24.0)（1920s 深黑）→ PASS。
+- 凹槽内底：(22,21,26) ≤35 → PASS。
+- 叉：毂亮像素质心 平板 221.88vp／手机 126.25vp，vs 公式 221.23／125.70（+0.65/+0.55，<2vp）→ PASS。
+- 盖内红带：平板 y 968–977px（预期 967.6–977.1）、手机 1172–1186（1172.6–1186.1）；拱形收窄 vs 椭圆公式 ±3px → PASS。
+- 旧静态红条区（槽顶上方 4vp）：双机红像素 **0** → PASS（D6 删净）。
+- 拨片滑块中心：平板 424.42vp vs 424.46、手机 360.30 vs 360.51 → PASS（BLACK 档 1/6 处）。
+- 计数器：4/4 数字格点亮（`0000`）→ PASS。
+- 铭牌：板面 179.9/173.9 亮银 + 深色刻字 2577/3560 px → PASS。
+- 滚花轮：功能行左端轮位均值 (66.5,69.9,72.6)/(67.8,71.2,74.0) 暗钢 → PASS。
+- **顶盖区域跨态一致性**（面板内缩 6%W/12%H，排除圆角缺口）：灯开 vs 灯关、空纸 vs 10 行，四组 **mean 0.00 / max 0 / >10 像素 0.000%** → 盖板完全不受灯层与纸高影响（灯层在 Lid26、盖板在 Stage26 之上）。
+
+### 2.6 如实缺口
+
+- 双机截图只覆盖 **1920s** 面板变体（bm clean 默认机）；其余 4 机型面板靠 `machineSlug()` 同一函数选图，资产批已逐张像素验收，但本批未逐机上台实拍。
+- 拨片/计数器/滚花轮本批是静态壳：无手势、无滚动、无 `applyRibbon` 接线（设计阶段 3 才接）。
+- 10 行纸内容为 10 行小写 'h'（键盘键帽大写 H，落字小写），非真实文章；纸高/行数经 dump 复核。
+- 叉挑起（translateY/残影）与 Shift 反馈未做（设计阶段 2/后续）。
+- 顶盖为纯静态像素验收；观感（金属质感、铭牌字体）须用户目视确认。
+
+### 阶段 2 提交
+
+- 提交 1（另起）：`d19f705 顶盖重构 阶段2：删 5 处死 import（…全仓零引用）`
+- 提交 2：`顶盖重构 阶段2：TopCover26 静态壳 + 5 子模块 + 删静态红条 + 双机四态截图/像素验收`

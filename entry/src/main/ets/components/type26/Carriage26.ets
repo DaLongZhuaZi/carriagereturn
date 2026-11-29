@@ -6,10 +6,11 @@
  *    纸底由 `justifyContent(FlexAlign.End)` 贴住纸区底部，纸高＝内容高（story：Index 的 paperGrowVp
  *    就是「可见纸高」，31＋lh×行数＋6，封顶 306×Pw/220），纸向上生长。
  *  - 纸宽＝机器宽×0.606（`paperWVp`，Index 传 paperPanelWidthVp() 同源），水平居中于纸区。
- *  - 纸区底部 18vp 是「横尺 12 ＋ 间隙 2 ＋ 色带 4」，纵向 flex 子项排布，不再钉 y=356/370；
+ *  - 纸区底部 18vp 是「横尺 12 ＋ 间隙 2 ＋ 色带位 4」，纵向 flex 子项排布，不再钉 y=356/370；
  *    纸最大高＋18 ＝ 纸区高，所以纸到顶时纸顶正好落在纸区顶。
+ *    （2026-11-30 顶盖重构 D6：静态红条已删，4vp 色带位保留为机身面，纸区几何不变。）
  *  - 字车组（纸／压纸杆／指针／横尺）整体 `translate({x: offsetXVp})` 一次位移；
- *    色带是机架固定件（批 36 口径：不随字车），排在字车组之后、不参与 translate。
+ *    色带已移入顶盖（TopCover26），纸区底部不再有随/不随字车的色带件。
  *  - 横尺 700·sx 的绘制保留，但外层 `width('100%')`＋`clip(true)` 裁到机器宽（N2：右缘不再越界）。
  */
 import { MachineKind } from '../../model/DocModel';
@@ -328,14 +329,11 @@ export struct Carriage26 {
       .width('100%')
       .translate({ x: this.offsetXVp })
 
-      // ---- 色带（机架固定件，不随字车；批 59：静态不上抬）----
+      // ---- 纸区底部家具：横尺 12 + 间隙 2 + 色带位 4（2026-11-30 顶盖重构 D6）----
+      // 静态红条已删（色带只剩顶盖内段与打字墨色）；4vp 色带位保留为机身面，
+      // 否则纸区可视高会 +4vp、纸顶/纸高（门图前置的 paperTop/paperBox）整体变位。
       Column().height(RIB_GAP)
-      Column()
-        .width(346.7 * this.sx).height(RIBBON_H)
-        .linearGradient({
-          direction: GradientDirection.Bottom,
-          colors: [['#a8352f', 0.0], ['#e04a42', 0.35], ['#d23a33', 0.62], ['#8f1f1c', 1.0]],
-        })
+      Column().height(RIBBON_H)
         .hitTestBehavior(HitTestMode.None)
     }
     .width('100%')

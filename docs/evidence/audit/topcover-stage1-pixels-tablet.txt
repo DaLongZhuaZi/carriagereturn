@@ -1,0 +1,102 @@
+顶盖重构 阶段 1 静态壳像素验收 · tablet · 2026-11-30
+口径：槽位 1600x2560 px（673.7×145.7 vp，density 2.375）；资产分数见进度文件 §1.2
+
+== 4258_topcover_empty_lamp_on_tablet.png (1600x2560, density 2.375)
+slot px: top=936 bottom=1282 (145.7vp high); panel rect=(32.0,953.3,1536.0,311.4)px
+panel top edge: measured=954 expected=953.3 tol=4.8 -> PASS
+panel body RGB=(24.5, 23.5, 21.5) (1920s 深色：R<80 且通道差<25)
+  -> PASS
+groove interior RGB=(22.0, 21.0, 26.0) (期望 <=35 暗腔)
+  -> PASS
+fork hub: bright px=2668 in x 480..570, centroid x=221.88vp
+  -> PASS (叉已渲染)
+ribbon red band: 5642 px, x=458..1143, y=968..977 (expected y 967.6..977.1, width<=688.0)
+  -> PASS (红带存在且被裁在凹槽内)
+  arch clip @y=976 (9.6vp): x=460..1139, ellipse predicts 460.2..1139.8 (±3px) -> PASS
+old static red band (y 926..935): red px=0 -> PASS
+dial slider bbox=(156, 1001, 178, 1014) px, center=(70.32,424.21)vp, expected y=424.46vp, 322 px
+  -> PASS (BLACK 档 1/6 处，±2vp)
+odometer window: bright px=962, digit cells lit=4/4
+  -> PASS
+nameplate surface RGB=(179.9, 182.0, 185.7), dark text px=2577
+  -> PASS
+knurl wheel RGB=(66.5, 69.9, 72.6) (期望 45..130 暗钢)
+  -> PASS
+
+== 4259_topcover_empty_lamp_off_tablet.png (1600x2560, density 2.375)
+slot px: top=936 bottom=1282 (145.7vp high); panel rect=(32.0,953.3,1536.0,311.4)px
+panel top edge: measured=954 expected=953.3 tol=4.8 -> PASS
+panel body RGB=(24.5, 23.5, 21.5) (1920s 深色：R<80 且通道差<25)
+  -> PASS
+groove interior RGB=(22.0, 21.0, 26.0) (期望 <=35 暗腔)
+  -> PASS
+fork hub: bright px=2668 in x 480..570, centroid x=221.88vp
+  -> PASS (叉已渲染)
+ribbon red band: 5642 px, x=458..1143, y=968..977 (expected y 967.6..977.1, width<=688.0)
+  -> PASS (红带存在且被裁在凹槽内)
+  arch clip @y=976 (9.6vp): x=460..1139, ellipse predicts 460.2..1139.8 (±3px) -> PASS
+old static red band (y 926..935): red px=0 -> PASS
+dial slider bbox=(156, 1001, 178, 1014) px, center=(70.32,424.21)vp, expected y=424.46vp, 322 px
+  -> PASS (BLACK 档 1/6 处，±2vp)
+odometer window: bright px=962, digit cells lit=4/4
+  -> PASS
+nameplate surface RGB=(179.9, 182.0, 185.7), dark text px=2577
+  -> PASS
+knurl wheel RGB=(66.5, 69.9, 72.6) (期望 45..130 暗钢)
+  -> PASS
+
+== 4260_topcover_10lines_lamp_on_tablet.png (1600x2560, density 2.375)
+slot px: top=936 bottom=1282 (145.7vp high); panel rect=(32.0,953.3,1536.0,311.4)px
+panel top edge: measured=954 expected=953.3 tol=4.8 -> PASS
+panel body RGB=(24.5, 23.5, 21.5) (1920s 深色：R<80 且通道差<25)
+  -> PASS
+groove interior RGB=(22.0, 21.0, 26.0) (期望 <=35 暗腔)
+  -> PASS
+fork hub: bright px=2668 in x 480..570, centroid x=221.88vp
+  -> PASS (叉已渲染)
+ribbon red band: 5642 px, x=458..1143, y=968..977 (expected y 967.6..977.1, width<=688.0)
+  -> PASS (红带存在且被裁在凹槽内)
+  arch clip @y=976 (9.6vp): x=460..1139, ellipse predicts 460.2..1139.8 (±3px) -> PASS
+old static red band (y 926..935): red px=0 -> PASS
+dial slider bbox=(156, 1001, 178, 1014) px, center=(70.32,424.21)vp, expected y=424.46vp, 322 px
+  -> PASS (BLACK 档 1/6 处，±2vp)
+odometer window: bright px=962, digit cells lit=4/4
+  -> PASS
+nameplate surface RGB=(179.9, 182.0, 185.7), dark text px=2577
+  -> PASS
+knurl wheel RGB=(66.5, 69.9, 72.6) (期望 45..130 暗钢)
+  -> PASS
+
+== 4261_topcover_10lines_lamp_off_tablet.png (1600x2560, density 2.375)
+slot px: top=936 bottom=1282 (145.7vp high); panel rect=(32.0,953.3,1536.0,311.4)px
+panel top edge: measured=954 expected=953.3 tol=4.8 -> PASS
+panel body RGB=(24.5, 23.5, 21.5) (1920s 深色：R<80 且通道差<25)
+  -> PASS
+groove interior RGB=(22.0, 21.0, 26.0) (期望 <=35 暗腔)
+  -> PASS
+fork hub: bright px=2668 in x 480..570, centroid x=221.88vp
+  -> PASS (叉已渲染)
+ribbon red band: 5642 px, x=458..1143, y=968..977 (expected y 967.6..977.1, width<=688.0)
+  -> PASS (红带存在且被裁在凹槽内)
+  arch clip @y=976 (9.6vp): x=460..1139, ellipse predicts 460.2..1139.8 (±3px) -> PASS
+old static red band (y 926..935): red px=0 -> PASS
+dial slider bbox=(156, 1001, 178, 1014) px, center=(70.32,424.21)vp, expected y=424.46vp, 322 px
+  -> PASS (BLACK 档 1/6 处，±2vp)
+odometer window: bright px=962, digit cells lit=4/4
+  -> PASS
+nameplate surface RGB=(179.9, 182.0, 185.7), dark text px=2577
+  -> PASS
+knurl wheel RGB=(66.5, 69.9, 72.6) (期望 45..130 暗钢)
+  -> PASS
+
+== 顶盖区域跨态一致性（面板内缩 6%W/12%H，排除圆角缺口；max 通道差，期望 max<=10）
+空纸 灯开 vs 灯关: mean=0.00 max=0 >10 像素=0.000% -> PASS
+10 行 灯开 vs 灯关: mean=0.00 max=0 >10 像素=0.000% -> PASS
+空纸 vs 10 行（灯开）: mean=0.00 max=0 >10 像素=0.000% -> PASS
+空纸 vs 10 行（灯关）: mean=0.00 max=0 >10 像素=0.000% -> PASS
+
+== 叉中心对账（Index topCoverForkXVp 公式值 221.23vp，允差 ±2vp）
+4258_topcover_empty_lamp_on_tablet.png: 221.88vp diff=+0.65 -> PASS
+4259_topcover_empty_lamp_off_tablet.png: 221.88vp diff=+0.65 -> PASS
+4260_topcover_10lines_lamp_on_tablet.png: 221.88vp diff=+0.65 -> PASS
+4261_topcover_10lines_lamp_off_tablet.png: 221.88vp diff=+0.65 -> PASS

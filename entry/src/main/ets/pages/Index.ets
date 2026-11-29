@@ -87,9 +87,10 @@ import { bodyColorOfVariant, bodySlugOfVariant, PART_VARIANTS } from '../model/P
 // 第 28 批（24 号稿 §2.1）：三档 token 与贴片
 import { shiftHexColor, tierTileRawfile, tierToken } from '../model/MachineCatalog';
 import { KeyWell } from '../components/KeyWell';
-import { TopZone26, Lid26, Basket26, FunctionCaps26, FontPlate26, CandStrip26, TopDeck26, TriMark26 } from '../components/type26/Parts26';
+import { TopZone26, Lid26, FunctionCaps26, FontPlate26, CandStrip26, TopDeck26, TriMark26 } from '../components/type26/Parts26';
 import { Carriage26 } from '../components/type26/Carriage26';
 import { PullChain26 } from '../components/type26/PullChain26';
+import { TopCover26, KnurlWheel26 } from '../components/type26/TopCover26';
 
 // §14：拨杆暂留 Index（几何已由 Blueprint 提供）
 import { MachineBlueprint } from '../machines/BlueprintTypes';
@@ -126,6 +127,8 @@ const KEYBAND_ASPECT: number = 2048 / 975;
 // 第 5 批回批 F7：折叠带比值（1920s/1950s/1960s 折叠带 2048×853；1930s 复用手机带 2.101，设计稿 §2.5）
 const KEYBAND_ASPECT_FOLD: number = 2048 / 853;
 const CARRIAGE_STRIP_ASPECT: number = 2048 / 287;
+/** 顶盖重构 阶段 1：V 叉半角 25° 的正切（叉臂展钳制用，与 TopCover26.ets 同源）。 */
+const TOPCOVER_FORK_TAN25: number = Math.tan(25 * Math.PI / 180);
 const GROW_DURATION_MS: number = 60; // 硬曲线：纸移动 50–70ms，写死
 const BELL_REMAINING: number = 8;
 /** 换纸计时打点开关（第 0 批；第 9 批 F12 起默认 true＝随正常构建开启；只写 hilog，不写 prefs、不上传；排查完也不回滚）。 */
@@ -1672,19 +1675,25 @@ struct Index {
   }
 
   /**
-   * 批 74：扇盒的宽高比——**按机型取真实图比**（盒子比 = 图比 ⇒ Contain 无留白、不拉伸）。
-   * 平板：本批四台宽扇统一 2496×960＝2.6；现代机沿用 v5-wide-26（也是 2.6）。
-   * 手机：四台年代扇原图比例各不相同（1920s 1864×1091／1930s 1891×1041／
-   * 1950s 1865×1159／1960s 1600×1314），逐台取真实比例；现代机 v4 是 1.69。
-   * 说明：这些数是**素材自身属性**（图片像素比），不是设备常量。
+   * 顶盖重构 阶段 1（Q9 分支 A）：V 叉 x（字篮槽局部坐标，vp）——跟击打点、钳制在凹槽内。
+   *
+   * 与 Carriage26.strikeX() 同源：paperLeft + marginL + cursorXVp26() + carriageOffsetVp；
+   * marginL 必须与 stagePaper 传给 Carriage26 的值一致（customMarginH > 0 ? customMarginH : 25，
+   * letter 纸实测 48，D1）。叉半宽按资产真实臂展：tan(25°)·0.336H + 臂半宽 0.75%W + 描边余量 0.2%W；
+   * 凹槽按资产几何（中心 50%W、rx 21.5%W，见 TopCover26.ets 与进度文件 1.2 的 D8 说明）。
    */
-  private fanAspect26(): number {
-    if (this.isTablet) { return 2.6; }
-    if (this.machineKind === MachineKind.PORTABLE_1930S) { return 1891 / 1041; }
-    if (this.machineKind === MachineKind.STREAMLINED_1950S) { return 1865 / 1159; }
-    if (this.machineKind === MachineKind.ELECTRIC_1960S) { return 1600 / 1314; }
-    if (this.machineKind === MachineKind.MODERN_2020S) { return 1.69; }
-    return 1864 / 1091;
+  private topCoverForkXVp(): number {
+    const w: number = this.machineWidth26();
+    const h: number = this.stageLayout26().basketH;
+    const marginL: number = this.customMarginH > 0 ? this.customMarginH : 25;
+    const strike: number = (w - this.paperPanelWidthVp()) / 2 + marginL
+      + this.cursorXVp26() + this.carriageOffsetVp;
+    const half: number = TOPCOVER_FORK_TAN25 * (0.80 * 0.42 * h) + 0.0095 * w;
+    const lo: number = 0.285 * w + half;
+    const hi: number = 0.715 * w - half;
+    if (strike < lo) { return lo; }
+    if (strike > hi) { return hi; }
+    return strike;
   }
 
   private paperVisibleTargetVp(): number {
@@ -4894,96 +4903,110 @@ struct Index {
       .id('p35_carriage')
   }
 
-  /** basketZone 槽位：Basket26。 */
+  /**
+   * basketZone 槽位：TopCover26（2026-11-30 顶盖重构阶段 1，整块替换旧 Basket26 扇井）。
+   * 槽位宽＝machineW、高＝basketH（StageLayout 同源）；V 叉 x 按 Q9 分支 A 跟击打点。
+   * dump id 沿用 `p26_basket`（Stage26 槽位名未变，既有取证脚本口径不变）。
+   */
   @Builder
   stageBasket() {
-    Basket26({
-      shiftLiftVp: this.shiftLiftVp,
+    TopCover26({
       machine: this.machineKind,
-      widthVp: 240 * this.xk(),
-      // 批 67（任务 1）：井高＝字篮槽位高（同源）。原 this.t26y(138)=180.9vp 比槽位 145.7vp 高 35.2vp，
-      // 井/扇整体下沉，上撞纸、下撞功能行。
+      widthVp: this.machineWidth26(),
       heightVp: this.stageLayout26().basketH,
       sx: this.xk(), sy: this.yk(),
-      // 批 66：平板用 2.6 宽版扇图，盒高按图比例（手机仍 1.69 原图、盒高≈126）
-      fanWide: this.isTablet,
-      // 批 74：扇盒比按机型取真实图比（手机四台年代扇比例各不相同）
-      fanAspect: this.fanAspect26(),
+      forkXVp: this.topCoverForkXVp(),
     })
       .id('p26_basket')
   }
 
-  /** funcRowZone 槽位：FunctionCaps26。 */
+  /**
+   * funcRowZone 槽位：FunctionCaps26 + 左侧滚花轮（§3.4 A）。
+   * 2026-11-30 顶盖重构阶段 1：滚花轮挂在功能行槽位左侧预留轮位（6%W，与 FunctionCaps26
+   * 的 wheelSlotVp 同源）；容器宽仍 216×xk，由 Stage26 槽位 Column 居中。
+   */
   @Builder
   stageFuncRow() {
-    FunctionCaps26({
-      // 2026-11-30 功能行改排批（Q10 滚花轮 A）：容器宽随六键实际跨度 216×xk（不再写死 401，
-      // 手机不再左钳），由 Stage26 槽位 Column 默认居中；行左端预留轮位 6% 机宽
-      // （轮 4.5%W + 隙 1.5%W），六键等分余下跨度并等比缩小（键距 36→32.37·sx）。
-      widthVp: 216 * this.xk(),
-      heightVp: 67,
-      wheelSlotVp: 0.06 * this.machineWidth26(),
-      sx: this.xk(), sy: this.yk(),
-      langActive: this.langZh,
-      symbolActive: this.symbolMode,
-      onLang: (): void => {
-        // F5/R18：切引擎前先清掉上一引擎的候选与预编辑，避免残留
-        this.cancelCompose();
-        this.langZh = !this.langZh;
-        this.applyChineseMode(this.langZh);
-        this.recalcTravel();
-        this.paperAnimateNext = true;
-        this.recalcPaperHeight();
-      },
-      onDelete: (): void => {
-        if (this.isBuiltinCn() && this.pinyinSession !== null
-          && this.pinyinSession.getBuffer().length > 0) {
-          this.pinyinSession.backspace();
-          this.audioService.playBackspace();
-          this.audioService.vibrate();
-          this.pinyinRefresh();
-          return;
-        }
-        this.onDelete();
-      },
-      onNewline: (): void => {
-        if (this.isBuiltinCn() && this.pinyinSession !== null
-          && this.pinyinSession.getBuffer().length > 0) {
-          const buf: string = this.pinyinSession.getBuffer();
-          this.enqueueChinese(buf);
-          this.pinyinSession.cancel();
-          this.cnPinyin = '';
-          this.cnPreview = '';
-          this.candAll = [];
-          this.candCurrent = [];
-          return;
-        }
-        this.onNewline();
-      },
-      onPaper: (): void => { this.onPaperChange(); },
-      onBackLine: (): void => { this.onBackLine(); },
-      onSymbols: (): void => {
-        // 批 73（用户定）：旧键沉下去消失 → 新键从井下方替补上来。
-        // 下沉量＝整个键盘井高（stageLayout.keyH）——沉这么多就完全出井、被井 clip 裁掉，不写死。
-        const shift: number = this.stageLayout26().keyH;
-        // ① 旧键出：下沉 + 淡出（150ms EaseIn）
-        this.getUIContext().animateTo({ duration: 150, curve: Curve.EaseIn }, () => {
-          this.keyboardShiftY = shift;
-          this.keyboardFade = 0;
-        });
-        setTimeout(() => {
-          // ② 换内容（新键此刻仍在井下方 = shift 处、透明度 0）
-          this.symbolMode = !this.symbolMode;
-          this.keyboardFade = 0;
-          // ③ 新键入：从 shift 升回 0 + 淡入（200ms EaseOut）
-          this.getUIContext().animateTo({ duration: 200, curve: Curve.EaseOut }, () => {
-            this.keyboardShiftY = 0;
-            this.keyboardFade = 1;
+    Stack({ alignContent: Alignment.TopStart }) {
+      FunctionCaps26({
+        // 2026-11-30 功能行改排批（Q10 滚花轮 A）：容器宽随六键实际跨度 216×xk（不再写死 401，
+        // 手机不再左钳），由 Stage26 槽位 Column 默认居中；行左端预留轮位 6% 机宽
+        // （轮 4.5%W + 隙 1.5%W），六键等分余下跨度并等比缩小（键距 36→32.37·sx）。
+        widthVp: 216 * this.xk(),
+        heightVp: 67,
+        wheelSlotVp: 0.06 * this.machineWidth26(),
+        sx: this.xk(), sy: this.yk(),
+        langActive: this.langZh,
+        symbolActive: this.symbolMode,
+        onLang: (): void => {
+          // F5/R18：切引擎前先清掉上一引擎的候选与预编辑，避免残留
+          this.cancelCompose();
+          this.langZh = !this.langZh;
+          this.applyChineseMode(this.langZh);
+          this.recalcTravel();
+          this.paperAnimateNext = true;
+          this.recalcPaperHeight();
+        },
+        onDelete: (): void => {
+          if (this.isBuiltinCn() && this.pinyinSession !== null
+            && this.pinyinSession.getBuffer().length > 0) {
+            this.pinyinSession.backspace();
+            this.audioService.playBackspace();
+            this.audioService.vibrate();
+            this.pinyinRefresh();
+            return;
+          }
+          this.onDelete();
+        },
+        onNewline: (): void => {
+          if (this.isBuiltinCn() && this.pinyinSession !== null
+            && this.pinyinSession.getBuffer().length > 0) {
+            const buf: string = this.pinyinSession.getBuffer();
+            this.enqueueChinese(buf);
+            this.pinyinSession.cancel();
+            this.cnPinyin = '';
+            this.cnPreview = '';
+            this.candAll = [];
+            this.candCurrent = [];
+            return;
+          }
+          this.onNewline();
+        },
+        onPaper: (): void => { this.onPaperChange(); },
+        onBackLine: (): void => { this.onBackLine(); },
+        onSymbols: (): void => {
+          // 批 73（用户定）：旧键沉下去消失 → 新键从井下方替补上来。
+          // 下沉量＝整个键盘井高（stageLayout.keyH）——沉这么多就完全出井、被井 clip 裁掉，不写死。
+          const shift: number = this.stageLayout26().keyH;
+          // ① 旧键出：下沉 + 淡出（150ms EaseIn）
+          this.getUIContext().animateTo({ duration: 150, curve: Curve.EaseIn }, () => {
+            this.keyboardShiftY = shift;
+            this.keyboardFade = 0;
           });
-        }, 155);
-      },
-    })
-      .id('p26_function_caps')
+          setTimeout(() => {
+            // ② 换内容（新键此刻仍在井下方 = shift 处、透明度 0）
+            this.symbolMode = !this.symbolMode;
+            this.keyboardFade = 0;
+            // ③ 新键入：从 shift 升回 0 + 淡入（200ms EaseOut）
+            this.getUIContext().animateTo({ duration: 200, curve: Curve.EaseOut }, () => {
+              this.keyboardShiftY = 0;
+              this.keyboardFade = 1;
+            });
+          }, 155);
+        },
+      })
+        .id('p26_function_caps')
+      KnurlWheel26({
+        canvasWVp: this.machineWidth26(),
+        slotWVp: 0.06 * this.machineWidth26(),
+        heightVp: 67,
+        sx: this.xk(), sy: this.yk(),
+        wide: this.isTablet,
+      })
+        .id('p26_knurl_wheel')
+    }
+    .width(216 * this.xk())
+    .height(67)
   }
 
   /** fontBarZone 槽位：FontPlate26。 */
