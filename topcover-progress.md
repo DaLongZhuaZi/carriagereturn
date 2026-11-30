@@ -167,3 +167,31 @@
   arch-single-drive-p20、frame-clock-p17、gpu-crash-fix、knob-static → **0 新增失败**。
 - 证据：`docs/evidence/audit/topcover-opt-tests.txt`。
 
+
+---
+
+## 阶段 4：自验与报告（已完成，待推送回执）
+
+### 4.1 自检
+
+- **数字内部一致**：REPORT §3–§4 的 HAP 体积、面板/资产总量、钳制区间、凹槽两缘、叉心、
+  墨色像素、计数墨量、轮位、门图百分比、单测 179/170/9，与 `topcover-opt-assets-check.txt`、
+  `topcover-opt-pixels-{tablet,phone}.txt`、`topcover-opt-gate.txt`、`topcover-opt-tests.txt`
+  逐项回读一致；像素 PASS 计数＝14+14=28、FAIL=0。
+- **范围完整**：`git diff --name-status main...HEAD` 代码仅 `TopCover26.ets`、`Index.ets`
+  两个 `.ets` + 10 张 `topcover-panel-*.png`；其余为工具/文档/截图。
+  无键盘、音效、灯链、Stage26、AGENTS、main 改动；`ngf_framework/BuildProfile.ets` 已还原；
+  无 `.bak` 文件；提交前工作树干净。
+- **截图门**：32 张（4270–4301）全部入分支；像素 txt 各 14 PASS/0 FAIL。
+- **报告**：`docs/evidence/audit/topcover-opt-REPORT.md`（四项前后对比 + 如实缺口）。
+
+### 4.2 提交链
+
+- `690f3a0` 阶段 1：读码定方案
+- `1317c2a` 阶段 2：资产重生成 + 三件接线 + 双机证据 + 像素验收
+- `92c00f9` 阶段 3：门图中间态放行 + 单测
+- 本提交：阶段 4：自检 + REPORT + 进度收口
+
+### 4.3 推送
+
+- `git push origin topcover/opt-groove55-wire`；`gh api` 核对远端 HEAD 与本地一致（回执见推送提交）。
