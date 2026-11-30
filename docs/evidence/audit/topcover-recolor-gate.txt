@@ -1,0 +1,47 @@
+=== A/B static (1920s) ===
+-- tablet 4340 vs 4341
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-recolor\docs\shots\4340_topcover_recolor_1920s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-recolor\docs\shots\4341_topcover_recolor_1920s_tablet_b.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+
+-- phone 4346 vs 4347
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-recolor\docs\shots\4346_topcover_recolor_1920s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-recolor\docs\shots\4347_topcover_recolor_1920s_phone_b.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+
+=== vs current baselines (legit top-cover recolor; keyboard must stay 0 except wheel band) ===
+-- tablet 4340 vs 3578
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-recolor\docs\shots\3578_1920s_gate_tablet.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-recolor\docs\shots\4340_topcover_recolor_1920s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264     24189   8.14%       230  FAIL
+frame_mid       306272     86713  28.31%       241  FAIL
+frame_right     297264     17790   5.98%       228  FAIL
+结论: FAIL
+
+-- phone 4346 vs 3579
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-recolor\docs\shots\3579_1920s_gate_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-recolor\docs\shots\4346_topcover_recolor_1920s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776      2176   0.18%       209  FAIL
+frame_left      246844     30819  12.49%       229  FAIL
+frame_mid       254176    105498  41.51%       237  FAIL
+frame_right     246844     29562  11.98%       229  FAIL
+结论: FAIL
+
+phone keyboard-region >30 bbox: x257-311 y1721-1761 (2176 px); wheel slot x248-321 y1538-1764; keyboard top 0.62H=1721
