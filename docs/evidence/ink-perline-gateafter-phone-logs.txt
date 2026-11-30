@@ -1,7 +1,7 @@
 [device] 2UCUT24724009680
 [fresh] on typing page
-[shot] 4368_ink_perline_phone_1920s_gate.png
-[shot] 4369_ink_perline_phone_1930s_gate.png
-[shot] 4370_ink_perline_phone_1950s_gate.png
-[shot] 4371_ink_perline_phone_1960s_gate.png
+[shot] 4386_ink_perline_phone_1920s_gate.png
+[shot] 4387_ink_perline_phone_1930s_gate.png
+[shot] 4388_ink_perline_phone_1950s_gate.png
+[shot] 4389_ink_perline_phone_1960s_gate.png
 [state] ink-perline-gateafter-phone-state.json

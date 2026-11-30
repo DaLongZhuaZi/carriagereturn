@@ -17,7 +17,8 @@
 
 import { PageShell } from './PageShell';
 import { AppIcon } from './AppIcon';
-import { DocData, DocLine, DocSummary } from '../model/DocModel';
+import { DocData, DocLine, DocSummary, RibbonKind } from '../model/DocModel';
+import { findRibbon } from '../model/MachineCatalog';
 import { docStore } from '../services/DocStore';
 import { ExportService } from '../services/ExportService';
 import { FileHelper } from '../services/FileHelper';
@@ -35,16 +36,15 @@ import { UIContext } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  ExportResult, SaveResult, safeFileName, resultText, machineTitleKey,
+  ExportResult, ExportLine, SaveResult, safeFileName, resultText, machineTitleKey,
   EXPORT_PROGRESS_MIN_MS, EXPORT_TMP_DIR, EXPORT_BODY_LINES,
   assembleSheetText, assembleDossierText,
 } from '../model/ExportCore';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'ExportPage';
-/** 第 13 批 ⑥：外观组缺省值（与 ExportTemplate 默认纸色/墨色一致）。 */
+/** 第 13 批 ⑥：外观组缺省纸色（墨色缺省改由文档当前色带决定，见 templateInk）。 */
 const PLATE_BG_DEFAULT: string = '#eee4ce';
-const INK_DEFAULT: string = '#2a231d';
 
 const PHASE_IDLE: string = 'idle';
 const PHASE_BUILDING: string = 'building';
@@ -93,7 +93,8 @@ interface PagePlan {
   title: string;
   dateText: string;
   dossierName: string;
-  lines: string[];
+  /** 墨色系统批：逐行带 ribbon，模板按行上色。 */
+  lines: ExportLine[];
   pageNo: number;
   pageTotal: number;
 }
@@ -161,8 +162,8 @@ export struct ExportPage {
   @State progressValue: number = 0;
   /** F16 模板渲染失败回退 preview 时，结果态补一行说明。 */
   @State templateFallback: boolean = false;
-  /** 进入页面时算好的预览正文/标题/日期（build 期不读文件）。 */
-  @State previewText: string = '';
+  /** 进入页面时算好的预览行（文本 + 色带；按行带色，跟文档色带）。 */
+  @State previewLines: ExportLine[] = [];
   /** E1：当前范围下文档为空（预览仍显示空纸，额外加一行提示）。 */
   @State previewEmpty: boolean = false;
   @State docTitleState: string = '';
@@ -171,7 +172,7 @@ export struct ExportPage {
   /** 本次页面写下的分享临时文件；aboutToDisappear 统一删。 */
   private tmpFiles: string[] = [];
   /** 第 13 批 ⑥：离屏逐纸渲染的当前页数据（非 @State：builder 一次性读取，无需触发重渲染）。 */
-  private pageLines: string[] = [];
+  private pageLines: ExportLine[] = [];
   private pageNo: number = 1;
   private pageTotal: number = 1;
   private pageTitle: string = '';
@@ -221,15 +222,15 @@ export struct ExportPage {
    * 文档 → 显示用字符串（只在进入页面时算一次）
    * --------------------------------------------------------------------- */
 
-  private previewOf(d: DocData | null): string {
+  private previewOf(d: DocData | null): ExportLine[] {
+    const out: ExportLine[] = [];
     if (d === null) {
-      return '';
+      return out;
     }
-    const parts: string[] = [];
     for (let i = 0; i < d.lines.length; i++) {
-      parts.push(d.lines[i].text);
+      out.push({ text: d.lines[i].text, ribbon: d.lines[i].ribbon as string });
     }
-    return parts.join('\n');
+    return out;
   }
 
   private titleOf(d: DocData | null): string {
@@ -252,7 +253,9 @@ export struct ExportPage {
   /** 第 13 批 ⑥：范围切换后重算预览，并把 PNG 从「非当前纸」范围强制回 PDF。 */
   private refreshPreview(): void {
     const d: DocData | null = this.targetDocId.length > 0 ? docStore.load(this.targetDocId) : null;
-    this.previewText = this.previewForRange(d);
+    const rows: ExportLine[] = this.previewForRange(d);
+    // 预览区高度固定：最多 16 行（与原单 Text 的 maxLines(16) 同口径）
+    this.previewLines = rows.length > 16 ? rows.slice(0, 16) : rows;
     this.previewEmpty = this.isPreviewEmpty(d);
     if (this.range !== 'paper' && this.picked === 0) {
       this.picked = 1;
@@ -278,38 +281,46 @@ export struct ExportPage {
   }
 
   /** 第 13 批 ⑥：预览跟随范围（当前纸 / 整篇 / 整卷宗；不跟随自定义开关）。 */
-  private previewForRange(d: DocData | null): string {
+  private previewForRange(d: DocData | null): ExportLine[] {
     if (this.range === 'dossier' && this.targetDossierId.length > 0) {
       const docs: DocSummary[] = docStore.listByDossier(this.targetDossierId);
-      const lines: string[] = [];
+      const lines: ExportLine[] = [];
       for (const sum of docs) {
         const dd: DocData | null = docStore.load(sum.id);
         const sheets: DocLine[][] = dd === null || dd.sheets === undefined ? [] : dd.sheets;
-        lines.push(sum.title + ' · ' + (sheets.length + 1).toString() + ' 纸');
+        // 墨色系统批：整卷宗摘要行取该篇文档的当前色带（与导出口径一致）
+        const ribbon: string = dd === null ? RibbonKind.BLACK as string : dd.meta.ribbon as string;
+        lines.push({ text: sum.title + ' · ' + (sheets.length + 1).toString() + ' 纸', ribbon: ribbon });
       }
       if (lines.length > 16) {
-        const head: string[] = [];
+        const head: ExportLine[] = [];
         for (let i = 0; i < 15; i++) {
           head.push(lines[i]);
         }
-        head.push('……共 ' + lines.length.toString() + ' 篇');
-        return head.join('\n');
+        head.push({ text: '……共 ' + lines.length.toString() + ' 篇', ribbon: RibbonKind.BLACK as string });
+        return head;
       }
-      return lines.join('\n') + (lines.length > 0 ? '\n\n共 ' + lines.length.toString() + ' 篇' : '');
+      if (lines.length > 0) {
+        lines.push({ text: '', ribbon: RibbonKind.BLACK as string });
+        lines.push({ text: '共 ' + lines.length.toString() + ' 篇', ribbon: RibbonKind.BLACK as string });
+      }
+      return lines;
     }
     if (d === null) {
-      return '';
+      return [];
     }
     if (this.range === 'paper') {
       return this.previewOf(d);
     }
     const sheets: DocLine[][] = d.sheets === undefined ? [] : d.sheets;
     const first: DocLine[] = sheets.length > 0 ? sheets[0] : d.lines;
-    const parts: string[] = [];
+    const out: ExportLine[] = [];
     for (let i = 0; i < first.length; i++) {
-      parts.push(first[i].text);
+      out.push({ text: first[i].text, ribbon: first[i].ribbon as string });
     }
-    return parts.join('\n') + '\n\n共 ' + (sheets.length + 1).toString() + ' 纸';
+    out.push({ text: '', ribbon: RibbonKind.BLACK as string });
+    out.push({ text: '共 ' + (sheets.length + 1).toString() + ' 纸', ribbon: RibbonKind.BLACK as string });
+    return out;
   }
 
   /** 第 13 批 ⑥：最终文件名——自定义草稿优先（非法字符由 safeFileName 清掉，空则回落 '回车'）。 */
@@ -329,9 +340,30 @@ export struct ExportPage {
     return this.optFont ? this.fontFamilyOf() : '';
   }
 
-  /** 第 13 批 ⑥：外观组——墨色（关＝纯黑）。 */
+  /**
+   * 墨色系统批：外观组——墨色。
+   * 开关开：缺省色取**文档当前色带**（正文再逐行按行 ribbon 上色，见 inkPerLine）；
+   * 开关关：全黑（模板 inkPerLine=false，标题/正文一律 #000000）。
+   */
   private templateInk(): string {
-    return this.optInk ? INK_DEFAULT : '#000000';
+    return this.optInk ? findRibbon(this.currentRibbon()).inkColor : '#000000';
+  }
+
+  /** 文档当前色带：优先导出目标文档；整卷宗取首篇；都取不到回落黑色。 */
+  private currentRibbon(): RibbonKind {
+    let d: DocData | null = this.targetDocId.length > 0 ? docStore.load(this.targetDocId) : null;
+    if (d === null && this.range === 'dossier' && this.targetDossierId.length > 0) {
+      const docs: DocSummary[] = docStore.listByDossier(this.targetDossierId);
+      if (docs.length > 0) {
+        d = docStore.load(docs[0].id);
+      }
+    }
+    return d === null ? RibbonKind.BLACK : d.meta.ribbon;
+  }
+
+  /** 预览行墨色：跟文档色带逐行取色（预览不跟随自定义开关，口径同第 13 批）。 */
+  private previewInk(line: ExportLine): string {
+    return findRibbon(line.ribbon as RibbonKind).inkColor;
   }
 
   /** 当前机型的书写字体族名（与打字机页一致；取不到回空串＝系统默认）。 */
@@ -364,25 +396,43 @@ export struct ExportPage {
     return '';
   }
 
-  /** 拆分一篇的逐纸行（归档纸在前＋当前纸最后）。 */
-  private groupsOf(d: DocData | null): string[][] {
-    const groups: string[][] = [];
+  /** 拆分一篇的逐纸行（归档纸在前＋当前纸最后）。墨色系统批：每行带 ribbon。 */
+  private groupsOf(d: DocData | null): ExportLine[][] {
+    const groups: ExportLine[][] = [];
     const sheets: DocLine[][] = d === null || d.sheets === undefined ? [] : d.sheets;
     for (let si = 0; si < sheets.length; si++) {
-      const rows: string[] = [];
+      const rows: ExportLine[] = [];
       for (const line of sheets[si]) {
-        rows.push(line.text);
+        rows.push({ text: line.text, ribbon: line.ribbon as string });
       }
       groups.push(rows);
     }
-    const cur: string[] = [];
+    const cur: ExportLine[] = [];
     if (d !== null) {
       for (const line of d.lines) {
-        cur.push(line.text);
+        cur.push({ text: line.text, ribbon: line.ribbon as string });
       }
     }
     groups.push(cur);
     return groups;
+  }
+
+  /** 墨色系统批：ExportLine[] → 纯文本行（TXT 导出不带色）。 */
+  private textsOf(rows: ExportLine[]): string[] {
+    const out: string[] = [];
+    for (const line of rows) {
+      out.push(line.text);
+    }
+    return out;
+  }
+
+  /** 墨色系统批：逐纸 ExportLine[][] → 逐纸 string[][]（TXT 导出用）。 */
+  private textGroupsOf(groups: ExportLine[][]): string[][] {
+    const out: string[][] = [];
+    for (const g of groups) {
+      out.push(this.textsOf(g));
+    }
+    return out;
   }
 
   /** 第 13 批 ⑥：逐页计划（整篇＝归档纸＋当前纸；整卷宗＝逐篇逐纸，页码全局连续）。 */
@@ -393,7 +443,7 @@ export struct ExportPage {
       const dn: string = this.dossierNameOf();
       for (const sum of docs) {
         const dd: DocData | null = docStore.load(sum.id);
-        const groups: string[][] = this.groupsOf(dd);
+        const groups: ExportLine[][] = this.groupsOf(dd);
         const dateText: string = formatDateText(dd === null ? sum.createdAt : dd.meta.createdAt);
         for (let pi = 0; pi < groups.length; pi++) {
           plans.push({
@@ -405,8 +455,8 @@ export struct ExportPage {
     } else if (this.range === 'paper' && this.docId.length > 0) {
       // F3/A183：当前纸＝该篇归档纸之后的最后一组；单页，页码 1/1
       const dd: DocData | null = docStore.load(this.docId);
-      const groups: string[][] = this.groupsOf(dd);
-      const cur: string[] = groups.length > 0 ? groups[groups.length - 1] : [];
+      const groups: ExportLine[][] = this.groupsOf(dd);
+      const cur: ExportLine[] = groups.length > 0 ? groups[groups.length - 1] : [];
       const title: string = this.docTitleState.length > 0 ? this.docTitleState : this.titleOf(dd);
       plans.push({
         docId: this.docId, title: title, dateText: this.templateDateText(), dossierName: '',
@@ -414,7 +464,7 @@ export struct ExportPage {
       });
     } else if (this.docId.length > 0) {
       const dd: DocData | null = docStore.load(this.docId);
-      const groups: string[][] = this.groupsOf(dd);
+      const groups: ExportLine[][] = this.groupsOf(dd);
       const title: string = this.docTitleState.length > 0 ? this.docTitleState : this.titleOf(dd);
       const dateText: string = this.templateDateText();
       for (let pi = 0; pi < groups.length; pi++) {
@@ -439,12 +489,6 @@ export struct ExportPage {
       return this.todayText();
     }
     return formatDateText(d.meta.createdAt);
-  }
-
-  /** 第 13 批 ⑥：本篇逐纸行分组（归档纸在前、当前纸最后；空白纸也算一页）。 */
-  private pageGroups(): string[][] {
-    const d: DocData | null = this.targetDocId.length > 0 ? docStore.load(this.targetDocId) : null;
-    return this.groupsOf(d);
   }
 
   private todayText(): string {
@@ -694,9 +738,10 @@ export struct ExportPage {
         const texts: string[] = [];
         for (const sum of docs) {
           const dd: DocData | null = docStore.load(sum.id);
-          const groups: string[][] = this.groupsOf(dd);
-          const archived: string[][] = groups.length > 0 ? groups.slice(0, groups.length - 1) : [];
-          const cur: string[] = groups.length > 0 ? groups[groups.length - 1] : [];
+          const groups: ExportLine[][] = this.groupsOf(dd);
+          const archived: string[][] = groups.length > 0
+            ? this.textGroupsOf(groups.slice(0, groups.length - 1)) : [];
+          const cur: string[] = groups.length > 0 ? this.textsOf(groups[groups.length - 1]) : [];
           texts.push(assembleSheetText(archived, cur));
         }
         const rt: ExportResult = ExportService.buildTxtFromText(assembleDossierText(texts));
@@ -705,8 +750,8 @@ export struct ExportPage {
       // F3/R30：当前纸只出当前纸（归档纸最后一组），不再整篇
       if (this.range === 'paper') {
         const ddP: DocData | null = docStore.load(this.docId);
-        const groupsP: string[][] = this.groupsOf(ddP);
-        const curP: string[] = groupsP.length > 0 ? groupsP[groupsP.length - 1] : [];
+        const groupsP: ExportLine[][] = this.groupsOf(ddP);
+        const curP: string[] = groupsP.length > 0 ? this.textsOf(groupsP[groupsP.length - 1]) : [];
         const rt: ExportResult = ExportService.buildTxtFromText(assembleSheetText([], curP));
         return this.logOut('text', { ok: rt.ok, bytes: rt.bytes, path: '', error: rt.error });
       }
@@ -796,7 +841,8 @@ export struct ExportPage {
     // F3 取证：图片用的是哪一页（验收看 page 与首行内容）
     hilog.info(DOMAIN, TAG, 'export image page=%{public}s/%{public}s lines=%{public}s first=%{public}s',
       this.pageNo.toString(), this.pageTotal.toString(), this.pageLines.length.toString(),
-      this.pageLines.length > 0 ? this.pageLines[0].substring(0, Math.min(8, this.pageLines[0].length)) : '');
+      this.pageLines.length > 0
+        ? this.pageLines[0].text.substring(0, Math.min(8, this.pageLines[0].text.length)) : '');
     const t: ExportResult = await ExportService.buildPngTemplate(ui, this.docId, this.machineKind,
       this.docTitleState, this.dateText, (): void => { this.templateBuilder(); });
     if (t.ok) {
@@ -839,6 +885,8 @@ export struct ExportPage {
         paperBg: this.templatePaperBg(),
         fontFamily: this.templateFont(),
         inkColor: this.templateInk(),
+        // 墨色系统批：开关开＝正文逐行按 ribbon 上色；关＝全黑（inkColor 已是 #000000）
+        inkPerLine: this.optInk,
         visTitle: this.optTitle,
         visMachine: this.optMachine,
         visDate: this.optDate,
@@ -1169,9 +1217,16 @@ export struct ExportPage {
             Stack({ alignContent: Alignment.TopStart }) {
               Image($rawfile('paper/paper-letter.jpg'))
                 .width('100%').height(480).objectFit(ImageFit.Cover).borderRadius(12)
-              Text(this.previewText).fontSize(12).lineHeight(22).fontColor('#1a1a1a')
-                .width('100%').padding({ left: 22, right: 22, top: 26 })
-                .maxLines(16).textOverflow({ overflow: TextOverflow.Clip })
+              // 墨色系统批：预览逐行按文档色带上色（不再整段写死 #1a1a1a）
+              Column() {
+                ForEach(this.previewLines, (line: ExportLine, i: number) => {
+                  Text(line.text.length > 0 ? line.text : ' ')
+                    .fontSize(12).lineHeight(22).fontColor(this.previewInk(line))
+                    .width('100%')
+                }, (line: ExportLine, i: number) => i.toString() + ':' + line.text + ':' + line.ribbon)
+              }
+              .width('100%').padding({ left: 22, right: 22, top: 26 })
+              .alignItems(HorizontalAlign.Start)
               // E1：空文档提示（预览仍显示空纸）
               if (this.previewEmpty) {
                 Text($r('app.string.export_empty_hint'))

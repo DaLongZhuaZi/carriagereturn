@@ -13,12 +13,13 @@
  * 若将来改为常驻可见组件，须像卡片那样把正文在进入前算好再传进来。
  */
 
-import { DocData } from '../model/DocModel';
+import { DocData, RibbonKind } from '../model/DocModel';
+import { findRibbon } from '../model/MachineCatalog';
 import { docStore } from '../services/DocStore';
 import {
   EXPORT_TEMPLATE_W, EXPORT_TEMPLATE_H, EXPORT_MARGIN_X, EXPORT_TITLE_SIZE, EXPORT_TITLE_H,
   EXPORT_MACHINE_H, EXPORT_DATE_SIZE, EXPORT_DATE_H, EXPORT_BODY_SIZE, EXPORT_BODY_LINES,
-  EXPORT_BODY_LINE, EXPORT_PAGE_SIZE, TemplateLayout, TemplateVisibility,
+  EXPORT_BODY_LINE, EXPORT_PAGE_SIZE, ExportLine, TemplateLayout, TemplateVisibility,
   templateLayout, allVisible,
 } from '../model/ExportCore';
 
@@ -45,7 +46,7 @@ export struct ExportTemplate {
   @Prop title: string = '';
   @Prop dateText: string = '';
   /** 第 13 批 ⑥：逐纸渲染入口——正文行由调用方传入（空数组才回落读文档）。 */
-  @Prop sheetLines: string[] = [];
+  @Prop sheetLines: ExportLine[] = [];
   /** 第 13 批 ⑥：页码与总页数（整篇导出时逐纸渲染）。 */
   @Prop pageNo: number = 1;
   @Prop pageTotal: number = 1;
@@ -53,6 +54,8 @@ export struct ExportTemplate {
   @Prop paperBg: string = '#eee4ce';
   @Prop fontFamily: string = '';
   @Prop inkColor: string = '#2a231d';
+  /** 墨色系统批：正文是否逐行按 ribbon 上色（墨色开关关时为 false ⇒ 全黑）。 */
+  @Prop inkPerLine: boolean = true;
   /** 第 13 批 ⑥：卷宗名（整卷宗导出时显示；空串不显示）。 */
   @Prop dossierName: string = '';
   /** 第 13 批 ⑥：自定义区 5 布尔（可见块）。 */
@@ -71,24 +74,31 @@ export struct ExportTemplate {
     return templateLayout(v);
   }
 
-  /** 正文摘要：优先用调用方传入的逐纸行；缺省回落读文档前 13 行。 */
-  private bodyText(): string {
+  /** 正文摘要：优先用调用方传入的逐纸行；缺省回落读文档前 13 行。每行带落字时的色带。 */
+  private bodyLines(): ExportLine[] {
+    const out: ExportLine[] = [];
     if (this.sheetLines.length > 0) {
-      const rows: string[] = [];
       for (let i = 0; i < this.sheetLines.length && i < EXPORT_BODY_LINES; i++) {
-        rows.push(this.sheetLines[i]);
+        out.push(this.sheetLines[i]);
       }
-      return rows.join('\n');
+      return out;
     }
     const d: DocData | null = this.docId.length > 0 ? docStore.load(this.docId) : null;
     if (d === null) {
-      return '';
+      return out;
     }
-    const parts: string[] = [];
     for (let i = 0; i < d.lines.length && i < EXPORT_BODY_LINES; i++) {
-      parts.push(d.lines[i].text);
+      out.push({ text: d.lines[i].text, ribbon: d.lines[i].ribbon as string });
     }
-    return parts.join('\n');
+    return out;
+  }
+
+  /** 该行墨色：开关开按行 ribbon 查 findRibbon；关则统一 inkColor（调用方已置 #000000）。 */
+  private lineInk(line: ExportLine): string {
+    if (!this.inkPerLine) {
+      return this.inkColor.length > 0 ? this.inkColor : INK;
+    }
+    return findRibbon(line.ribbon as RibbonKind).inkColor;
   }
 
   build() {
@@ -132,15 +142,17 @@ export struct ExportTemplate {
         .position({ x: EXPORT_MARGIN_X, y: this.layout().dateY })
       }
 
-      // 纸面区：底板 + 正文摘要（可隐藏）
+      // 纸面区：底板 + 正文摘要（可隐藏；逐行按 ribbon 上色）
       if (this.visBody) {
         Column() {
-        Text(this.bodyText())
-          .fontSize(EXPORT_BODY_SIZE).lineHeight(EXPORT_BODY_LINE)
-          .fontColor(this.inkColor.length > 0 ? this.inkColor : INK)
-          .fontFamily(this.fontFamily)
-          .width('100%').maxLines(EXPORT_BODY_LINES)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        ForEach(this.bodyLines(), (line: ExportLine, i: number) => {
+          Text(line.text.length > 0 ? line.text : ' ')
+            .fontSize(EXPORT_BODY_SIZE).lineHeight(EXPORT_BODY_LINE)
+            .fontColor(this.lineInk(line))
+            .fontFamily(this.fontFamily)
+            .width('100%').maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }, (line: ExportLine, i: number) => i.toString() + ':' + line.text + ':' + line.ribbon)
       }
       .width(PLATE_W).height(PLATE_H)
       .padding({ left: PLATE_PAD_X, right: PLATE_PAD_X, top: PLATE_PAD_Y, bottom: PLATE_PAD_Y })

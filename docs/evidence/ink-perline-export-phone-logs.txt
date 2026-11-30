@@ -1,0 +1,38 @@
+[device] 2UCUT24724009680
+[fresh] on typing page
+[key] A -> (184, 2318)
+[key] B -> (570, 2458)
+[key] C -> (407, 2458)
+[achievement] dismissed
+[key] RETURN -> (1114, 2319)
+[return] newline ok 12-01 00:46:59.302 55039 55039 I A00100/com.dlzz.carriagereturn/MainScreen: trigger newline t=1796057219302 tick=0 | 12-01 00:46:59.555 55039 55039 I A00100/com.dlzz.carriagereturn/MainScreen: newlineDone rows=2 paperTop=103.9 line=1 col=0 O=0.0
+[key] D -> (321, 2318)
+[key] E -> (373, 2179)
+[key] F -> (389, 2318)
+[key] RETURN -> (1114, 2319)
+[return] newline ok 12-01 00:47:27.638 55039 55039 I A00100/com.dlzz.carriagereturn/MainScreen: trigger newline t=1796057247638 tick=1 | 12-01 00:47:27.892 55039 55039 I A00100/com.dlzz.carriagereturn/MainScreen: newlineDone rows=3 paperTop=82.9 line=2 col=0 O=0.0
+[key] G -> (458, 2318)
+[key] swallowed G retry
+[key] G -> (458, 2318)
+[key] H -> (526, 2318)
+[key] I -> (803, 2179)
+[prep] [('abc', (330, 820, 748, 891)), ('def', (330, 891, 748, 962)), ('ghi', (330, 962, 748, 1033))]
+[shot] 4377_ink_perline_phone_export_preview_doc.png
+[tap_exact] 当前纸 -> (339, 2185)
+[shot] 4378_ink_perline_phone_export_preview_paper.png
+[tap_exact] 当前纸 -> (339, 2185)
+[tap_exact] 图片 -> (178, 1157)
+[tap_exact] 分享 -> (894, 2560)
+[shot] 4379_ink_perline_phone_export_share_panel_ink_on.png
+[export] pull 回车-abc-20261201-004831.png -> ink-perline-export-phone-ink_on.png FileTransfer finish, Size:2012740, File count = 1, time:111ms rate:18132.79kB/s 
+[export on] 12-01 00:48:31.751 55039 55039 I A00000/com.dlzz.carriagereturn/ExportPage: export out fmt=image range=paper bytes=2012740
+[tap_exact] 当前纸 -> (339, 921)
+[tap_exact] 图片 -> (178, 1157)
+[toggle] 墨色 -> (1091, 2405)
+[shot] 4380_ink_perline_phone_export_ink_off.png
+[tap_exact] 分享 -> (894, 2560)
+[shot] 4381_ink_perline_phone_export_share_panel_ink_off.png
+[export] pull 回车-abc-20261201-004911.png -> ink-perline-export-phone-ink_off.png FileTransfer finish, Size:2012740, File count = 1, time:94ms rate:21412.13kB/s 
+[export off] 12-01 00:49:11.000 55039 55039 I A00000/com.dlzz.carriagereturn/ExportPage: export out fmt=image range=paper bytes=2012740
+[manual ink_off] 墨色 Toggle checked true -> false（tap 1091,2231；脚本第二轮因行被底栏挡住改人工补点）
+[manual ink_off] export out fmt=image range=paper bytes=2013107；pull 回车-abc-20261201-005023.png -> ink-perline-export-phone-ink_off.png

@@ -20,6 +20,16 @@ export interface ExportResult {
 }
 
 /**
+ * 墨色系统批：导出用的一行（文本 + 该行落字时的色带）。
+ * ribbon 保持 DocLine.ribbon 的字符串值（'black' / 'blue' / 'red'），
+ * 上色由 ExportTemplate / ExportPage 查 findRibbon 完成——本文件保持零 import，可被 node 单测直接加载。
+ */
+export interface ExportLine {
+  text: string;
+  ribbon: string;
+}
+
+/**
  * 一次「保存到用户可见位置」的结果。
  * status：'ok' 已写入 | 'cancel' 用户取消选位置 | 'error' 失败。
  */

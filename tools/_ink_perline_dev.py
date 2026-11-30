@@ -34,6 +34,15 @@ PILLS = {
 LOG: list[str] = []
 NUM = 3893
 DEV = 'tablet'
+SCREEN = {'tablet': (1600, 2560), 'phone': (1224, 2776)}
+
+
+def DEV_X() -> int:
+    return SCREEN[DEV][0] // 2
+
+
+def DEV_H() -> int:
+    return SCREEN[DEV][1]
 
 
 def say(*msg) -> None:
@@ -357,13 +366,58 @@ def gate_sequence(tag: str) -> None:
     save_log(tag)
 
 
-def export_sequence() -> None:
-    """导出页预览 + 当前纸图片导出（分享临时文件拉回）。"""
-    global NUM
-    ensure_typing()
-    go_home()
+def prepare_colored_doc() -> None:
+    """造一篇三行三色文档（abc 黑 / def 蓝 / ghi 红），供导出验收。"""
+    fresh_start()
+    keys = key_map()
+    type_text(keys, 'ABC')
+    tap_dial()
+    tap_return(keys)
+    type_text(keys, 'DEF')
+    tap_dial()
+    tap_return(keys)
+    type_text(keys, 'GHI')
+    time.sleep(1.2)
+    st = state('export-prep')
+    say('[prep]', [(t['text'], t['bounds']) for t in st['texts']])
+
+
+def tap_exact(needle: str, wins=None) -> bool:
+    """只点文本完全相等的节点（避免「分享到任何地方」这类描述被 contains 命中）。"""
+    wins = wins if wins is not None else dump_windows()
+    cands = []
+    for n in L.walk_all(wins):
+        a = n.get('attributes', {})
+        t = a.get('text') or ''
+        if t.strip() != needle:
+            continue
+        b = L.bbox(n)
+        if b:
+            cands.append((b, (b[2] - b[0]) * (b[3] - b[1])))
+    if not cands:
+        say('[tap_exact] NOT FOUND', needle)
+        return False
+    cands.sort(key=lambda x: x[1])
+    x, y = L.center(cands[0][0])
+    L.tap(x, y)
+    say('[tap_exact]', needle, '->', (x, y))
+    return True
+
+
+def ensure_home() -> None:
+    for _ in range(4):
+        wins = dump_windows()
+        if L.by_text('导出', wins) and L.by_id('home__start_btn', wins):
+            return
+        L.sh('uitest uiInput keyEvent Back', timeout=30)
+        time.sleep(1.4)
+    raise SystemExit('ensure_home failed')
+
+
+def open_export_page() -> None:
+    ensure_home()
     wins = dump_windows()
-    hits = L.by_text('导出', wins)
+    hits = [h for h in L.by_text('导出', wins) if h[0] == '导出']
     if not hits:
         raise SystemExit('home export entry not found')
     h = max(hits, key=lambda t: t[1][1])
@@ -373,23 +427,174 @@ def export_sequence() -> None:
     wins = dump_windows()
     if not L.by_text('保存到本地', wins):
         raise SystemExit('export page not open')
+
+
+def find_export_tmp() -> list[str]:
+    base = '/data/app/el2/100/base/com.dlzz.carriagereturn/haps/entry/files/export-tmp'
+    out, _ = L.sh('ls ' + base, timeout=30)
+    return [x.strip() for x in out.splitlines() if x.strip()]
+
+
+def pull_newest_export(prefix: str) -> str | None:
+    """把 export-tmp 里最新的 .png 拉回 docs/evidence（分享面板打开时文件仍在）。"""
+    names = find_export_tmp()
+    pngs = [n for n in names if n.lower().endswith('.png')]
+    if not pngs:
+        say('[export] no png in export-tmp:', names)
+        return None
+    name = sorted(pngs)[-1]
+    remote = '/data/app/el2/100/base/com.dlzz.carriagereturn/haps/entry/files/export-tmp/' + name
+    local = os.path.join(EVID, 'ink-perline-export-%s-%s.png' % (DEV, prefix))
+    out, err = L.run('file', 'recv', remote, local, timeout=60)
+    say('[export] pull', name, '->', os.path.basename(local), out, err)
+    return local
+
+
+def in_viewport(b) -> bool:
+    """节点中心是否落在滚动视口内（避开顶栏与底部按钮/提示带）。"""
+    cy = (b[1] + b[3]) // 2
+    return DEV_H() * 0.13 <= cy <= DEV_H() * 0.87
+
+
+def text_visible(needle: str, wins=None) -> bool:
+    """文本完全相等且中心在滚动视口内（dump 会把滚出视口的节点按内容坐标报出来）。"""
+    wins = wins if wins is not None else dump_windows()
+    for n in L.walk_all(wins):
+        a = n.get('attributes', {})
+        if (a.get('text') or '').strip() != needle:
+            continue
+        b = L.bbox(n)
+        if b and in_viewport(b):
+            return True
+    return False
+
+
+def toggle_for_text(label: str) -> bool:
+    """点 label 同一行的 Toggle 并核对 checked 真的翻转（点标签无效；行可能被底栏挡住）。"""
+    wins = dump_windows()
+    lab = None
+    for n in L.walk_all(wins):
+        a = n.get('attributes', {})
+        if (a.get('text') or '').strip() != label:
+            continue
+        b = L.bbox(n)
+        if b and (b[1] + b[3]) // 2 <= DEV_H():
+            lab = b
+            break
+    if lab is None:
+        say('[toggle] label not found', label)
+        return False
+    ly = (lab[1] + lab[3]) // 2
+    before = None
+    best = None
+    for n in L.walk_all(wins):
+        a = n.get('attributes', {})
+        if str(a.get('type')) != 'Toggle':
+            continue
+        b = L.bbox(n)
+        if not b:
+            continue
+        cy = (b[1] + b[3]) // 2
+        if abs(cy - ly) <= 40 and b[0] > lab[0]:
+            if best is None or abs(cy - ly) < abs((best[1] + best[3]) // 2 - ly):
+                best = b
+                before = a.get('checked')
+    if best is None:
+        say('[toggle] no toggle near', label)
+        return False
+    x, y = L.center(best)
+    L.tap(x, y)
+    time.sleep(1.0)
+    wins2 = dump_windows()
+    for n in L.walk_all(wins2):
+        a = n.get('attributes', {})
+        if str(a.get('type')) != 'Toggle':
+            continue
+        b = L.bbox(n)
+        if not b:
+            continue
+        cy = (b[1] + b[3]) // 2
+        if abs(cy - ly) <= 60 and b[0] > lab[0]:
+            if a.get('checked') != before:
+                say('[toggle]', label, '->', (x, y), before, '=>', a.get('checked'))
+                return True
+    say('[toggle] tap did not flip', label, (x, y))
+    return False
+
+
+def scroll_to_text(needle: str, tries: int = 8) -> bool:
+    for _ in range(tries):
+        wins = dump_windows()
+        if text_visible(needle, wins):
+            return True
+        L.swipe(DEV_X(), int(DEV_H() * 0.70), DEV_X(), int(DEV_H() * 0.28), 700)
+        time.sleep(0.9)
+    return text_visible(needle)
+
+
+def select_paper_image() -> None:
+    """范围=当前纸、格式=图片（手机预览高，格式行在首屏之下，需先滚到可见）。"""
+    if not text_visible('当前纸'):
+        scroll_to_text('当前纸')
+    tap_exact('当前纸')
+    time.sleep(1.0)
+    scroll_to_text('图片')
+    tap_exact('图片')
+    time.sleep(0.8)
+
+
+def export_sequence() -> None:
+    """导出页预览 + 当前纸图片导出（分享临时文件拉回；墨色开/关各一次）。"""
+    global NUM
+    prepare_colored_doc()
+    open_export_page()
     shot('%d_ink_perline_%s_export_preview_doc' % (NUM, DEV))
     NUM += 1
     # 范围 → 当前纸
-    if L.tap_text('当前纸', wins):
+    if tap_exact('当前纸'):
         time.sleep(1.2)
-        wins = dump_windows()
     shot('%d_ink_perline_%s_export_preview_paper' % (NUM, DEV))
     NUM += 1
     # 格式 → 图片
-    L.tap_text('图片', wins)
-    time.sleep(0.8)
-    # 分享（生成 PNG 写 export-tmp，系统分享面板弹出后文件仍在）
-    wins = dump_windows()
-    L.tap_text('分享', wins)
+    select_paper_image()
+    # 墨色开：分享 → 拉回 PNG
+    clear_hilog()
+    tap_exact('分享')
     time.sleep(5.0)
-    shot('%d_ink_perline_%s_export_share_panel' % (NUM, DEV))
+    shot('%d_ink_perline_%s_export_share_panel_ink_on' % (NUM, DEV))
     NUM += 1
+    pull_newest_export('ink_on')
+    out, _ = L.sh('hilog -x | grep "export out" | tail -n 3', timeout=60)
+    say('[export on]', out.replace('\n', ' | '))
+    # 关分享面板/离页，重进导出页；滚到自定义区，点「墨色」关
+    L.sh('uitest uiInput keyEvent Back', timeout=30)
+    time.sleep(1.4)
+    open_export_page()
+    select_paper_image()
+    scroll_to_text('墨色')
+    ink_off_ok = False
+    for _ in range(6):
+        if toggle_for_text('墨色'):
+            ink_off_ok = True
+            break
+        L.swipe(DEV_X(), int(DEV_H() * 0.70), DEV_X(), int(DEV_H() * 0.28), 700)
+        time.sleep(0.9)
+    if not ink_off_ok:
+        say('[export] ink toggle not flipped')
+    shot('%d_ink_perline_%s_export_ink_off' % (NUM, DEV))
+    NUM += 1
+    # 墨色关：再分享一次
+    wins = dump_windows()
+    clear_hilog()
+    tap_exact('分享', wins)
+    time.sleep(5.0)
+    shot('%d_ink_perline_%s_export_share_panel_ink_off' % (NUM, DEV))
+    NUM += 1
+    pull_newest_export('ink_off')
+    out2, _ = L.sh('hilog -x | grep "export out" | tail -n 3', timeout=60)
+    say('[export off]', out2.replace('\n', ' | '))
+    L.sh('uitest uiInput keyEvent Back', timeout=30)
+    time.sleep(1.0)
     save_log('export')
 
 
