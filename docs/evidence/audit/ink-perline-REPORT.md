@@ -261,5 +261,7 @@ node --experimental-strip-types --test tools/tests/*.mjs
 
 - 远端分支：`ink/per-line-ribbon`（**不合 main**）。
 - 首次推送后 `gh api repos/DaLongZhuaZi/carriagereturn/git/ref/heads/ink/per-line-ribbon`：
-  远端 `object.sha` = `（待回执提交回填）`，与当时本地 HEAD 一致（**MATCH**）。
+  远端 `object.sha` = `8ca4b5a9c1ae14574514575fc87fb2263dc8149a`（阶段 4 REPORT 提交 `8ca4b5a`），
+  与当时本地 HEAD 逐字一致（**MATCH**）。
 - 本回执提交推送后再次 `gh api` 复核：远端 HEAD 与本回执提交（本地 HEAD）一致（**MATCH**）。
+- 复核命令：`gh api repos/DaLongZhuaZi/carriagereturn/git/ref/heads/ink/per-line-ribbon --jq '.object.sha'`。
