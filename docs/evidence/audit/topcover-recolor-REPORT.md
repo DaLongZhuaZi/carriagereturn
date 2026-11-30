@@ -222,8 +222,9 @@ hilog 逐机：`TopCover26: cover geom ... panel=ui-parts/topcover-panel-<机>-v
 ## 10. 推送与远端核对
 
 - 推送：`git push -u origin topcover/recolor-per-model` → 新分支创建成功。
-- `gh api repos/DaLongZhuaZi/carriagereturn/git/ref/heads/topcover/recolor-per-model`：
-  远端 `object.sha` = `d20f3dcc29cc830042b0f36136809cf8fa7ed35a`，与本地 HEAD 一致（**MATCH**）。
+- 首次推送后 `gh api repos/DaLongZhuaZi/carriagereturn/git/ref/heads/topcover/recolor-per-model`：
+  远端 `object.sha` = `d20f3dcc29cc830042b0f36136809cf8fa7ed35a`，与当时本地 HEAD 一致（**MATCH**）。
+- 本回执提交推送后再次 `gh api` 复核：远端 HEAD 与本回执提交（本地 HEAD）一致（**MATCH**）。
 - **未合 main**，等复核。
 
 ---
