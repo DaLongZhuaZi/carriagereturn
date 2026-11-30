@@ -1,0 +1,8 @@
+[device] 2UCUT24724009680
+[fresh] on typing page
+[state] 1920s basket=(0, 1132, 1224, 1539) wheel=(248, 1538, 321, 1764) log=11-30 21:41:20.250 13942 13942 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-p
+[state] 1930s basket=(0, 1132, 1224, 1539) wheel=(248, 1538, 321, 1764) log=11-30 21:41:47.739 13942 13942 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-p
+[state] 1950s basket=(0, 1132, 1224, 1539) wheel=(248, 1538, 321, 1764) log=11-30 21:42:10.652 13942 13942 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-p
+[state] 1960s basket=(0, 1132, 1224, 1539) wheel=(248, 1538, 321, 1764) log=11-30 21:42:33.322 13942 13942 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-p
+[state] 2020s basket=(0, 1132, 1224, 1539) wheel=(248, 1538, 321, 1764) log=11-30 21:42:56.309 13942 13942 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-p
+[state file] D:\HarmonyAPP\carriagereturn\.worktrees\topcover-recolor\docs\evidence\audit\topcover-recolor-phone-state.json

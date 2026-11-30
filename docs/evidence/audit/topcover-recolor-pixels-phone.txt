@@ -1,0 +1,45 @@
+=== phone ===
+[1920s]
+  dial_frame  got=(183, 149, 73)   ref=(184, 148, 70)   maxdiff=3   PASS
+  dial_slider got=(197, 160, 88)   ref=(194, 166, 101)  maxdiff=13  PASS
+  odo_frame   got=(184, 147, 68)   ref=(183, 148, 69)   maxdiff=1   PASS
+  odo_window  got=(13, 12, 14)     ref=(10, 10, 12)     maxdiff=3   PASS
+  nameplate   got=(185, 150, 70)   ref=(189, 154, 75)   maxdiff=5   PASS
+  wheel       got=(199, 164, 88)   ref=(197, 163, 89)   maxdiff=2   PASS
+[1930s]
+  dial_frame  got=(69, 73, 76)     ref=(69, 74, 76)     maxdiff=1   PASS
+  dial_slider got=(117, 126, 125)  ref=(123, 130, 132)  maxdiff=7   PASS
+  odo_frame   got=(68, 73, 75)     ref=(69, 73, 76)     maxdiff=1   PASS
+  odo_window  got=(13, 13, 14)     ref=(10, 10, 12)     maxdiff=3   PASS
+  nameplate   got=(76, 81, 84)     ref=(75, 80, 83)     maxdiff=1   PASS
+  wheel       got=(82, 86, 89)     ref=(84, 88, 91)     maxdiff=2   PASS
+[1950s]
+  dial_frame  got=(220, 202, 150)  ref=(222, 202, 150)  maxdiff=2   PASS
+  dial_slider got=(221, 205, 145)  ref=(219, 201, 159)  maxdiff=14  PASS
+  odo_frame   got=(219, 200, 148)  ref=(218, 199, 147)  maxdiff=1   PASS
+  odo_window  got=(232, 220, 178)  ref=(240, 227, 183)  maxdiff=8   PASS
+  nameplate   got=(225, 205, 156)  ref=(224, 205, 155)  maxdiff=1   PASS
+  wheel       got=(225, 209, 163)  ref=(225, 208, 161)  maxdiff=2   PASS
+[1960s]
+  dial_frame  got=(206, 206, 206)  ref=(205, 205, 206)  maxdiff=1   PASS
+  dial_slider got=(199, 206, 212)  ref=(201, 205, 209)  maxdiff=3   PASS
+  odo_frame   got=(202, 202, 201)  ref=(202, 202, 203)  maxdiff=2   PASS
+  odo_window  got=(224, 225, 222)  ref=(232, 232, 228)  maxdiff=8   PASS
+  nameplate   got=(214, 214, 214)  ref=(216, 216, 216)  maxdiff=2   PASS
+  wheel       got=(211, 211, 211)  ref=(210, 210, 210)  maxdiff=1   PASS
+[2020s]
+  dial_frame  got=(188, 203, 196)  ref=(188, 204, 196)  maxdiff=1   PASS
+  dial_slider got=(189, 211, 198)  ref=(188, 208, 198)  maxdiff=3   PASS
+  odo_frame   got=(186, 201, 194)  ref=(185, 201, 193)  maxdiff=1   PASS
+  odo_window  got=(228, 234, 230)  ref=(236, 243, 237)  maxdiff=9   PASS
+  nameplate   got=(198, 213, 206)  ref=(197, 212, 204)  maxdiff=2   PASS
+  wheel       got=(191, 206, 199)  ref=(191, 206, 199)  maxdiff=0   PASS
+[cross-machine distinctness]
+  dial_frame  max pair diff=151 PASS  (183, 149, 73) | (69, 73, 76) | (220, 202, 150) | (206, 206, 206) | (188, 203, 196)
+  odo_frame   max pair diff=151 PASS  (184, 147, 68) | (68, 73, 75) | (219, 200, 148) | (202, 202, 201) | (186, 201, 194)
+  nameplate   max pair diff=149 PASS  (185, 150, 70) | (76, 81, 84) | (225, 205, 156) | (214, 214, 214) | (198, 213, 206)
+  wheel       max pair diff=143 PASS  (199, 164, 88) | (82, 86, 89) | (225, 209, 163) | (211, 211, 211) | (191, 206, 199)
+  odo_window  max pair diff=222 PASS  (13, 12, 14) | (13, 13, 14) | (232, 220, 178) | (224, 225, 222) | (228, 234, 230)
+[ribbon/groove unchanged] 1920s y0-0.13H vs 4330_topcover_removefork_empty_phone.png: max=11 mean=0.018 pct>30=0.0000% PASS
+[2020s counter-bottom flat mint] got=(173, 197, 184) panel=(171, 194, 182) maxdiff=3 PASS
+RESULT 37 PASS / 0 FAIL

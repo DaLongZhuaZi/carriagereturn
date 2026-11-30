@@ -5078,6 +5078,7 @@ struct Index {
       })
         .id('p26_function_caps')
       KnurlWheel26({
+        machine: this.machineKind,
         canvasWVp: this.machineWidth26(),
         slotWVp: 0.06 * this.machineWidth26(),
         heightVp: 67,

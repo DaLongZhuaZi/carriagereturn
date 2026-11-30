@@ -116,6 +116,49 @@ function machineSlug(m: MachineKind): string {
 }
 
 /**
+ * 分机型金属色（2026-11-30 顶盖按机型换色批）。
+ * PNG 底各件已按机型烘焙（make-topcover-assets.py 同源），代码只负责动态层：
+ * 拨片滑块渐变、铭牌刻字、计数器数字。
+ * 色值与 tools/materials-src 的金属素材中位色同源；1930s 用亮钢描边保证深灰钢可读。
+ */
+interface MetalStyle {
+  sliderHi: string;
+  sliderMid: string;
+  sliderLo: string;
+  sliderBorder: string;
+  nameplateText: string;
+  odometerText: string;
+}
+
+const METAL_STYLES: Record<string, MetalStyle> = {
+  '1920s-upright': {
+    sliderHi: '#f0dca4', sliderMid: '#c9a75c', sliderLo: '#8d6f2f', sliderBorder: '#5d4a20',
+    nameplateText: '#241a0c', odometerText: '#e9e6dc',
+  },
+  '1930s-portable': {
+    sliderHi: '#b6bdbf', sliderMid: '#7c8385', sliderLo: '#3f4648', sliderBorder: '#202625',
+    nameplateText: '#e8ecea', odometerText: '#f4f4f2',
+  },
+  '1950s-streamlined': {
+    sliderHi: '#faf1d5', sliderMid: '#e2d1a1', sliderLo: '#b49a66', sliderBorder: '#6d5f3c',
+    nameplateText: '#4a3720', odometerText: '#4a3720',
+  },
+  '1960s-electric': {
+    sliderHi: '#f6f7f8', sliderMid: '#d0d4d8', sliderLo: '#959ba2', sliderBorder: '#3a3d42',
+    nameplateText: '#23252a', odometerText: '#17181a',
+  },
+  '2020s-modern': {
+    sliderHi: '#eaf4ef', sliderMid: '#c2d8cd', sliderLo: '#87a596', sliderBorder: '#3c5148',
+    nameplateText: '#28332e', odometerText: '#333b37',
+  },
+};
+
+function metalStyle(m: MachineKind): MetalStyle {
+  const s: MetalStyle | undefined = METAL_STYLES[m as string];
+  return s !== undefined ? s : METAL_STYLES['1920s-upright'];
+}
+
+/**
  * 顶盖根组件：面板 PNG + 固定色带段 + 拨片 + 铭牌 + 计数器。
  * 根层 HitTestMode.Transparent：空白处不挡命中，拨片/计数器各自可点可拖。
  */
@@ -223,16 +266,19 @@ export struct TopCover26 {
       .hitTestBehavior(HitTestMode.None)
       // 3) 色带拨片滑槽（PNG 底 + 代码滑块/三色指示点；点按循环、拖拽吸附）
       RibbonDial26({
+        machine: this.machine,
         widthVp: this.widthVp, heightVp: this.heightVp, sx: this.sx, sy: this.sy,
         activeIndex: this.ribbonIndex,
         onSelect: (index: number): void => { this.onRibbonChange(index); },
       })
       // 4) 拉丝铭牌（PNG 底 + 代码刻字）
       Nameplate26({
+        machine: this.machine,
         widthVp: this.widthVp, heightVp: this.heightVp, sx: this.sx, sy: this.sy,
       })
       // 5) 4 位滚轮计数器：最后挂 ⇒ 框体压在凹槽右缘之上（D10 交叠处置）
       Odometer26({
+        machine: this.machine,
         widthVp: this.widthVp, heightVp: this.heightVp, sx: this.sx, sy: this.sy,
         value: this.counterValue,
         onModeTap: (): void => { this.onCounterModeTap(); },
@@ -249,6 +295,7 @@ export struct TopCover26 {
  */
 @Component
 export struct RibbonDial26 {
+  @Prop machine: MachineKind = MachineKind.UPRIGHT_1920S;
   @Prop widthVp: number = 362.7;
   @Prop heightVp: number = 120.5;
   @Prop sx: number = 1;
@@ -305,9 +352,8 @@ export struct RibbonDial26 {
   }
 
   private dialRawfile(): string {
-    return isWideSlot(this.widthVp, this.heightVp)
-      ? 'ui-parts/topcover-dial-v1-wide.png'
-      : 'ui-parts/topcover-dial-v1.png';
+    const suffix: string = isWideSlot(this.widthVp, this.heightVp) ? '-wide' : '';
+    return 'ui-parts/topcover-dial-' + machineSlug(this.machine) + '-v1' + suffix + '.png';
   }
 
   build() {
@@ -315,15 +361,17 @@ export struct RibbonDial26 {
       Image($rawfile(this.dialRawfile()))
         .width(this.widthVp).height(this.heightVp).objectFit(ImageFit.Fill)
         .hitTestBehavior(HitTestMode.None)
-      // 拨片滑块（代码画：立体高光金属块；位置跟 visualIndex，150ms EaseOut）
+      // 拨片滑块（代码画：立体高光金属块；位置跟 visualIndex，150ms EaseOut；色随机型）
       Column()
         .width(this.sliderW()).height(this.sliderH())
         .linearGradient({
           direction: GradientDirection.Bottom,
-          colors: [['#f2f4f6', 0.0], ['#c9ccd2', 0.45], ['#8f949b', 1.0]],
+          colors: [[metalStyle(this.machine).sliderHi, 0.0],
+            [metalStyle(this.machine).sliderMid, 0.45],
+            [metalStyle(this.machine).sliderLo, 1.0]],
         })
         .borderRadius(this.sliderH() * 0.35)
-        .border({ width: 0.8, color: '#3a3d42' })
+        .border({ width: 0.8, color: metalStyle(this.machine).sliderBorder })
         .shadow({ radius: 2, color: '#00000070', offsetX: 0, offsetY: 1 })
         .position({
           x: this.slotX() + (this.slotW() - this.sliderW()) / 2,
@@ -392,6 +440,7 @@ export struct RibbonDial26 {
  */
 @Component
 export struct Odometer26 {
+  @Prop machine: MachineKind = MachineKind.UPRIGHT_1920S;
   @Prop widthVp: number = 362.7;
   @Prop heightVp: number = 120.5;
   @Prop sx: number = 1;
@@ -516,9 +565,8 @@ export struct Odometer26 {
   }
 
   private odoRawfile(): string {
-    return isWideSlot(this.widthVp, this.heightVp)
-      ? 'ui-parts/topcover-odometer-v1-wide.png'
-      : 'ui-parts/topcover-odometer-v1.png';
+    const suffix: string = isWideSlot(this.widthVp, this.heightVp) ? '-wide' : '';
+    return 'ui-parts/topcover-odometer-' + machineSlug(this.machine) + '-v1' + suffix + '.png';
   }
 
   build() {
@@ -535,7 +583,7 @@ export struct Odometer26 {
                 Text(this.cellHold(d))
                   .width(this.digitW()).height(this.winH())
                   .fontSize(this.winH() * 0.75)
-                  .fontColor('#e9e6dc')
+                  .fontColor(metalStyle(this.machine).odometerText)
                   .fontFamily('CourierPrime')
                   .textAlign(TextAlign.Center)
                   .align(Alignment.Center)
@@ -571,6 +619,7 @@ export struct Odometer26 {
 /** 下方居中拉丝铭牌（静态）：PNG 底 + 代码刻字（两行，常量可配置）。 */
 @Component
 export struct Nameplate26 {
+  @Prop machine: MachineKind = MachineKind.UPRIGHT_1920S;
   @Prop widthVp: number = 362.7;
   @Prop heightVp: number = 120.5;
   @Prop sx: number = 1;
@@ -582,9 +631,8 @@ export struct Nameplate26 {
   private plateH(): number { return PLATE_H_FRAC * this.heightVp; }
 
   private plateRawfile(): string {
-    return isWideSlot(this.widthVp, this.heightVp)
-      ? 'ui-parts/topcover-nameplate-v1-wide.png'
-      : 'ui-parts/topcover-nameplate-v1.png';
+    const suffix: string = isWideSlot(this.widthVp, this.heightVp) ? '-wide' : '';
+    return 'ui-parts/topcover-nameplate-' + machineSlug(this.machine) + '-v1' + suffix + '.png';
   }
 
   build() {
@@ -597,12 +645,12 @@ export struct Nameplate26 {
           .fontSize(this.heightVp * 0.13)
           .fontWeight(FontWeight.Bold)
           .fontStyle(FontStyle.Italic)
-          .fontColor('#2a1f10')
+          .fontColor(metalStyle(this.machine).nameplateText)
           .fontFamily('CourierPrime')
           .maxLines(1)
         Text(TOP_COVER_NAMEPLATE_YEAR)
           .fontSize(this.heightVp * 0.085)
-          .fontColor('#2a1f10')
+          .fontColor(metalStyle(this.machine).nameplateText)
           .fontFamily('CourierPrime')
           .maxLines(1)
       }
@@ -625,6 +673,8 @@ export struct Nameplate26 {
  */
 @Component
 export struct KnurlWheel26 {
+  /** 当前机型（分机型金属 PNG）。 */
+  @Prop machine: MachineKind = MachineKind.UPRIGHT_1920S;
   /** 整行画布宽（＝machineW，保证轮宽 4.5%W 与资产 1:1）。 */
   @Prop canvasWVp: number = 362.7;
   /** 行内轮位槽宽（6%W）。 */
@@ -659,7 +709,8 @@ export struct KnurlWheel26 {
   }
 
   private wheelRawfile(): string {
-    return this.wide ? 'ui-parts/topcover-wheel-v1-wide.png' : 'ui-parts/topcover-wheel-v1.png';
+    const suffix: string = this.wide ? '-wide' : '';
+    return 'ui-parts/topcover-wheel-' + machineSlug(this.machine) + '-v1' + suffix + '.png';
   }
 
   build() {

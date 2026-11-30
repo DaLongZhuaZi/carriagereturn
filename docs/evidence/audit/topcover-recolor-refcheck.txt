@@ -1,0 +1,62 @@
+=== tablet ===
+[1920s]
+  nameplate   app=(191, 156, 76)   ref=(196, 199, 204)  maxdiff=128 TEXT-OVERRIDE
+  odo_frame   app=(182, 146, 68)   ref=(183, 186, 191)  maxdiff=123 TEXT-OVERRIDE
+  odo_window  app=(10, 10, 12)     ref=(9, 9, 11)       maxdiff=1   MATCH
+  dial_frame  app=(184, 149, 72)   ref=(175, 179, 184)  maxdiff=112 TEXT-OVERRIDE
+  wheel       app=(196, 162, 88)   ref=(64, 68, 72)     maxdiff=132 TEXT-OVERRIDE
+[1930s]
+  nameplate   app=(77, 82, 85)     ref=(55, 67, 67)     maxdiff=22  MATCH
+  odo_frame   app=(70, 75, 78)     ref=(66, 77, 76)     maxdiff=4   MATCH
+  odo_window  app=(10, 10, 12)     ref=(10, 10, 12)     maxdiff=0   MATCH
+  dial_frame  app=(69, 73, 76)     ref=(65, 86, 86)     maxdiff=13  MATCH
+  wheel       app=(83, 88, 91)     ref=(64, 68, 72)     maxdiff=20  MATCH
+[1950s]
+  nameplate   app=(224, 204, 154)  ref=(168, 139, 81)   maxdiff=73  TEXT-OVERRIDE
+  odo_frame   app=(217, 200, 148)  ref=(224, 208, 175)  maxdiff=27  MATCH
+  odo_window  app=(234, 222, 179)  ref=(231, 210, 170)  maxdiff=12  MATCH
+  dial_frame  app=(221, 201, 151)  ref=(218, 199, 164)  maxdiff=13  MATCH
+  wheel       app=(225, 208, 161)  ref=(198, 170, 124)  maxdiff=38  MATCH
+[1960s]
+  nameplate   app=(218, 218, 218)  ref=(196, 200, 203)  maxdiff=22  MATCH
+  odo_frame   app=(202, 202, 202)  ref=(183, 187, 190)  maxdiff=19  MATCH
+  odo_window  app=(227, 227, 223)  ref=(204, 197, 177)  maxdiff=46  TEXT-OVERRIDE
+  dial_frame  app=(204, 204, 204)  ref=(174, 178, 183)  maxdiff=30  MATCH
+  wheel       app=(209, 209, 209)  ref=(68, 72, 76)     maxdiff=141 TEXT-OVERRIDE
+[2020s]
+  nameplate   app=(198, 213, 206)  ref=(194, 201, 201)  maxdiff=12  MATCH
+  odo_frame   app=(185, 201, 194)  ref=(177, 197, 183)  maxdiff=11  MATCH
+  odo_window  app=(186, 192, 187)  ref=(12, 11, 12)     maxdiff=181 TEXT-OVERRIDE
+  dial_frame  app=(186, 201, 194)  ref=(164, 196, 186)  maxdiff=22  MATCH
+  wheel       app=(190, 205, 198)  ref=(144, 176, 169)  maxdiff=46  TEXT-OVERRIDE
+=== phone ===
+[1920s]
+  nameplate   app=(185, 150, 70)   ref=(196, 199, 204)  maxdiff=134 TEXT-OVERRIDE
+  odo_frame   app=(184, 147, 68)   ref=(183, 186, 191)  maxdiff=123 TEXT-OVERRIDE
+  odo_window  app=(10, 10, 11)     ref=(9, 9, 11)       maxdiff=1   MATCH
+  dial_frame  app=(183, 149, 73)   ref=(175, 179, 184)  maxdiff=111 TEXT-OVERRIDE
+  wheel       app=(199, 164, 88)   ref=(64, 68, 72)     maxdiff=135 TEXT-OVERRIDE
+[1930s]
+  nameplate   app=(76, 81, 84)     ref=(55, 67, 67)     maxdiff=21  MATCH
+  odo_frame   app=(68, 73, 75)     ref=(66, 77, 76)     maxdiff=4   MATCH
+  odo_window  app=(10, 10, 12)     ref=(10, 10, 12)     maxdiff=0   MATCH
+  dial_frame  app=(69, 73, 76)     ref=(65, 86, 86)     maxdiff=13  MATCH
+  wheel       app=(82, 86, 89)     ref=(64, 68, 72)     maxdiff=18  MATCH
+[1950s]
+  nameplate   app=(225, 205, 156)  ref=(168, 139, 81)   maxdiff=75  TEXT-OVERRIDE
+  odo_frame   app=(219, 200, 148)  ref=(224, 208, 175)  maxdiff=27  MATCH
+  odo_window  app=(232, 220, 178)  ref=(231, 210, 170)  maxdiff=10  MATCH
+  dial_frame  app=(220, 202, 150)  ref=(218, 199, 164)  maxdiff=14  MATCH
+  wheel       app=(225, 209, 163)  ref=(198, 170, 124)  maxdiff=39  MATCH
+[1960s]
+  nameplate   app=(214, 214, 214)  ref=(196, 200, 203)  maxdiff=18  MATCH
+  odo_frame   app=(202, 202, 201)  ref=(183, 187, 190)  maxdiff=19  MATCH
+  odo_window  app=(224, 225, 222)  ref=(204, 197, 177)  maxdiff=45  TEXT-OVERRIDE
+  dial_frame  app=(206, 206, 206)  ref=(174, 178, 183)  maxdiff=32  MATCH
+  wheel       app=(211, 211, 211)  ref=(68, 72, 76)     maxdiff=143 TEXT-OVERRIDE
+[2020s]
+  nameplate   app=(198, 213, 206)  ref=(194, 201, 201)  maxdiff=12  MATCH
+  odo_frame   app=(186, 201, 194)  ref=(177, 197, 183)  maxdiff=11  MATCH
+  odo_window  app=(179, 185, 180)  ref=(12, 11, 12)     maxdiff=174 TEXT-OVERRIDE
+  dial_frame  app=(188, 203, 196)  ref=(164, 196, 186)  maxdiff=24  MATCH
+  wheel       app=(191, 206, 199)  ref=(144, 176, 169)  maxdiff=47  TEXT-OVERRIDE

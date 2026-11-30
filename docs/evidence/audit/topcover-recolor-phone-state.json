@@ -1,0 +1,108 @@
+[
+ {
+  "machine": "1920s",
+  "basket": [
+   0,
+   1132,
+   1224,
+   1539
+  ],
+  "wheel": [
+   248,
+   1538,
+   321,
+   1764
+  ],
+  "coverLog": "11-30 21:41:20.250 13942 13942 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-parts/topcover-panel-1920s-v1.png ribbon=0 count=0",
+  "shot": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\topcover-recolor\\docs\\shots\\4346_topcover_recolor_1920s_phone_a.png",
+  "shotB": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\topcover-recolor\\docs\\shots\\4347_topcover_recolor_1920s_phone_b.png",
+  "size": [
+   1224,
+   2776
+  ]
+ },
+ {
+  "machine": "1930s",
+  "basket": [
+   0,
+   1132,
+   1224,
+   1539
+  ],
+  "wheel": [
+   248,
+   1538,
+   321,
+   1764
+  ],
+  "coverLog": "11-30 21:41:47.739 13942 13942 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-parts/topcover-panel-1930s-v1.png ribbon=0 count=0",
+  "shot": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\topcover-recolor\\docs\\shots\\4348_topcover_recolor_1930s_phone.png",
+  "size": [
+   1224,
+   2776
+  ]
+ },
+ {
+  "machine": "1950s",
+  "basket": [
+   0,
+   1132,
+   1224,
+   1539
+  ],
+  "wheel": [
+   248,
+   1538,
+   321,
+   1764
+  ],
+  "coverLog": "11-30 21:42:10.652 13942 13942 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-parts/topcover-panel-1950s-v1.png ribbon=0 count=0",
+  "shot": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\topcover-recolor\\docs\\shots\\4349_topcover_recolor_1950s_phone.png",
+  "size": [
+   1224,
+   2776
+  ]
+ },
+ {
+  "machine": "1960s",
+  "basket": [
+   0,
+   1132,
+   1224,
+   1539
+  ],
+  "wheel": [
+   248,
+   1538,
+   321,
+   1764
+  ],
+  "coverLog": "11-30 21:42:33.322 13942 13942 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-parts/topcover-panel-1960s-v1.png ribbon=0 count=0",
+  "shot": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\topcover-recolor\\docs\\shots\\4350_topcover_recolor_1960s_phone.png",
+  "size": [
+   1224,
+   2776
+  ]
+ },
+ {
+  "machine": "2020s",
+  "basket": [
+   0,
+   1132,
+   1224,
+   1539
+  ],
+  "wheel": [
+   248,
+   1538,
+   321,
+   1764
+  ],
+  "coverLog": "11-30 21:42:56.309 13942 13942 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-parts/topcover-panel-2020s-v1.png ribbon=0 count=0",
+  "shot": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\topcover-recolor\\docs\\shots\\4351_topcover_recolor_2020s_phone.png",
+  "size": [
+   1224,
+   2776
+  ]
+ }
+]

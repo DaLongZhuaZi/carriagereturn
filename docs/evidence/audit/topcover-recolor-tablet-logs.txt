@@ -1,0 +1,8 @@
+[device] 192.168.5.133:42355
+[fresh] on typing page
+[state] 1920s basket=(0, 936, 1600, 1282) wheel=(324, 1282, 420, 1441) log=11-30 21:36:40.170 47728 47728 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=673.7 H=145.7 wide=1 panel=ui-p
+[state] 1930s basket=(0, 936, 1600, 1282) wheel=(324, 1282, 420, 1441) log=11-30 21:37:09.689 47728 47728 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=673.7 H=145.7 wide=1 panel=ui-p
+[state] 1950s basket=(0, 936, 1600, 1282) wheel=(324, 1282, 420, 1441) log=11-30 21:37:33.778 47728 47728 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=673.7 H=145.7 wide=1 panel=ui-p
+[state] 1960s basket=(0, 936, 1600, 1282) wheel=(324, 1282, 420, 1441) log=11-30 21:37:57.542 47728 47728 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=673.7 H=145.7 wide=1 panel=ui-p
+[state] 2020s basket=(0, 936, 1600, 1282) wheel=(324, 1282, 420, 1441) log=11-30 21:38:21.523 47728 47728 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=673.7 H=145.7 wide=1 panel=ui-p
+[state file] D:\HarmonyAPP\carriagereturn\.worktrees\topcover-recolor\docs\evidence\audit\topcover-recolor-tablet-state.json

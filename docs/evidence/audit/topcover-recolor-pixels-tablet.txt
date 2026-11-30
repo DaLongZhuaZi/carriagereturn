@@ -1,0 +1,45 @@
+=== tablet ===
+[1920s]
+  dial_frame  got=(184, 149, 72)   ref=(184, 148, 71)   maxdiff=1   PASS
+  dial_slider got=(202, 167, 96)   ref=(194, 166, 101)  maxdiff=8   PASS
+  odo_frame   got=(182, 146, 68)   ref=(183, 147, 69)   maxdiff=1   PASS
+  odo_window  got=(10, 10, 12)     ref=(10, 10, 12)     maxdiff=0   PASS
+  nameplate   got=(191, 156, 76)   ref=(192, 157, 77)   maxdiff=1   PASS
+  wheel       got=(196, 162, 88)   ref=(197, 163, 89)   maxdiff=1   PASS
+[1930s]
+  dial_frame  got=(69, 73, 76)     ref=(69, 73, 76)     maxdiff=0   PASS
+  dial_slider got=(121, 130, 129)  ref=(123, 130, 132)  maxdiff=3   PASS
+  odo_frame   got=(70, 75, 78)     ref=(69, 74, 77)     maxdiff=1   PASS
+  odo_window  got=(10, 10, 12)     ref=(10, 10, 12)     maxdiff=0   PASS
+  nameplate   got=(77, 82, 85)     ref=(77, 82, 85)     maxdiff=0   PASS
+  wheel       got=(83, 88, 91)     ref=(84, 88, 91)     maxdiff=1   PASS
+[1950s]
+  dial_frame  got=(221, 201, 151)  ref=(223, 203, 151)  maxdiff=2   PASS
+  dial_slider got=(227, 206, 154)  ref=(219, 201, 159)  maxdiff=8   PASS
+  odo_frame   got=(217, 200, 148)  ref=(218, 199, 147)  maxdiff=1   PASS
+  odo_window  got=(234, 222, 179)  ref=(240, 227, 183)  maxdiff=6   PASS
+  nameplate   got=(224, 204, 154)  ref=(223, 204, 155)  maxdiff=1   PASS
+  wheel       got=(225, 208, 161)  ref=(224, 208, 161)  maxdiff=1   PASS
+[1960s]
+  dial_frame  got=(204, 204, 204)  ref=(205, 205, 205)  maxdiff=1   PASS
+  dial_slider got=(204, 209, 215)  ref=(201, 205, 209)  maxdiff=6   PASS
+  odo_frame   got=(202, 202, 202)  ref=(202, 202, 203)  maxdiff=1   PASS
+  odo_window  got=(227, 227, 223)  ref=(232, 232, 228)  maxdiff=5   PASS
+  nameplate   got=(218, 218, 218)  ref=(218, 218, 218)  maxdiff=0   PASS
+  wheel       got=(209, 209, 209)  ref=(209, 209, 210)  maxdiff=1   PASS
+[2020s]
+  dial_frame  got=(186, 201, 194)  ref=(189, 204, 196)  maxdiff=3   PASS
+  dial_slider got=(192, 216, 203)  ref=(188, 208, 198)  maxdiff=8   PASS
+  odo_frame   got=(185, 201, 194)  ref=(185, 201, 193)  maxdiff=1   PASS
+  odo_window  got=(231, 237, 232)  ref=(236, 243, 237)  maxdiff=6   PASS
+  nameplate   got=(198, 213, 206)  ref=(197, 212, 204)  maxdiff=2   PASS
+  wheel       got=(190, 205, 198)  ref=(192, 207, 199)  maxdiff=2   PASS
+[cross-machine distinctness]
+  dial_frame  max pair diff=152 PASS  (184, 149, 72) | (69, 73, 76) | (221, 201, 151) | (204, 204, 204) | (186, 201, 194)
+  odo_frame   max pair diff=147 PASS  (182, 146, 68) | (70, 75, 78) | (217, 200, 148) | (202, 202, 202) | (185, 201, 194)
+  nameplate   max pair diff=147 PASS  (191, 156, 76) | (77, 82, 85) | (224, 204, 154) | (218, 218, 218) | (198, 213, 206)
+  wheel       max pair diff=142 PASS  (196, 162, 88) | (83, 88, 91) | (225, 208, 161) | (209, 209, 209) | (190, 205, 198)
+  odo_window  max pair diff=227 PASS  (10, 10, 12) | (10, 10, 12) | (234, 222, 179) | (227, 227, 223) | (231, 237, 232)
+[ribbon/groove unchanged] 1920s y0-0.13H vs 4326_topcover_removefork_empty_tablet.png: max=31 mean=0.130 pct>30=0.0028% PASS
+[2020s counter-bottom flat mint] got=(174, 198, 185) panel=(174, 197, 185) maxdiff=1 PASS
+RESULT 37 PASS / 0 FAIL

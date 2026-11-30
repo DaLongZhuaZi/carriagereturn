@@ -1,14 +1,24 @@
 #!/usr/bin/env python3
-"""make-topcover-assets.py — procedural PNG generator for TopCover26 (stage 1 assets).
+"""make-topcover-assets.py — procedural PNG generator for TopCover26.
 
-Generates the 18 top-cover assets defined in design-draft.md §2.1 / §3.1a:
-  topcover-panel-<machine>-v1(-wide).png   5 machines x 2 formats = 10
-  topcover-dial-v1(-wide).png              ribbon dial slot base
-  topcover-odometer-v1(-wide).png          4-digit odometer frame
-  topcover-nameplate-v1(-wide).png         brushed nameplate base
-  topcover-wheel-v1(-wide).png             knurled wheel (function-row canvas)
+Assets (50 total, 2026-11-30 per-machine recolor batch):
+  topcover-panel-<machine>-v1(-wide).png    5 machines x 2 formats = 10 (unchanged)
+  topcover-dial-<machine>-v1(-wide).png     ribbon dial slot base      = 10 (new)
+  topcover-odometer-<machine>-v1(-wide).png odometer frame + wheel window = 10 (new)
+  topcover-nameplate-<machine>-v1(-wide).png brushed nameplate base    = 10 (new)
+  topcover-wheel-<machine>-v1(-wide).png    knurled wheel              = 10 (new)
 
-(V fork asset retired 2026-11-30 by user order; the fork is no longer rendered.)
+The four hardware pieces used to be shared (silver / dark steel). From this
+batch on each machine has its own metal:
+  1920s brass / 1930s dark steel / 1950s cream brass
+  1960s light silver / 2020s mint silver
+Counter windows are per machine too:
+  1920s black wheels + cream digits     1930s black wheels + white digits
+  1950s cream wheels + dark-brown text  1960s white wheels + black text
+  2020s white wheels + dark-grey text
+The wheel strips and separators are baked into the odometer PNG window; the
+digits themselves remain code-drawn Text (dynamic column scroll). Geometry,
+alpha shapes, sizes and positions are unchanged from the shared assets.
 
 Geometry is fraction-of-slot per the draft (D4/D8 revisions applied):
   slot canvas 2x: phone 2448x813 (slot ratio 3.010), wide 3200x692 (ratio 4.624)
@@ -21,10 +31,9 @@ Geometry is fraction-of-slot per the draft (D4/D8 revisions applied):
   wheel: function-row canvas (machineW x 67vp at 2x), wheel w 4.5% W,
         centred in the 6% W slot (x 0.75% W)
 
-Layering assumption (for the stage-1 shell worker): the panel PNG carries the
-groove interior painted dark; the code-drawn fixed ribbon band (8vp, top offset
-2vp) is drawn OVER the panel inside the groove and clipped to the groove arch by
-the code. The retired V fork is no longer rendered.
+Layering assumption: the panel PNG carries the groove interior painted dark;
+the code-drawn fixed ribbon band is drawn OVER the panel inside the groove and
+clipped to the groove arch by the code.
 
 Method: geometry + gradients + brushed-metal noise in numpy/PIL, rendered at
 2x supersample then downscaled (anti-aliased). No image generation is used:
@@ -33,6 +42,7 @@ procedural output is deterministic, exactly aligned, and re-runnable.
 import argparse
 import math
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -40,6 +50,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 OUT = Path(__file__).resolve().parent / "assets"
+INSTALL = Path(__file__).resolve().parent.parent / "entry/src/main/resources/rawfile/ui-parts"
 SS = 2  # supersample factor for geometry
 
 FORMATS = {"phone": (2448, 813), "wide": (3200, 692)}
@@ -52,6 +63,42 @@ MACHINES = {
     "1950s": (0xD8, 0xCB, 0xB0),
     "1960s": (0xA8, 0xA8, 0xA0),
     "2020s": (0xAD, 0xC4, 0xB8),
+}
+
+# Per-machine hardware metal, sampled from tools/materials-src:
+#   hi ~= p90, mid ~= p50, lo ~= p10 of the material swatch.
+# text/digits are the code-side colors (documented in topcover-recolor-progress.md).
+# window: 'dark' = black wheel window (1920s/1930s);
+#         'light' = baked wheel strips + separators (1950s/1960s/2020s).
+METALS = {
+    "1920s": {
+        "name": "brass", "hi": (223, 189, 107), "mid": (186, 151, 72), "lo": (152, 113, 40),
+        "rim": (242, 224, 178),
+        "text": "#241a0c", "digits": "#e9e6dc", "window": "dark",
+    },
+    "1930s": {
+        "name": "dark-steel", "hi": (96, 102, 104), "mid": (70, 74, 77), "lo": (44, 48, 51),
+        "rim": (176, 184, 186),
+        "text": "#e8ecea", "digits": "#f4f4f2", "window": "dark",
+    },
+    "1950s": {
+        "name": "cream-brass", "hi": (243, 228, 184), "mid": (228, 207, 155), "lo": (196, 174, 116),
+        "rim": (252, 245, 222),
+        "text": "#4a3720", "digits": "#4a3720", "window": "light",
+        "wheel": (236, 223, 180), "gap": (26, 22, 18),
+    },
+    "1960s": {
+        "name": "light-silver", "hi": (232, 232, 232), "mid": (206, 206, 206), "lo": (172, 172, 174),
+        "rim": (246, 247, 248),
+        "text": "#23252a", "digits": "#17181a", "window": "light",
+        "wheel": (228, 228, 224), "gap": (22, 22, 24),
+    },
+    "2020s": {
+        "name": "mint-silver", "hi": (205, 220, 212), "mid": (191, 206, 198), "lo": (166, 184, 176),
+        "rim": (232, 242, 236),
+        "text": "#28332e", "digits": "#333b37", "window": "light",
+        "wheel": (232, 239, 233), "gap": (30, 38, 34),
+    },
 }
 
 STEEL_HI = (228, 232, 236)
@@ -67,6 +114,10 @@ def clamp(a, lo=0.0, hi=255.0):
 
 def shade(rgb, f):
     return tuple(int(max(0, min(255, round(c * f)))) for c in rgb)
+
+
+def lerp(a, b, t):
+    return tuple(int(round(a[i] * (1.0 - t) + b[i] * t)) for i in range(3))
 
 
 def vgrad(w, h, top, bottom):
@@ -101,7 +152,8 @@ def brushed(a, amp, seed, line_density=3.5, cloud_amp=3.0):
     out = a + _cloud(h, w, cloud_amp, seed)[:, :, None]
     n = int(h * line_density)
     lo, hi = amp * 0.6, amp * 2.3
-    minlen = max(200, w // 6)
+    # small assets (dial frame: ~122-160 px wide) must still get a valid range
+    minlen = max(8, min(w - 2, max(200, w // 6)))
     for _ in range(n):
         y = int(rng.integers(0, h))
         x0 = int(rng.integers(0, w - minlen))
@@ -128,7 +180,6 @@ def ellipse_mask(w, h, cx, cy, rx, ry, y_min=None):
 
 def paste_arr(base_rgba, arr_rgb, mask_bool):
     """Paste rgb array onto RGBA image where mask is True (opaque)."""
-    tmp = Image.new("RGBA", base_rgba.size, (0, 0, 0, 0))
     px = np.zeros((base_rgba.size[1], base_rgba.size[0], 4), dtype=np.uint8)
     px[:, :, :3] = np.clip(arr_rgb, 0, 255).astype(np.uint8)
     px[:, :, 3] = np.where(mask_bool, 255, 0).astype(np.uint8)
@@ -187,16 +238,21 @@ def draw_screw(img, cx, cy, r, slot_angle=-35):
     blend_draw(img, _draw)
 
 
-def draw_rivet(img, cx, cy, r):
-    """Domed rivet (no slot): dark ring, steel dome, centre dimple."""
+def draw_rivet(img, cx, cy, r, metal):
+    """Domed rivet (no slot): dark ring, metal dome, centre dimple."""
+    disc = lerp(metal["mid"], metal["rim"], 0.65)
+    dome = lerp(metal["rim"], (255, 255, 255), 0.25)
+    dimple = shade(metal["lo"], 0.55)
+    ring = shade(metal["lo"], 0.30)
+
     def _draw(d):
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(10, 10, 12, 190))
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=ring + (190,))
         d.ellipse([cx - r * 0.85, cy - r * 0.85, cx + r * 0.85, cy + r * 0.85],
-                  fill=(196, 200, 205, 255))
+                  fill=disc + (255,))
         d.ellipse([cx - r * 0.55, cy - r * 0.62, cx + r * 0.45, cy + r * 0.35],
-                  fill=(226, 230, 234, 255))
+                  fill=dome + (255,))
         d.ellipse([cx - r * 0.16, cy - r * 0.16, cx + r * 0.16, cy + r * 0.16],
-                  fill=(96, 100, 106, 255))
+                  fill=dimple + (255,))
     blend_draw(img, _draw)
 
 
@@ -240,7 +296,6 @@ def render_panel(fmt, machine):
     img.paste(body_img, (px, py), mask.crop((px, py, px + pw, py + ph)))
 
     # --- chrome edge: gradient ring (bright top -> darker bottom, left brighter)
-    ring = np.zeros((H, W), dtype=bool)
     outer = rounded_mask(W, H, [px, py, px + pw, py + ph], radius)
     inner = rounded_mask(W, H, [px + chrome_w, py + chrome_w,
                                 px + pw - chrome_w, py + ph - chrome_w],
@@ -309,15 +364,21 @@ def render_panel(fmt, machine):
 
 
 # ---------------------------------------------------------------- dial slot base
-def render_dial(fmt):
+def render_dial(fmt, machine):
     W, H = FORMATS[fmt]
+    metal = METALS[machine]
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     x, y = int(0.08 * W), int(0.15 * H)
     w, h = int(0.05 * W), int(0.35 * H)
     r = int(w * 0.22)
-    d = ImageDraw.Draw(img)
-    # outer silver frame (opaque fill; dark outline + bevel go to the blend layer)
-    d.rounded_rectangle([x, y, x + w, y + h], radius=r, fill=(176, 181, 187, 255))
+    # metal frame body: vertical gradient + light brushing
+    body = vgrad(w, h, lerp(metal["mid"], metal["hi"], 0.50),
+                 lerp(metal["mid"], metal["lo"], 0.45))
+    body = brushed(body, 3.0, seed=3100 + list(MACHINES).index(machine) * 17,
+                   line_density=6.0, cloud_amp=1.5)
+    body_img = Image.fromarray(np.clip(body, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    mask = rounded_mask(W, H, [x, y, x + w, y + h], r)
+    img.paste(body_img, (x, y), mask.crop((x, y, x + w, y + h)))
     # recessed dark channel
     cw = int(w * 0.52)
     cx0 = x + (w - cw) // 2
@@ -327,15 +388,19 @@ def render_dial(fmt):
                          radius=int(cw * 0.30), fill=(14, 14, 16, 255))
     img.alpha_composite(ch)
     # three detent notches on the channel's right wall
+    notch = shade(metal["mid"], 0.55)
     for f in (0.5 / 3, 1.5 / 3, 2.5 / 3):
         ny = y + int(h * f)
-        d.ellipse([cx0 + cw - 4, ny - 3, cx0 + cw + 2, ny + 3], fill=(90, 94, 100, 255))
+        dc.ellipse([cx0 + cw - 4, ny - 3, cx0 + cw + 2, ny + 3], fill=notch + (255,))
     # translucent detail (dark outline, bright bevel, channel depth) blended
+    outline = shade(metal["lo"], 0.35)
+    bevel = lerp(metal["rim"], (255, 255, 255), 0.20)
+
     def _translucent(dl):
         dl.rounded_rectangle([x, y, x + w, y + h], radius=r,
-                             outline=(20, 20, 22, 160), width=2)
+                             outline=outline + (160,), width=2)
         dl.rounded_rectangle([x + 2, y + 2, x + w - 2, y + h // 2], radius=r,
-                             outline=(232, 236, 240, 180), width=2)
+                             outline=bevel + (180,), width=2)
         for i, alpha in enumerate((90, 55, 28)):
             yy0 = y + int(h * 0.04) + i * 3
             dl.line([cx0 + 3, yy0, cx0 + cw - 3, yy0], fill=(0, 0, 0, alpha), width=3)
@@ -347,30 +412,77 @@ def render_dial(fmt):
 
 
 # ---------------------------------------------------------------- odometer frame
-def render_odometer(fmt):
+def _window_wheels(img, wx0, wy0, wx1, wy1, r, metal):
+    """Bake wheel strips + separator gaps into the odometer window (light wheels)."""
+    W, H = img.size
+    ww, wh = wx1 - wx0, wy1 - wy0
+    wheel = np.array(metal["wheel"], dtype=np.float64)[None, None, :]
+    yy = np.linspace(-1.0, 1.0, wh, dtype=np.float64)[:, None, None]
+    # cylindrical shading: darker at top/bottom, brighter through the middle
+    fac = 0.86 + 0.18 * np.cos(yy * math.pi / 2.0) ** 1.2
+    arr = clamp(np.repeat(wheel * fac, ww, axis=1))
+    # 3 separator gaps at the four digit-cell boundaries
+    gap = max(5, int(0.0045 * W))
+    cell = ww / 4.0
+    for k in (1, 2, 3):
+        gx = wx0 + int(round(k * cell)) - gap // 2
+        x0 = max(wx0, gx)
+        x1 = min(wx1, gx + gap)
+        arr[:, x0 - wx0:x1 - wx0, :] = np.array(metal["gap"], dtype=np.float64)
+    # slight per-cell horizontal cylinder (edges a touch darker)
+    cell_w = ww / 4.0
+    for k in range(4):
+        x_start, x_end = int(round(k * cell_w)), int(round((k + 1) * cell_w))
+        n = x_end - x_start
+        if n <= 0:
+            continue
+        xx = np.linspace(-1.0, 1.0, n, dtype=np.float64)[None, :, None]
+        arr[:, x_start:x_end, :] = clamp(arr[:, x_start:x_end, :] *
+                                         (0.94 + 0.08 * np.cos(xx * math.pi / 2.0) ** 1.2))
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    px = np.zeros((H, W, 4), dtype=np.uint8)
+    px[wy0:wy1, wx0:wx1, :3] = arr.astype(np.uint8)
+    px[wy0:wy1, wx0:wx1, 3] = 255
+    layer = Image.fromarray(px, "RGBA")
+    wmask = rounded_mask(W, H, [wx0, wy0, wx1, wy1], r)
+    layer.putalpha(ImageChops.multiply(layer.split()[3], wmask))
+    img.alpha_composite(layer)
+
+
+def render_odometer(fmt, machine):
     W, H = FORMATS[fmt]
+    metal = METALS[machine]
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     x, y = int(0.76 * W), int(0.13 * H)
     w, h = int(0.17 * W), int(0.27 * H)
     r = int(h * 0.16)
-    # frame body: vertical silver gradient + brushed
-    body = vgrad(w, h, (216, 220, 224), (150, 155, 160))
-    body = brushed(body, 4.0, seed=77, line_density=3.0)
+    # frame body: vertical metal gradient + brushed
+    body = vgrad(w, h, lerp(metal["mid"], metal["hi"], 0.55),
+                 lerp(metal["mid"], metal["lo"], 0.55))
+    body = brushed(body, 4.0, seed=77 + list(MACHINES).index(machine) * 29,
+                   line_density=3.0)
     body_img = Image.fromarray(np.clip(body, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
     mask = rounded_mask(W, H, [x, y, x + w, y + h], r)
     img.paste(body_img, (x, y), mask.crop((x, y, x + w, y + h)))
     d = ImageDraw.Draw(img)
     # bevel: bright top (opaque); darker bottom + hairline go to the blend layer
-    d.rounded_rectangle([x, y, x + w, y + h], radius=r, outline=(238, 242, 245, 255), width=3)
-    # black window
+    d.rounded_rectangle([x, y, x + w, y + h], radius=r, outline=metal["rim"] + (255,), width=3)
+    # window
     inset = int(w * 0.075)
     wx0, wy0 = x + inset, y + int(h * 0.14)
     wx1, wy1 = x + w - inset, y + h - int(h * 0.14)
-    d.rounded_rectangle([wx0, wy0, wx1, wy1], radius=int(h * 0.06), fill=(10, 10, 12, 255))
+    if metal["window"] == "dark":
+        d.rounded_rectangle([wx0, wy0, wx1, wy1], radius=int(h * 0.06), fill=(10, 10, 12, 255))
+    else:
+        _window_wheels(img, wx0, wy0, wx1, wy1, int(h * 0.06), metal)
+        d = ImageDraw.Draw(img)
     # translucent detail: bottom bevel, hairline, window curve shading, chrome line
+    bottom_bevel = shade(metal["lo"], 0.70)
+    chrome_line = (200, 205, 210) if metal["window"] == "dark" else metal["gap"]
+
     def _translucent(dl):
         dl.rounded_rectangle([x + 3, y + h - 8, x + w - 3, y + h], radius=r,
-                             outline=(96, 100, 106, 200), width=3)
+                             outline=bottom_bevel + (200,), width=3)
         dl.rounded_rectangle([x, y, x + w, y + h], radius=r, outline=(0, 0, 0, 140), width=2)
         band = int((wy1 - wy0) * 0.30)
         for i in range(band):
@@ -378,10 +490,10 @@ def render_odometer(fmt):
             dl.line([wx0 + 4, wy0 + 2 + i, wx1 - 4, wy0 + 2 + i], fill=(0, 0, 0, a), width=1)
             dl.line([wx0 + 4, wy1 - 2 - i, wx1 - 4, wy1 - 2 - i], fill=(0, 0, 0, a), width=1)
         dl.rounded_rectangle([wx0, wy0, wx1, wy1], radius=int(h * 0.06),
-                             outline=(200, 205, 210, 220), width=2)
+                             outline=chrome_line + (220,), width=2)
     blend_draw(img, _translucent,
                rounded_mask(W, H, [x, y, x + w, y + h], r))
-    # four tiny corner screws on the frame
+    # four tiny corner screws on the frame (steel on every machine, per effect refs)
     sr = max(4, int(w * 0.028))
     for sx, sy in ((x + int(w * 0.055), y + int(h * 0.10)),
                    (x + w - int(w * 0.055), y + int(h * 0.10)),
@@ -392,52 +504,56 @@ def render_odometer(fmt):
 
 
 # ---------------------------------------------------------------- nameplate base
-def render_nameplate(fmt):
+def render_nameplate(fmt, machine):
     W, H = FORMATS[fmt]
+    metal = METALS[machine]
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     x, y = int(0.36 * W), int(0.48 * H)
     w, h = int(0.28 * W), int(0.37 * H)
     r = int(h * 0.10)
-    # brushed silver plate, strong horizontal brushing
-    body = vgrad(w, h, (208, 211, 215), (176, 180, 185))
-    body = brushed(body, 8.0, seed=4242, line_density=4.5, cloud_amp=4.0)
-    # centre kept clean: soften brushing in the middle band where text goes
+    # brushed metal plate, strong horizontal brushing
+    body = vgrad(w, h, lerp(metal["mid"], metal["hi"], 0.40),
+                 lerp(metal["mid"], metal["lo"], 0.50))
+    body = brushed(body, 8.0, seed=4242 + list(MACHINES).index(machine) * 31,
+                   line_density=4.5, cloud_amp=4.0)
     body_img = Image.fromarray(np.clip(body, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
     mask = rounded_mask(W, H, [x, y, x + w, y + h], r)
     img.paste(body_img, (x, y), mask.crop((x, y, x + w, y + h)))
     d = ImageDraw.Draw(img)
     # chrome edge (bright outline opaque; bottom bevel + hairline blended)
-    d.rounded_rectangle([x, y, x + w, y + h], radius=r, outline=(240, 243, 246, 255), width=3)
+    d.rounded_rectangle([x, y, x + w, y + h], radius=r, outline=metal["rim"] + (255,), width=3)
+    bottom_bevel = shade(metal["lo"], 0.72)
+
     def _translucent(dl):
         dl.rounded_rectangle([x + 3, y + h - 7, x + w - 3, y + h], radius=r,
-                             outline=(120, 125, 130, 200), width=3)
+                             outline=bottom_bevel + (200,), width=3)
         dl.rounded_rectangle([x, y, x + w, y + h], radius=r, outline=(0, 0, 0, 130), width=2)
     blend_draw(img, _translucent,
                rounded_mask(W, H, [x, y, x + w, y + h], r))
     # rivets left / right, vertically centred
     rr = max(6, int(w * 0.030))
     cy = y + h // 2
-    draw_rivet(img, x + int(w * 0.075), cy, rr)
-    draw_rivet(img, x + w - int(w * 0.075), cy, rr)
+    draw_rivet(img, x + int(w * 0.075), cy, rr, metal)
+    draw_rivet(img, x + w - int(w * 0.075), cy, rr, metal)
     return img
 
 
 # ---------------------------------------------------------------- knurled wheel
-def render_wheel(fmt):
+def render_wheel(fmt, machine):
     W, H = WHEEL_CANVAS[fmt]
+    metal = METALS[machine]
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     x = int(0.0075 * W)
     w = int(0.045 * W)
     y, h = 4, H - 8
     r = int(w * 0.28)
     d = ImageDraw.Draw(img)
-    # dark steel bar with cylindrical side shading (darker edges, lighter centre)
-    bar = np.zeros((h, w, 3), dtype=np.float64)
-    xx = np.linspace(-1.0, 1.0, w)[None, :]
-    cyl = 46.0 + 34.0 * np.cos(xx * math.pi / 2) ** 1.5  # 46 edge -> 80 centre
-    bar[:, :, 0] = cyl
-    bar[:, :, 1] = cyl + 3
-    bar[:, :, 2] = cyl + 6
+    # metal bar with cylindrical side shading (darker edges, lighter centre)
+    edge = np.array(shade(metal["lo"], 0.82), dtype=np.float64)
+    centre = np.array(lerp(metal["mid"], metal["hi"], 0.80), dtype=np.float64)
+    xx = np.linspace(-1.0, 1.0, w)[None, :, None]
+    fac = np.cos(xx * math.pi / 2) ** 1.5
+    bar = edge + (centre - edge) * fac
     # horizontal ribs: tileable period dividing the height exactly
     k = max(6, int(round(h / 8.0)))
     period = h / k
@@ -449,14 +565,17 @@ def render_wheel(fmt):
     mask = rounded_mask(W, H, [x, y, x + w, y + h], r)
     img.paste(bar_img, (x, y), mask.crop((x, y, x + w, y + h)))
     # translucent detail (side rails, end shading, outline) blended
+    rail = lerp(metal["rim"], (255, 255, 255), 0.25)
+    outline = shade(metal["lo"], 0.35)
+
     def _translucent(dl):
-        dl.line([x + 2, y + r, x + 2, y + h - r], fill=(200, 205, 210, 220), width=2)
-        dl.line([x + w - 3, y + r, x + w - 3, y + h - r], fill=(200, 205, 210, 220), width=2)
+        dl.line([x + 2, y + r, x + 2, y + h - r], fill=rail + (220,), width=2)
+        dl.line([x + w - 3, y + r, x + w - 3, y + h - r], fill=rail + (220,), width=2)
         for i in range(10):
             a = int(120 * (1 - i / 10))
             dl.line([x + 3, y + 2 + i, x + w - 3, y + 2 + i], fill=(0, 0, 0, a), width=1)
             dl.line([x + 3, y + h - 2 - i, x + w - 3, y + h - 2 - i], fill=(0, 0, 0, a), width=1)
-        dl.rounded_rectangle([x, y, x + w, y + h], radius=r, outline=(0, 0, 0, 150), width=2)
+        dl.rounded_rectangle([x, y, x + w, y + h], radius=r, outline=outline + (150,), width=2)
     blend_draw(img, _translucent, placed_mask(mask, x, y, w, h))
     return img
 
@@ -472,31 +591,28 @@ def job(name):
     return deco
 
 
+def _panel_job(m, fmt, suffix):
+    return lambda: (render_panel(fmt, m), f"topcover-panel-{m}-v1{suffix}.png")
+
+
+def _part_job(part, m, fmt, suffix):
+    render = {"dial": render_dial, "odometer": render_odometer,
+              "nameplate": render_nameplate, "wheel": render_wheel}[part]
+    return lambda: (render(fmt, m), f"topcover-{part}-{m}-v1{suffix}.png")
+
+
 for m in MACHINES:
     for fmt, suffix in (("phone", ""), ("wide", "-wide")):
-        def make(m=m, fmt=fmt, suffix=suffix):
-            return render_panel(fmt, m), f"topcover-panel-{m}-v1{suffix}.png"
-        JOBS[f"panel-{m}-{fmt}"] = make
+        JOBS[f"panel-{m}-{fmt}"] = _panel_job(m, fmt, suffix)
+        for part in ("dial", "odometer", "nameplate", "wheel"):
+            JOBS[f"{part}-{m}-{fmt}"] = _part_job(part, m, fmt, suffix)
 
-for fmt, suffix in (("phone", ""), ("wide", "-wide")):
-    JOBS[f"dial-{fmt}"] = (lambda fmt=fmt, suffix=suffix:
-                           (render_dial(fmt), f"topcover-dial-v1{suffix}.png"))
-    JOBS[f"odometer-{fmt}"] = (lambda fmt=fmt, suffix=suffix:
-                               (render_odometer(fmt), f"topcover-odometer-v1{suffix}.png"))
-    JOBS[f"nameplate-{fmt}"] = (lambda fmt=fmt, suffix=suffix:
-                                (render_nameplate(fmt), f"topcover-nameplate-v1{suffix}.png"))
-    JOBS[f"wheel-{fmt}"] = (lambda fmt=fmt, suffix=suffix:
-                            (render_wheel(fmt), f"topcover-wheel-v1{suffix}.png"))
-
-STAGE1 = ["panel-2020s-phone", "panel-2020s-wide", "panel-1920s-phone", "panel-1920s-wide"]
-STAGE2 = ["panel-1930s-phone", "panel-1930s-wide", "panel-1950s-phone",
-          "panel-1950s-wide", "panel-1960s-phone", "panel-1960s-wide"]
-STAGE3 = ["dial-phone", "dial-wide",
-          "odometer-phone", "odometer-wide", "nameplate-phone", "nameplate-wide",
-          "wheel-phone", "wheel-wide"]
+STAGE_PANELS = [f"panel-{m}-{fmt}" for m in MACHINES for fmt in ("phone", "wide")]
+STAGE_PARTS = [f"{p}-{m}-{fmt}" for m in MACHINES for fmt in ("phone", "wide")
+               for p in ("dial", "odometer", "nameplate", "wheel")]
 
 
-def run_jobs(names):
+def run_jobs(names, install=False):
     OUT.mkdir(parents=True, exist_ok=True)
     total = 0
     for name in names:
@@ -506,8 +622,11 @@ def run_jobs(names):
         img.save(path, optimize=True)
         size = path.stat().st_size
         total += size
+        if install:
+            INSTALL.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, INSTALL / fname)
         print(f"{fname}: {img.size[0]}x{img.size[1]} {size} bytes")
-    print(f"stage total: {total} bytes")
+    print(f"total: {total} bytes ({total / 1024:.1f} KiB)")
     return total
 
 
@@ -522,52 +641,36 @@ def sample(path, points):
     return out
 
 
-def check_all():
+def check_all(check_dir=None):
     """Sample key regions of every generated asset; print mean RGB + verdict."""
-    checks = {
-        "topcover-panel-2020s-v1.png": [
-            ("panel-centre", 0.50, 0.80), ("panel-left", 0.10, 0.50),
-            ("groove-interior", 0.50, 0.20), ("screw-left", 0.07, 0.71),
-            ("chrome-left", 0.021, 0.50),
-            # D10: these were panel body at 43% width, now groove interior at 55% width
-            ("groove-wide-left", 0.25, 0.10), ("groove-wide-right", 0.75, 0.10)],
-        "topcover-panel-1920s-v1.png": [
-            ("panel-centre", 0.50, 0.80), ("groove-interior", 0.50, 0.20),
-            ("screw-right", 0.93, 0.71),
-            ("groove-wide-left", 0.25, 0.10), ("groove-wide-right", 0.75, 0.10)],
-        "topcover-panel-1930s-v1.png": [
-            ("panel-centre", 0.50, 0.80), ("groove-interior", 0.50, 0.20),
-            ("groove-wide-left", 0.25, 0.10), ("groove-wide-right", 0.75, 0.10)],
-        "topcover-panel-1950s-v1.png": [
-            ("panel-centre", 0.50, 0.80), ("groove-interior", 0.50, 0.20),
-            ("groove-wide-left", 0.25, 0.10), ("groove-wide-right", 0.75, 0.10)],
-        "topcover-panel-1960s-v1.png": [
-            ("panel-centre", 0.50, 0.80), ("groove-interior", 0.50, 0.20),
-            ("groove-wide-left", 0.25, 0.10), ("groove-wide-right", 0.75, 0.10)],
-        "topcover-dial-v1.png": [
-            ("frame", 0.088, 0.30), ("channel", 0.105, 0.32),
-            ("outside", 0.50, 0.50)],
-        "topcover-odometer-v1.png": [
-            ("frame", 0.77, 0.14), ("window", 0.845, 0.265),
-            ("outside", 0.50, 0.50)],
-        "topcover-nameplate-v1.png": [
-            ("plate-centre", 0.50, 0.665), ("rivet-left", 0.381, 0.665),
-            ("outside", 0.10, 0.90)],
-        "topcover-wheel-v1.png": [
-            ("wheel-centre", 0.03, 0.50), ("outside", 0.50, 0.50)],
+    root = Path(check_dir) if check_dir else INSTALL
+    base_points = {
+        "dial": [("frame", 0.088, 0.30), ("channel", 0.105, 0.32), ("outside", 0.50, 0.50)],
+        "odometer": [("frame", 0.77, 0.14), ("window", 0.845, 0.265), ("outside", 0.50, 0.50)],
+        "nameplate": [("plate", 0.50, 0.665), ("rivet", 0.381, 0.665), ("outside", 0.10, 0.90)],
+        "wheel": [("wheel", 0.03, 0.50), ("outside", 0.50, 0.50)],
     }
     grand = 0
-    for fname, pts in checks.items():
+    for m in MACHINES:
         for suffix in ("", "-wide"):
-            base, ext = fname[:-4], ".png"
-            p = OUT / f"{base}{suffix}{ext}" if suffix else OUT / fname
+            p = root / f"topcover-panel-{m}-v1{suffix}.png"
             if not p.exists():
                 print(f"MISSING {p.name}")
                 continue
             grand += p.stat().st_size
-            vals = sample(p, pts)
+            vals = sample(p, [("panel-centre", 0.50, 0.80), ("groove", 0.50, 0.20),
+                              ("chrome-left", 0.021, 0.50)])
             print(f"{p.name} ({p.stat().st_size} B): " +
                   "; ".join(f"{lb}={v}" for lb, v in vals))
+            for part, pts in base_points.items():
+                p = root / f"topcover-{part}-{m}-v1{suffix}.png"
+                if not p.exists():
+                    print(f"MISSING {p.name}")
+                    continue
+                grand += p.stat().st_size
+                vals = sample(p, pts)
+                print(f"{p.name} ({p.stat().st_size} B): " +
+                      "; ".join(f"{lb}={v}" for lb, v in vals))
     print(f"TOTAL {grand} bytes ({grand / 1024:.1f} KiB)")
 
 
@@ -576,25 +679,27 @@ def main():
     ap.add_argument("--stage", type=int, choices=[1, 2, 3])
     ap.add_argument("--jobs", nargs="+", default=None)
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--check-dir", default=None)
+    ap.add_argument("--install", action="store_true")
     args = ap.parse_args()
     if args.check:
-        check_all()
+        check_all(args.check_dir)
         return
     if args.jobs:
         names = args.jobs
     elif args.stage == 1:
-        names = STAGE1
+        names = STAGE_PANELS
     elif args.stage == 2:
-        names = STAGE2
+        names = STAGE_PARTS
     elif args.stage == 3:
-        names = STAGE3
+        names = STAGE_PANELS + STAGE_PARTS
     else:
         names = list(JOBS)
     unknown = [n for n in names if n not in JOBS]
     if unknown:
         print("unknown jobs:", unknown, file=sys.stderr)
         sys.exit(2)
-    run_jobs(names)
+    run_jobs(names, install=args.install)
 
 
 if __name__ == "__main__":
