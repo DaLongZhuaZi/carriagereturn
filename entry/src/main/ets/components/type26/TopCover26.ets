@@ -108,6 +108,11 @@ const WHEEL_CANVAS_H_PHONE: number = 452;
 const WHEEL_CANVAS_H_WIDE: number = 318;
 /** 滚花轮画布内轮体上下各留 4px（render_wheel: y=4, h=H-8）。 */
 const WHEEL_BODY_PAD_PX: number = 4;
+/**
+ * 肋纹周期除数（px@2x；2026-12-01 滚花轮重生成批 8→20）。
+ * 必须与 tools/make-topcover-assets.py 的 RIB_PERIOD_DIV 同源，否则堆叠窗口会错位漏缝。
+ */
+const WHEEL_RIB_PERIOD_DIV: number = 20;
 const WHEEL_SNAP_MS: number = 120;
 
 /** 三档色带颜色（RIBBONS 同源：黑 / 蓝 / 红）。 */
@@ -706,11 +711,15 @@ export struct KnurlWheel26 {
   private wheelOffset: number = 0;
   private lastNotch: number = 0;
 
-  /** 肋纹周期（vp）：画布内轮体高 h=H−8，k=round(h/8)，period_px=h/k，再按 heightVp/H 换算。 */
+  /**
+   * 肋纹周期（vp）：画布内轮体高 h=H−8，k=round(h/WHEEL_RIB_PERIOD_DIV)，
+   * period_px=h/k，再按 heightVp/H 换算。除数 20 与 PNG 生成脚本 RIB_PERIOD_DIV 同源。
+   * 现版每格位移：手机 ≈2.99vp、平板 ≈4.08vp（旧版 8 除数时 ≈1.18／1.67vp）。
+   */
   private ribPeriod(): number {
     const H: number = this.wide ? WHEEL_CANVAS_H_WIDE : WHEEL_CANVAS_H_PHONE;
     const h: number = H - 2 * WHEEL_BODY_PAD_PX;
-    const k: number = Math.max(6, Math.round(h / 8.0));
+    const k: number = Math.max(4, Math.round(h / WHEEL_RIB_PERIOD_DIV));
     return (h / k) * (this.heightVp / H);
   }
 

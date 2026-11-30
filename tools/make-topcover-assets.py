@@ -56,6 +56,11 @@ SS = 2  # supersample factor for geometry
 FORMATS = {"phone": (2448, 813), "wide": (3200, 692)}
 # function-row canvas at the same 2x px/vp scale as the slot canvas
 WHEEL_CANVAS = {"phone": (2448, 452), "wide": (3200, 318)}
+# Knurl rib period divisor (px@2x). Must match WHEEL_RIB_PERIOD_DIV in TopCover26.ets.
+RIB_PERIOD_DIV = 20.0
+# Rib brightness profile: crest +26, valley -62 (peak-to-valley 88).
+RIB_BIAS = -18.0
+RIB_AMP = 44.0
 
 MACHINES = {
     "1920s": (0x1E, 0x1C, 0x1A),
@@ -554,12 +559,16 @@ def render_wheel(fmt, machine):
     xx = np.linspace(-1.0, 1.0, w)[None, :, None]
     fac = np.cos(xx * math.pi / 2) ** 1.5
     bar = edge + (centre - edge) * fac
-    # horizontal ribs: tileable period dividing the height exactly
-    k = max(6, int(round(h / 8.0)))
+    # horizontal ribs: tileable period dividing the height exactly.
+    # 2026-12-01 knurl-regenerate batch: period divisor 8.0 -> 20.0 (each notch
+    # moves ~2.5x further) and a deep smooth groove (crest +26 / valley -62,
+    # peak-to-valley 88 vs the old 46) so rib contrast is clearly visible.
+    # RIB_PERIOD_DIV must stay in sync with WHEEL_RIB_PERIOD_DIV in TopCover26.ets.
+    k = max(4, int(round(h / RIB_PERIOD_DIV)))
     period = h / k
     yy = np.arange(h)[:, None]
     phase = (yy % period) / period
-    rib = np.where(phase < 0.28, 26.0, np.where(phase < 0.55, -20.0, 6.0))
+    rib = RIB_BIAS + RIB_AMP * np.cos(2.0 * math.pi * phase)
     bar = clamp(bar + rib[:, :, None])
     bar_img = Image.fromarray(bar.astype(np.uint8), "RGB").convert("RGBA")
     mask = rounded_mask(W, H, [x, y, x + w, y + h], r)
