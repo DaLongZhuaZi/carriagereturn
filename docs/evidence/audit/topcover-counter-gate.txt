@@ -1,0 +1,330 @@
+=== tablet · A/B static (five machines) ===
+-- 1920s 4352 vs 4353
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4352_topcover_counter_1920s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4353_topcover_counter_1920s_tablet_b.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 1930s 4354 vs 4355
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4354_topcover_counter_1930s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4355_topcover_counter_1930s_tablet_b.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 1950s 4356 vs 4357
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4356_topcover_counter_1950s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4357_topcover_counter_1950s_tablet_b.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 1960s 4358 vs 4359
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4358_topcover_counter_1960s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4359_topcover_counter_1960s_tablet_b.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 2020s 4360 vs 4361
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4360_topcover_counter_2020s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4361_topcover_counter_2020s_tablet_b.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+
+=== tablet · incremental diff vs predecessor batch (4340–4351) ===
+-- 1920s old=4340 new=4352
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4340_topcover_recolor_1920s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4352_topcover_counter_1920s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264      6333   2.13%       255  FAIL
+结论: FAIL
+[exit 1]
+  region frame_right: 6333 px >30, screen bbox x1216-1536 y1024-1073, cover-frac x0.7600-0.9600 y0.2543-0.3960
+-- 1930s old=4342 new=4354
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4342_topcover_recolor_1930s_tablet.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4354_topcover_counter_1930s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264      5208   1.75%       255  FAIL
+结论: FAIL
+[exit 1]
+  region frame_right: 5208 px >30, screen bbox x1216-1535 y1024-1073, cover-frac x0.7600-0.9594 y0.2543-0.3960
+-- 1950s old=4343 new=4356
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4343_topcover_recolor_1950s_tablet.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4356_topcover_counter_1950s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264      7654   2.57%       229  FAIL
+结论: FAIL
+[exit 1]
+  region frame_right: 7654 px >30, screen bbox x1216-1536 y1024-1073, cover-frac x0.7600-0.9600 y0.2543-0.3960
+-- 1960s old=4344 new=4358
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4344_topcover_recolor_1960s_tablet.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4358_topcover_counter_1960s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264      7014   2.36%       248  FAIL
+结论: FAIL
+[exit 1]
+  region frame_right: 7014 px >30, screen bbox x1216-1536 y1024-1073, cover-frac x0.7600-0.9600 y0.2543-0.3960
+-- 2020s old=4345 new=4360
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4345_topcover_recolor_2020s_tablet.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4360_topcover_counter_2020s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264      6663   2.24%       218  FAIL
+结论: FAIL
+[exit 1]
+  region frame_right: 6663 px >30, screen bbox x1216-1536 y1024-1073, cover-frac x0.7600-0.9600 y0.2543-0.3960
+
+=== tablet · vs current gate baselines (pre-recolor; known baseline debt) ===
+-- 1920s baseline=3578_1920s_gate_tablet.png new=4352
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\3578_1920s_gate_tablet.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4352_topcover_counter_1920s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264     24189   8.14%       230  FAIL
+frame_mid       306272     86713  28.31%       241  FAIL
+frame_right     297264     18348   6.17%       228  FAIL
+结论: FAIL
+[exit 1]
+-- 1930s baseline=1084_1930s_baseline30_tablet_v13b.png new=4354
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\1084_1930s_baseline30_tablet_v13b.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4354_topcover_counter_1930s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264     20887   7.03%       212  FAIL
+frame_mid       306272     81053  26.46%       212  FAIL
+frame_right     297264     24015   8.08%       212  FAIL
+结论: FAIL
+[exit 1]
+-- 1950s baseline=1085_1950s_baseline30_tablet_v13b.png new=4356
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\1085_1950s_baseline30_tablet_v13b.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4356_topcover_counter_1950s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264     37538  12.63%       218  FAIL
+frame_mid       306272     87442  28.55%       214  FAIL
+frame_right     297264     32355  10.88%       215  FAIL
+结论: FAIL
+[exit 1]
+-- 1960s baseline=1086_1960s_baseline30_tablet_v13b.png new=4358
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\1086_1960s_baseline30_tablet_v13b.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4358_topcover_counter_1960s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264     28454   9.57%       204  FAIL
+frame_mid       306272     78215  25.54%       170  FAIL
+frame_right     297264     32063  10.79%       202  FAIL
+结论: FAIL
+[exit 1]
+
+=== phone · A/B static (five machines) ===
+-- 1920s 4362 vs 4363
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4362_topcover_counter_1920s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4363_topcover_counter_1920s_phone_b.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 1930s 4364 vs 4365
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4364_topcover_counter_1930s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4365_topcover_counter_1930s_phone_b.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 1950s 4366 vs 4367
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4366_topcover_counter_1950s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4367_topcover_counter_1950s_phone_b.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 1960s 4368 vs 4369
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4368_topcover_counter_1960s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4369_topcover_counter_1960s_phone_b.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 2020s 4370 vs 4371
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4370_topcover_counter_2020s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4371_topcover_counter_2020s_phone_b.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+
+=== phone · incremental diff vs predecessor batch (4340–4351) ===
+-- 1920s old=4346 new=4362
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4346_topcover_recolor_1920s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4362_topcover_counter_1920s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844     12017   4.87%       255  FAIL
+结论: FAIL
+[exit 1]
+  region frame_right: 12017 px >30, screen bbox x929-1175 y1184-1295, cover-frac x0.7590-0.9600 y0.1278-0.4005
+-- 1930s old=4348 new=4364
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4348_topcover_recolor_1930s_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4364_topcover_counter_1930s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844      9801   3.97%       255  FAIL
+结论: FAIL
+[exit 1]
+  region frame_right: 9801 px >30, screen bbox x929-1174 y1185-1294, cover-frac x0.7590-0.9592 y0.1302-0.3980
+-- 1950s old=4349 new=4366
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4349_topcover_recolor_1950s_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4366_topcover_counter_1950s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844     13542   5.49%       232  FAIL
+结论: FAIL
+[exit 1]
+  region frame_right: 13542 px >30, screen bbox x930-1175 y1184-1294, cover-frac x0.7598-0.9600 y0.1278-0.3980
+-- 1960s old=4350 new=4368
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4350_topcover_recolor_1960s_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4368_topcover_counter_1960s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844     12470   5.05%       248  FAIL
+结论: FAIL
+[exit 1]
+  region frame_right: 12470 px >30, screen bbox x930-1175 y1184-1294, cover-frac x0.7598-0.9600 y0.1278-0.3980
+-- 2020s old=4351 new=4370
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4351_topcover_recolor_2020s_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4370_topcover_counter_2020s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844     11879   4.81%       225  FAIL
+结论: FAIL
+[exit 1]
+  region frame_right: 11879 px >30, screen bbox x930-1175 y1184-1294, cover-frac x0.7598-0.9600 y0.1278-0.3980
+
+=== phone · vs current gate baselines (pre-recolor; known baseline debt) ===
+-- 1920s baseline=3579_1920s_gate_phone.png new=4362
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\3579_1920s_gate_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4362_topcover_counter_1920s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776      2176   0.18%       209  FAIL
+frame_left      246844     30819  12.49%       229  FAIL
+frame_mid       254176    105498  41.51%       237  FAIL
+frame_right     246844     30570  12.38%       229  FAIL
+结论: FAIL
+[exit 1]
+-- 1930s baseline=1017_1930s_baseline30_phone.png new=4364
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\1017_1930s_baseline30_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4364_topcover_counter_1930s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776       921   0.08%       133  FAIL
+frame_left      246844     37391  15.15%       208  FAIL
+frame_mid       254176    112461  44.25%       210  FAIL
+frame_right     246844     46235  18.73%       208  FAIL
+结论: FAIL
+[exit 1]
+-- 1950s baseline=1018_1950s_baseline30_phone.png new=4366
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\1018_1950s_baseline30_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4366_topcover_counter_1950s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776      1170   0.10%       125  FAIL
+frame_left      246844     51760  20.97%       218  FAIL
+frame_mid       254176    128342  50.49%       220  FAIL
+frame_right     246844     54073  21.91%       222  FAIL
+结论: FAIL
+[exit 1]
+-- 1960s baseline=1019_1960s_baseline30_phone.png new=4368
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\1019_1960s_baseline30_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\shots\4368_topcover_counter_1960s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776      1300   0.11%        87  FAIL
+frame_left      246844     46754  18.94%       170  FAIL
+frame_mid       254176    116401  45.80%       191  FAIL
+frame_right     246844     55689  22.56%       176  FAIL
+结论: FAIL
+[exit 1]
+
