@@ -1,0 +1,79 @@
+{
+ "states": [
+  {
+   "dev": "phone",
+   "tag": "before-black",
+   "paper": [
+    168,
+    880,
+    910,
+    1076
+   ],
+   "texts": [
+    {
+     "text": "abc",
+     "bounds": [
+      330,
+      961,
+      748,
+      1032
+     ]
+    }
+   ],
+   "dialLog": ""
+  },
+  {
+   "dev": "phone",
+   "tag": "before-after-blue",
+   "paper": [
+    168,
+    880,
+    910,
+    1076
+   ],
+   "texts": [
+    {
+     "text": "abc",
+     "bounds": [
+      330,
+      961,
+      748,
+      1032
+     ]
+    }
+   ],
+   "dialLog": "12-01 00:03:57.126 41125 41125 I A00100/com.dlzz.carriagereturn/MainScreen: topcover dial -> blue ink=#24407c"
+  },
+  {
+   "dev": "phone",
+   "tag": "before-blue",
+   "paper": [
+    168,
+    810,
+    910,
+    1077
+   ],
+   "texts": [
+    {
+     "text": "abc",
+     "bounds": [
+      330,
+      891,
+      748,
+      962
+     ]
+    },
+    {
+     "text": "def",
+     "bounds": [
+      330,
+      962,
+      748,
+      1033
+     ]
+    }
+   ],
+   "dialLog": ""
+  }
+ ]
+}

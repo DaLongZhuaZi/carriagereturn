@@ -1,0 +1,180 @@
+=== å¢¨è‰²ç³»ç»Ÿæ‰¹ é—¨å›¾ä¸­é—´æ€ï¼ˆæœ¬æ‰¹æ„å»º vs åŸºçº¿ï¼‰ ===
+date: 2026-12-01T00:19:31+08:00
+
+-- tablet-1920s: docs/shots/4364_ink_perline_tablet_1920s_gate.png vs docs/shots/3578_1920s_gate_tablet.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\3578_1920s_gate_tablet.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4364_ink_perline_tablet_1920s_gate.png
+³ß´ç: 1600x2560  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264     24189   8.14%       230  FAIL
+frame_mid       306272     86713  28.31%       241  FAIL
+frame_right     297264     17790   5.98%       228  FAIL
+½áÂÛ: FAIL
+
+-- tablet-1930s: docs/shots/4365_ink_perline_tablet_1930s_gate.png vs docs/shots/1084_1930s_baseline30_tablet_v13b.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\1084_1930s_baseline30_tablet_v13b.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4365_ink_perline_tablet_1930s_gate.png
+³ß´ç: 1600x2560  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264     20887   7.03%       212  FAIL
+frame_mid       306272     81053  26.46%       212  FAIL
+frame_right     297264     24055   8.09%       212  FAIL
+½áÂÛ: FAIL
+
+-- tablet-1950s: docs/shots/4366_ink_perline_tablet_1950s_gate.png vs docs/shots/1085_1950s_baseline30_tablet_v13b.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\1085_1950s_baseline30_tablet_v13b.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4366_ink_perline_tablet_1950s_gate.png
+³ß´ç: 1600x2560  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264     37538  12.63%       218  FAIL
+frame_mid       306272     87442  28.55%       214  FAIL
+frame_right     297264     31650  10.65%       214  FAIL
+½áÂÛ: FAIL
+
+-- tablet-1960s: docs/shots/4367_ink_perline_tablet_1960s_gate.png vs docs/shots/1086_1960s_baseline30_tablet_v13b.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\1086_1960s_baseline30_tablet_v13b.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4367_ink_perline_tablet_1960s_gate.png
+³ß´ç: 1600x2560  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264     28454   9.57%       204  FAIL
+frame_mid       306272     78215  25.54%       170  FAIL
+frame_right     297264     31376  10.55%       202  FAIL
+½áÂÛ: FAIL
+
+-- phone-1920s: docs/shots/4368_ink_perline_phone_1920s_gate.png vs docs/shots/3579_1920s_gate_phone.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\3579_1920s_gate_phone.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4368_ink_perline_phone_1920s_gate.png
+³ß´ç: 1224x2776  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1222776      2176   0.18%       209  FAIL
+frame_left      246844     30819  12.49%       229  FAIL
+frame_mid       254176    105498  41.51%       237  FAIL
+frame_right     246844     29562  11.98%       229  FAIL
+½áÂÛ: FAIL
+
+-- phone-1930s: docs/shots/4369_ink_perline_phone_1930s_gate.png vs docs/shots/1017_1930s_baseline30_phone.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\1017_1930s_baseline30_phone.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4369_ink_perline_phone_1930s_gate.png
+³ß´ç: 1224x2776  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1222776       921   0.08%       133  FAIL
+frame_left      246844     37391  15.15%       208  FAIL
+frame_mid       254176    112461  44.25%       210  FAIL
+frame_right     246844     46365  18.78%       208  FAIL
+½áÂÛ: FAIL
+
+-- phone-1950s: docs/shots/4370_ink_perline_phone_1950s_gate.png vs docs/shots/1018_1950s_baseline30_phone.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\1018_1950s_baseline30_phone.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4370_ink_perline_phone_1950s_gate.png
+³ß´ç: 1224x2776  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1222776      1170   0.10%       125  FAIL
+frame_left      246844     51760  20.97%       218  FAIL
+frame_mid       254176    128342  50.49%       220  FAIL
+frame_right     246844     52911  21.43%       222  FAIL
+½áÂÛ: FAIL
+
+-- phone-1960s: docs/shots/4371_ink_perline_phone_1960s_gate.png vs docs/shots/1019_1960s_baseline30_phone.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\1019_1960s_baseline30_phone.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4371_ink_perline_phone_1960s_gate.png
+³ß´ç: 1224x2776  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1222776      1300   0.11%        87  FAIL
+frame_left      246844     46754  18.94%       170  FAIL
+frame_mid       254176    116401  45.80%       191  FAIL
+frame_right     246844     54786  22.19%       176  FAIL
+½áÂÛ: FAIL
+
+=== æœ¬æ‰¹æ„å»º vs é¡¶ç›–æŒ‰æœºå‹æ¢è‰²æ‰¹å®æ‹ï¼ˆ4340/4342-4344ã€4346/4348-4350ï¼‰ ===
+
+-- tablet-1920s: docs/shots/4364_ink_perline_tablet_1920s_gate.png vs docs/shots/4340_topcover_recolor_1920s_tablet_a.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4340_topcover_recolor_1920s_tablet_a.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4364_ink_perline_tablet_1920s_gate.png
+³ß´ç: 1600x2560  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+½áÂÛ: PASS
+
+-- tablet-1930s: docs/shots/4365_ink_perline_tablet_1930s_gate.png vs docs/shots/4342_topcover_recolor_1930s_tablet.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4342_topcover_recolor_1930s_tablet.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4365_ink_perline_tablet_1930s_gate.png
+³ß´ç: 1600x2560  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+½áÂÛ: PASS
+
+-- tablet-1950s: docs/shots/4366_ink_perline_tablet_1950s_gate.png vs docs/shots/4343_topcover_recolor_1950s_tablet.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4343_topcover_recolor_1950s_tablet.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4366_ink_perline_tablet_1950s_gate.png
+³ß´ç: 1600x2560  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+½áÂÛ: PASS
+
+-- tablet-1960s: docs/shots/4367_ink_perline_tablet_1960s_gate.png vs docs/shots/4344_topcover_recolor_1960s_tablet.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4344_topcover_recolor_1960s_tablet.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4367_ink_perline_tablet_1960s_gate.png
+³ß´ç: 1600x2560  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+½áÂÛ: PASS
+
+-- phone-1920s: docs/shots/4368_ink_perline_phone_1920s_gate.png vs docs/shots/4346_topcover_recolor_1920s_phone_a.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4346_topcover_recolor_1920s_phone_a.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4368_ink_perline_phone_1920s_gate.png
+³ß´ç: 1224x2776  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+½áÂÛ: PASS
+
+-- phone-1930s: docs/shots/4369_ink_perline_phone_1930s_gate.png vs docs/shots/4348_topcover_recolor_1930s_phone.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4348_topcover_recolor_1930s_phone.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4369_ink_perline_phone_1930s_gate.png
+³ß´ç: 1224x2776  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+½áÂÛ: PASS
+
+-- phone-1950s: docs/shots/4370_ink_perline_phone_1950s_gate.png vs docs/shots/4349_topcover_recolor_1950s_phone.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4349_topcover_recolor_1950s_phone.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4370_ink_perline_phone_1950s_gate.png
+³ß´ç: 1224x2776  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+½áÂÛ: PASS
+
+-- phone-1960s: docs/shots/4371_ink_perline_phone_1960s_gate.png vs docs/shots/4350_topcover_recolor_1960s_phone.png
+»ùÏß: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4350_topcover_recolor_1960s_phone.png
+µ±Ç°: D:\HarmonyAPP\carriagereturn\.worktrees\ink-perline\docs\shots\4371_ink_perline_phone_1960s_gate.png
+³ß´ç: 1224x2776  ãĞÖµ: 30  ÅĞ¾İ: ¸÷ÅĞÇø³¬ãĞÖµÏñËØÕ¼±ÈÈ«²¿Îª 0.00% ²ÅÍ¨¹ı
+ÇøÓò                 ÏñËØÊı      ³¬ãĞÏñËØ      Õ¼±È     ×î´óÍ¨µÀ²î  ½á¹û
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+½áÂÛ: PASS

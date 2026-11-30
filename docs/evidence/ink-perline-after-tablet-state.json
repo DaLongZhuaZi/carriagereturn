@@ -1,0 +1,119 @@
+{
+ "states": [
+  {
+   "dev": "tablet",
+   "tag": "after-black",
+   "paper": [
+    245,
+    741,
+    1215,
+    897
+   ],
+   "texts": [
+    {
+     "text": "abc",
+     "bounds": [
+      359,
+      807,
+      1101,
+      875
+     ]
+    }
+   ],
+   "dialLog": ""
+  },
+  {
+   "dev": "tablet",
+   "tag": "after-after-blue",
+   "paper": [
+    245,
+    741,
+    1215,
+    897
+   ],
+   "texts": [
+    {
+     "text": "abc",
+     "bounds": [
+      359,
+      807,
+      1101,
+      875
+     ]
+    }
+   ],
+   "dialLog": "12-01 00:10:21.414 13717 13717 I A00100/com.dlzz.carriagereturn/MainScreen: topcover dial -> blue ink=#24407c"
+  },
+  {
+   "dev": "tablet",
+   "tag": "after-blue",
+   "paper": [
+    245,
+    673,
+    1215,
+    897
+   ],
+   "texts": [
+    {
+     "text": "abc",
+     "bounds": [
+      359,
+      739,
+      1101,
+      807
+     ]
+    },
+    {
+     "text": "def",
+     "bounds": [
+      359,
+      807,
+      1101,
+      875
+     ]
+    }
+   ],
+   "dialLog": ""
+  },
+  {
+   "dev": "tablet",
+   "tag": "after-red",
+   "paper": [
+    245,
+    605,
+    1215,
+    897
+   ],
+   "texts": [
+    {
+     "text": "abc",
+     "bounds": [
+      359,
+      671,
+      1101,
+      739
+     ]
+    },
+    {
+     "text": "def",
+     "bounds": [
+      359,
+      739,
+      1101,
+      807
+     ]
+    },
+    {
+     "text": "ghi",
+     "bounds": [
+      359,
+      807,
+      1101,
+      875
+     ]
+    }
+   ],
+   "dialLog": "12-01 00:11:08.602 13717 13717 I A00100/com.dlzz.carriagereturn/MainScreen: topcover dial -> red ink=#a33327"
+  }
+ ]
+}

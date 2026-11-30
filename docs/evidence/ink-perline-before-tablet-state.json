@@ -1,0 +1,79 @@
+{
+ "states": [
+  {
+   "dev": "tablet",
+   "tag": "before-black",
+   "paper": [
+    245,
+    741,
+    1215,
+    897
+   ],
+   "texts": [
+    {
+     "text": "abc",
+     "bounds": [
+      359,
+      807,
+      1101,
+      875
+     ]
+    }
+   ],
+   "dialLog": ""
+  },
+  {
+   "dev": "tablet",
+   "tag": "before-after-blue",
+   "paper": [
+    245,
+    741,
+    1215,
+    897
+   ],
+   "texts": [
+    {
+     "text": "abc",
+     "bounds": [
+      359,
+      807,
+      1101,
+      875
+     ]
+    }
+   ],
+   "dialLog": "12-01 00:02:45.476 10337 10337 I A00100/com.dlzz.carriagereturn/MainScreen: topcover dial -> blue ink=#24407c"
+  },
+  {
+   "dev": "tablet",
+   "tag": "before-blue",
+   "paper": [
+    245,
+    673,
+    1215,
+    897
+   ],
+   "texts": [
+    {
+     "text": "abc",
+     "bounds": [
+      359,
+      739,
+      1101,
+      807
+     ]
+    },
+    {
+     "text": "def",
+     "bounds": [
+      359,
+      807,
+      1101,
+      875
+     ]
+    }
+   ],
+   "dialLog": ""
+  }
+ ]
+}

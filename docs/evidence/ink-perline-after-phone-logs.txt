@@ -1,0 +1,27 @@
+[device] 2UCUT24724009680
+[fresh] on typing page
+[key] A -> (184, 2318)
+[key] B -> (570, 2458)
+[key] C -> (407, 2458)
+[shot] 4358_ink_perline_phone_black_line.png
+[achievement] dismissed
+[dial] 12-01 00:13:01.300 43174 43174 I A00100/com.dlzz.carriagereturn/MainScreen: topcover dial -> blue ink=#24407c
+[shot] 4359_ink_perline_phone_after_blue_switch.png
+[key] RETURN -> (1114, 2319)
+[return] newline ok 12-01 00:13:15.777 43174 43174 I A00100/com.dlzz.carriagereturn/MainScreen: trigger newline t=1796055195777 tick=0 | 12-01 00:13:16.032 43174 43174 I A00100/com.dlzz.carriagereturn/MainScreen: newlineDone rows=2 paperTop=103.9 line=1 col=0 O=0.0
+[key] D -> (321, 2318)
+[key] E -> (373, 2179)
+[key] F -> (389, 2318)
+[shot] 4360_ink_perline_phone_blue_line.png
+[dial2] 12-01 00:13:44.908 43174 43174 I A00100/com.dlzz.carriagereturn/MainScreen: topcover dial -> red ink=#a33327
+[key] RETURN -> (1114, 2319)
+[return] newline ok 12-01 00:13:51.415 43174 43174 I A00100/com.dlzz.carriagereturn/MainScreen: trigger newline t=1796055231415 tick=1 | 12-01 00:13:51.670 43174 43174 I A00100/com.dlzz.carriagereturn/MainScreen: newlineDone rows=3 paperTop=82.9 line=2 col=0 O=0.0
+[key] G -> (458, 2318)
+[key] swallowed G retry
+[key] G -> (458, 2318)
+[key] H -> (526, 2318)
+[key] I -> (803, 2179)
+[shot] 4361_ink_perline_phone_red_line.png
+[shot] 4362_ink_perline_phone_still_a.png
+[shot] 4363_ink_perline_phone_still_b.png
+[state] ink-perline-after-phone-state.json

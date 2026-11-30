@@ -1,0 +1,64 @@
+{
+ "machines": [
+  {
+   "machine": "1920s",
+   "state": {
+    "dev": "tablet",
+    "tag": "gateafter-1920s",
+    "paper": [
+     315,
+     741,
+     1285,
+     897
+    ],
+    "texts": [],
+    "dialLog": ""
+   }
+  },
+  {
+   "machine": "1930s",
+   "state": {
+    "dev": "tablet",
+    "tag": "gateafter-1930s",
+    "paper": [
+     315,
+     741,
+     1285,
+     897
+    ],
+    "texts": [],
+    "dialLog": ""
+   }
+  },
+  {
+   "machine": "1950s",
+   "state": {
+    "dev": "tablet",
+    "tag": "gateafter-1950s",
+    "paper": [
+     315,
+     741,
+     1285,
+     897
+    ],
+    "texts": [],
+    "dialLog": ""
+   }
+  },
+  {
+   "machine": "1960s",
+   "state": {
+    "dev": "tablet",
+    "tag": "gateafter-1960s",
+    "paper": [
+     315,
+     741,
+     1285,
+     897
+    ],
+    "texts": [],
+    "dialLog": ""
+   }
+  }
+ ]
+}

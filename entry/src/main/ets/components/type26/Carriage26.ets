@@ -14,6 +14,7 @@
  *  - 横尺 700·sx 的绘制保留，但外层 `width('100%')`＋`clip(true)` 裁到机器宽（N2：右缘不再越界）。
  */
 import { MachineKind } from '../../model/DocModel';
+import { PaperRow } from '../../ui/PaperSheet';
 import { PaperPanel26, TriMark26 } from './Parts26';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
@@ -52,14 +53,14 @@ export struct Carriage26 {
   @Prop offsetXVp: number = 0;
 
   // ---- 活纸 ----
-  @Prop lines: string[] = [];
+  /** 逐行数据（文本 + 该行落字时的色带）：纸面墨色按行取 findRibbon。 */
+  @Prop rows: PaperRow[] = [];
   @Prop fontSizeVp: number = 11.9;
   @Prop lineHeightVp: number = 21;
   @Prop marginLVp: number = 25;
   @Prop marginRVp: number = 30;
   @Prop marginTVp: number = 12;
   @Prop fontFamily: string = 'CourierPrime';
-  @Prop textColor: string = '#1a1a1a';
   @Prop cursorXVp: number = 0;
   @Prop cursorYVp: number = 12;
   @Prop scrollYVp: number = 0;
@@ -208,14 +209,13 @@ export struct Carriage26 {
                 widthVp: this.paperWVp,
                 heightVp: this.paperH(),
                 sx: this.sx, sy: this.sy,
-                lines: this.lines,
+                rows: this.rows,
                 fontSizeVp: this.fontSizeVp,
                 lineHeightVp: this.lineHeightVp,
                 marginLVp: this.marginLVp,
                 marginRVp: this.marginRVp,
                 marginTVp: this.marginTVp,
                 fontFamily: this.fontFamily,
-                textColor: this.textColor,
                 cursorXVp: this.cursorXVp,
                 cursorYVp: this.cursorYVp,
                 strikePhase: this.strikePhase,

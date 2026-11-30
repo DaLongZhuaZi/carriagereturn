@@ -1,0 +1,7 @@
+[device] 192.168.5.133:42355
+[fresh] on typing page
+[shot] 4364_ink_perline_tablet_1920s_gate.png
+[shot] 4365_ink_perline_tablet_1930s_gate.png
+[shot] 4366_ink_perline_tablet_1950s_gate.png
+[shot] 4367_ink_perline_tablet_1960s_gate.png
+[state] ink-perline-gateafter-tablet-state.json

@@ -12,8 +12,9 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
  *   → TopCover26（独立文件，2026-11-30 顶盖重构阶段 1 替换旧 Basket26 扇井）→ 功能行／字体牌／候选条 → KeyWell → KeyGrid
  */
 
-import { MachineKind } from '../../model/DocModel';
-import { tierToken } from '../../model/MachineCatalog';
+import { MachineKind, RibbonKind } from '../../model/DocModel';
+import { findRibbon, tierToken } from '../../model/MachineCatalog';
+import { PaperRow } from '../../ui/PaperSheet';
 
 /** §6 y-map（手机 vp，绝对屏幕坐标）。 */
 export const T26_BASE_W: number = 362.7;
@@ -621,6 +622,23 @@ export struct CandStrip26 {
 // ---------------------------------------------------------------------------
 // 纸（活纸：纸纹＋真文字＋落字点；连续纸条，上端被卷曲覆盖）
 // ---------------------------------------------------------------------------
+
+/** 色带枚举归一化：未知值一律按黑色（默认色带），绝不崩。 */
+function ribbonKindOf(value: string): RibbonKind {
+  if (value === RibbonKind.BLUE) {
+    return RibbonKind.BLUE;
+  }
+  if (value === RibbonKind.RED) {
+    return RibbonKind.RED;
+  }
+  return RibbonKind.BLACK;
+}
+
+/** 该行的墨色：按行落字时记下的色带查目录（与 components/PaperSheet.ets 同口径）。 */
+function inkColorOf(row: PaperRow): string {
+  return findRibbon(ribbonKindOf(row.ribbon)).inkColor;
+}
+
 @Component
 export struct PaperPanel26 {
   @Prop leftVp: number = 156;
@@ -629,14 +647,14 @@ export struct PaperPanel26 {
   @Prop heightVp: number = 258.4;
   @Prop sx: number = 1;
   @Prop sy: number = 1;
-  @Prop lines: string[] = [];
+  /** 逐行数据（文本 + 该行落字时的色带）：墨色按行取 findRibbon，不再整纸单色。 */
+  @Prop rows: PaperRow[] = [];
   @Prop fontSizeVp: number = 11.9;
   @Prop lineHeightVp: number = 21;
   @Prop marginLVp: number = 25;
   @Prop marginRVp: number = 30;
   @Prop marginTVp: number = 12;
   @Prop fontFamily: string = 'CourierPrime';
-  @Prop textColor: string = '#1a1a1a';
   @Prop cursorXVp: number = 25;
   @Prop cursorYVp: number = 12;
   /** 整卷上移量（光标行超出可见区时）。 */
@@ -750,18 +768,19 @@ export struct PaperPanel26 {
         .position({ x: 0, y: this.heightVp - 2 * this.sy })
         .hitTestBehavior(HitTestMode.None)
       // 纸面文字（行高 lineHeight，左内缩 marginL，上内缩 marginT；整卷随 typing 上移）
+      // 墨色逐行取该行 ribbon（换色带只影响后续落字，已有行不变）；字体/字号/行高不变。
       Column() {
-        ForEach(this.lines, (line: string, i: number) => {
-          Text(line.length > 0 ? line : ' ')
+        ForEach(this.rows, (row: PaperRow, i: number) => {
+          Text(row.text.length > 0 ? row.text : ' ')
             .fontSize(this.fontSizeVp)
             .fontFamily(this.fontFamily)
-            .fontColor(this.textColor)
+            .fontColor(inkColorOf(row))
             .lineHeight(this.lineHeightVp)
             .width(this.textW())
             .textAlign(TextAlign.Start)
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Clip })
-        }, (line: string, i: number) => i.toString() + ':' + line)
+        }, (row: PaperRow, i: number) => i.toString() + ':' + row.text + ':' + row.ribbon)
       }
       .width(this.textW())
       .alignItems(HorizontalAlign.Start)

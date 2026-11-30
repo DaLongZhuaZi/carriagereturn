@@ -141,6 +141,11 @@ export class DocModel {
     }
     const lineIndex: number = this.cursorPos.line;
     const line: DocLine = this.lines[lineIndex];
+    // 墨色系统批：空行尚无可见落字，允许跟随当前色带——否则「先切拨片、再落第一个字」
+    // 会沿用建行时的旧色带。已有文字的行绝不改色（墨色以行为单位，见 DocLine.ribbon）。
+    if (line.text.length === 0) {
+      line.ribbon = this.meta.ribbon;
+    }
     const offset: number = this.cursorPos.offset;
     line.text = line.text.substring(0, offset) + ch + line.text.substring(offset);
     this.cursorPos = { line: lineIndex, offset: offset + ch.length };

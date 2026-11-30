@@ -1751,7 +1751,7 @@ struct Index {
   /** 计数器显示值：按当前模式取当前文档计数（行数含末尾空行，与纸上行数一致）。 */
   private topCoverCounterValue(): number {
     if (this.topCoverCounterMode === 1) { return this.topCoverWordCount(); }
-    if (this.topCoverCounterMode === 2) { return this.docLineTexts().length; }
+    if (this.topCoverCounterMode === 2) { return this.rows.length; }
     return this.topCoverCharCount();
   }
 
@@ -2991,15 +2991,6 @@ struct Index {
 
 
   /** 当前行文本（供隐藏 Text 实测宽）。 */
-  /** 第 16 批 2A：把 PaperRow[] 转成 Canvas 静态层需要的字符串数组。 */
-  private docLineTexts(): string[] {
-    const out: string[] = [];
-    for (let i = 0; i < this.rows.length; i++) {
-      out.push(this.rows[i].text);
-    }
-    return out;
-  }
-
   private currentLineText(): string {
     const cursor = this.docModel.getCursor();
     const line = this.docModel.getLines()[cursor.line];
@@ -4632,6 +4623,10 @@ struct Index {
       }
       this.docId = list[0].id;
       this.docModel = new DocModel(data);
+      // 墨色系统批：冷启动回填拨片状态（文档上次的色带）。不回填会出现「拨片显示黑、
+      // 后续新行却按 meta.ribbon 落色」的不一致（loadDocument 路径已有同款回填）。
+      this.ribbon = data.meta.ribbon;
+      this.inkColor = findRibbon(data.meta.ribbon).inkColor;
       // 第 12 批 ②：冷启动恢复路径同样要恢复页码（不经过 loadDocument）
       this.sheetNo = data.meta.sheetNo === undefined ? 1 : data.meta.sheetNo;
       this.sheetCount = data.meta.sheetCount === undefined ? 1 : data.meta.sheetCount;
@@ -4951,7 +4946,9 @@ struct Index {
       onPaperPanStart: (): void => { this.onPaperPanStart(); },
       onPaperPanUpdate: (dy: number): void => { this.onPaperPanUpdate(dy); },
       strikePhase: this.strikePhase,
-      lines: this.docLineTexts(),
+      // 墨色系统批：纸面按行带色——rows 每行含该行落字时的 ribbon，PaperPanel26 逐行 findRibbon 取色；
+      // 不再传单色 textColor（换色带只影响后续落字，已有行不变）。
+      rows: this.rows,
       fontSizeVp: this.fontSizeVp,
       lineHeightVp: this.lineHeightVp,
       // 批 62（任务 4）：自定义边距接上——未自定义时用现行等效默认值（左25/右30/上31），外观不变
@@ -4960,7 +4957,6 @@ struct Index {
       marginRVp: this.customMarginH > 0 ? this.customMarginH : 30,
       marginTVp: (this.customMarginT > 0 ? this.customMarginT : 31) * this.yk(),
       fontFamily: this.genericFamilyFor(this.fontFamily),   // 批 54：字体条切换即改变纸面渲染
-      textColor: this.inkColor,
       cursorXVp: this.cursorXVp26(),
       cursorYVp: this.paperCursorY26(),
       scrollYVp: this.paperScroll26(),

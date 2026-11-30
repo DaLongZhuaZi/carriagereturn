@@ -1,0 +1,119 @@
+{
+ "states": [
+  {
+   "dev": "phone",
+   "tag": "after-black",
+   "paper": [
+    168,
+    880,
+    910,
+    1076
+   ],
+   "texts": [
+    {
+     "text": "abc",
+     "bounds": [
+      330,
+      961,
+      748,
+      1032
+     ]
+    }
+   ],
+   "dialLog": ""
+  },
+  {
+   "dev": "phone",
+   "tag": "after-after-blue",
+   "paper": [
+    168,
+    880,
+    910,
+    1076
+   ],
+   "texts": [
+    {
+     "text": "abc",
+     "bounds": [
+      330,
+      961,
+      748,
+      1032
+     ]
+    }
+   ],
+   "dialLog": "12-01 00:13:01.300 43174 43174 I A00100/com.dlzz.carriagereturn/MainScreen: topcover dial -> blue ink=#24407c"
+  },
+  {
+   "dev": "phone",
+   "tag": "after-blue",
+   "paper": [
+    168,
+    810,
+    910,
+    1077
+   ],
+   "texts": [
+    {
+     "text": "abc",
+     "bounds": [
+      330,
+      891,
+      748,
+      962
+     ]
+    },
+    {
+     "text": "def",
+     "bounds": [
+      330,
+      962,
+      748,
+      1033
+     ]
+    }
+   ],
+   "dialLog": ""
+  },
+  {
+   "dev": "phone",
+   "tag": "after-red",
+   "paper": [
+    168,
+    739,
+    910,
+    1076
+   ],
+   "texts": [
+    {
+     "text": "abc",
+     "bounds": [
+      330,
+      820,
+      748,
+      891
+     ]
+    },
+    {
+     "text": "def",
+     "bounds": [
+      330,
+      891,
+      748,
+      962
+     ]
+    },
+    {
+     "text": "ghi",
+     "bounds": [
+      330,
+      962,
+      748,
+      1033
+     ]
+    }
+   ],
+   "dialLog": "12-01 00:13:44.908 43174 43174 I A00100/com.dlzz.carriagereturn/MainScreen: topcover dial -> red ink=#a33327"
+  }
+ ]
+}

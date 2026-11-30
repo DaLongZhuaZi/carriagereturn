@@ -1,0 +1,16 @@
+[device] 192.168.5.133:42355
+[fresh] on typing page
+[key] A -> (240, 2017)
+[key] B -> (746, 2200)
+[key] C -> (532, 2200)
+[shot] ink-perline-before-tablet-3893-black.png
+[achievement] dismissed
+[dial] 12-01 00:02:45.476 10337 10337 I A00100/com.dlzz.carriagereturn/MainScreen: topcover dial -> blue ink=#24407c
+[shot] ink-perline-before-tablet-3894-after-blue.png
+[key] RETURN -> (1456, 2017)
+[return] newline ok 12-01 00:03:00.696 10337 10337 I A00100/com.dlzz.carriagereturn/MainScreen: trigger newline t=1796054580696 tick=0 | 12-01 00:03:00.951 10337 10337 I A00100/com.dlzz.carriagereturn/MainScreen: newlineDone rows=2 paperTop=267.0 line=1 col=0 O=0.0
+[key] D -> (419, 2017)
+[key] E -> (487, 1835)
+[key] F -> (509, 2017)
+[shot] ink-perline-before-tablet-3895-blue.png
+[state] ink-perline-before-tablet-state.json
