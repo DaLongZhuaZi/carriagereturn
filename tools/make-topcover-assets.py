@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """make-topcover-assets.py — procedural PNG generator for TopCover26 (stage 1 assets).
 
-Generates the 20 top-cover assets defined in design-draft.md §2.1 / §3.1a:
+Generates the 18 top-cover assets defined in design-draft.md §2.1 / §3.1a:
   topcover-panel-<machine>-v1(-wide).png   5 machines x 2 formats = 10
-  topcover-fork-v1(-wide).png              V fork, transparent
   topcover-dial-v1(-wide).png              ribbon dial slot base
   topcover-odometer-v1(-wide).png          4-digit odometer frame
   topcover-nameplate-v1(-wide).png         brushed nameplate base
   topcover-wheel-v1(-wide).png             knurled wheel (function-row canvas)
+
+(V fork asset retired 2026-11-30 by user order; the fork is no longer rendered.)
 
 Geometry is fraction-of-slot per the draft (D4/D8 revisions applied):
   slot canvas 2x: phone 2448x813 (slot ratio 3.010), wide 3200x692 (ratio 4.624)
@@ -15,16 +16,15 @@ Geometry is fraction-of-slot per the draft (D4/D8 revisions applied):
         shadow offsetY 0.5% H / radius 1.5% H
   groove x22.5%/y5%/w55%/h42% H (half-ellipse bowl, inner shadow baked in; D10 widened)
   screws d=2.5% W at x 7%/93%, y 71%
-  fork half-angle 25 deg, arm width 1.5% W, hub radius 1.6% W
   dial x8%/y15%/w5%/h35%; odometer x76%/y13%/w17%/h27%;
   nameplate x36%/y48%/w28%/h37%
   wheel: function-row canvas (machineW x 67vp at 2x), wheel w 4.5% W,
         centred in the 6% W slot (x 0.75% W)
 
 Layering assumption (for the stage-1 shell worker): the panel PNG carries the
-groove interior painted dark; the code-drawn ribbon is drawn OVER the panel
-inside the groove and must be clipped to the groove arch by the code; the
-fork PNG sits on top of the ribbon.
+groove interior painted dark; the code-drawn fixed red line sits on the panel at
+the nameplate's silver top edge (y = 0.48H, retired fork batch) and is not clipped
+by the groove arch.
 
 Method: geometry + gradients + brushed-metal noise in numpy/PIL, rendered at
 2x supersample then downscaled (anti-aliased). No image generation is used:
@@ -308,83 +308,6 @@ def render_panel(fmt, machine):
     return img
 
 
-# ---------------------------------------------------------------- fork
-def render_fork(fmt):
-    W, H = FORMATS[fmt]
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sw, sh = W * SS, H * SS
-    lay = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-
-    cx = W * 0.50 * SS
-    y0 = 0.05 * H * SS
-    hub_y = (0.05 + 0.80 * 0.42) * H * SS
-    half = math.radians(25)
-    arm_w = 0.015 * W * SS
-    hub_r = 0.016 * W * SS
-    rise = hub_y - y0
-    spread = math.tan(half) * rise
-    # tip (incl. the round outline cap) must end exactly at the groove top edge
-    tip_cap = arm_w / 2 + 2 * SS
-    arm_len = (rise - tip_cap) / math.cos(half)
-
-    def arm(sign):
-        ux, uy = sign * math.sin(half), -math.cos(half)
-        px_, py_ = -uy, ux  # perpendicular
-        hx, hy = cx, hub_y
-        tx, ty = hx + ux * arm_len, hy + uy * arm_len
-        hw = arm_w / 2
-        # dark outline (slightly wider)
-        ow = hw + 2 * SS
-        d.polygon([(hx + px_ * ow, hy + py_ * ow), (tx + px_ * ow, ty + py_ * ow),
-                   (tx - px_ * ow, ty - py_ * ow), (hx - px_ * ow, hy - py_ * ow)],
-                  fill=(28, 30, 33, 255))
-        d.ellipse([tx - ow, ty - ow, tx + ow, ty + ow], fill=(28, 30, 33, 255))
-        # steel body
-        d.polygon([(hx + px_ * hw, hy + py_ * hw), (tx + px_ * hw, ty + py_ * hw),
-                   (tx - px_ * hw, ty - py_ * hw), (hx - px_ * hw, hy - py_ * hw)],
-                  fill=(178, 183, 189, 255))
-        d.ellipse([tx - hw, ty - hw, tx + hw, ty + hw], fill=(178, 183, 189, 255))
-        # centre highlight stripe (offset toward the light, upper-left side)
-        iw = hw * 0.34
-        ox, oy = -px_ * hw * 0.30, -py_ * hw * 0.30
-        d.polygon([(hx + ox + px_ * iw, hy + oy + py_ * iw),
-                   (tx + ox + px_ * iw, ty + oy + py_ * iw),
-                   (tx + ox - px_ * iw, ty + oy - py_ * iw),
-                   (hx + ox - px_ * iw, hy + oy - py_ * iw)],
-                  fill=(232, 236, 240, 255))
-
-    arm(-1)
-    arm(1)
-
-    # hub: radial steel disc
-    hr = int(hub_r)
-    yy, xx = np.mgrid[-hr:hr + 1, -hr:hr + 1]
-    rr = np.sqrt(xx ** 2 + yy ** 2) / max(1, hr)
-    inside = rr <= 1.0
-    # light from top-left
-    light = np.clip(1.0 - rr * 0.9 - (xx + yy) / (2 * hr) * 0.35, 0.25, 1.0)
-    hub = np.zeros((2 * hr + 1, 2 * hr + 1, 4), dtype=np.uint8)
-    base_c = np.array([150, 155, 161], dtype=np.float64)
-    hi_c = np.array([228, 232, 236], dtype=np.float64)
-    col = base_c[None, None, :] * (1 - light[:, :, None]) + hi_c[None, None, :] * light[:, :, None]
-    hub[:, :, :3] = np.clip(col, 0, 255).astype(np.uint8)
-    hub[:, :, 3] = np.where(inside, 255, 0).astype(np.uint8)
-    hub_img = Image.fromarray(hub, "RGBA")
-    lay.alpha_composite(hub_img, (int(cx) - hr, int(hub_y) - hr))
-    d = ImageDraw.Draw(lay)
-    d.ellipse([cx - hub_r, hub_y - hub_r, cx + hub_r, hub_y + hub_r],
-              outline=(30, 32, 35, 255), width=2 * SS)
-    # two tiny hub screws
-    for sgn in (-1, 1):
-        sx = cx + sgn * hub_r * 0.42
-        sy = hub_y + hub_r * 0.30
-        draw_screw(lay, sx, sy, hub_r * 0.16, slot_angle=20 if sgn > 0 else -60)
-
-    img = lay.resize((W, H), Image.LANCZOS)
-    return img
-
-
 # ---------------------------------------------------------------- dial slot base
 def render_dial(fmt):
     W, H = FORMATS[fmt]
@@ -556,8 +479,6 @@ for m in MACHINES:
         JOBS[f"panel-{m}-{fmt}"] = make
 
 for fmt, suffix in (("phone", ""), ("wide", "-wide")):
-    JOBS[f"fork-{fmt}"] = (lambda fmt=fmt, suffix=suffix:
-                           (render_fork(fmt), f"topcover-fork-v1{suffix}.png"))
     JOBS[f"dial-{fmt}"] = (lambda fmt=fmt, suffix=suffix:
                            (render_dial(fmt), f"topcover-dial-v1{suffix}.png"))
     JOBS[f"odometer-{fmt}"] = (lambda fmt=fmt, suffix=suffix:
@@ -570,7 +491,7 @@ for fmt, suffix in (("phone", ""), ("wide", "-wide")):
 STAGE1 = ["panel-2020s-phone", "panel-2020s-wide", "panel-1920s-phone", "panel-1920s-wide"]
 STAGE2 = ["panel-1930s-phone", "panel-1930s-wide", "panel-1950s-phone",
           "panel-1950s-wide", "panel-1960s-phone", "panel-1960s-wide"]
-STAGE3 = ["fork-phone", "fork-wide", "dial-phone", "dial-wide",
+STAGE3 = ["dial-phone", "dial-wide",
           "odometer-phone", "odometer-wide", "nameplate-phone", "nameplate-wide",
           "wheel-phone", "wheel-wide"]
 
@@ -623,9 +544,6 @@ def check_all():
         "topcover-panel-1960s-v1.png": [
             ("panel-centre", 0.50, 0.80), ("groove-interior", 0.50, 0.20),
             ("groove-wide-left", 0.25, 0.10), ("groove-wide-right", 0.75, 0.10)],
-        "topcover-fork-v1.png": [
-            ("hub", 0.50, 0.386), ("arm-left", 0.471, 0.20),
-            ("outside", 0.10, 0.50)],
         "topcover-dial-v1.png": [
             ("frame", 0.088, 0.30), ("channel", 0.105, 0.32),
             ("outside", 0.50, 0.50)],

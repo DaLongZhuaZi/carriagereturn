@@ -8,8 +8,13 @@
  *
  * 优化批（凹槽 55%）：
  *  - 凹槽中心 50%W、半宽 27.5%W（x 22.5%–77.5%），面板资产 render_panel() 的 grx 同源；
- *  - 色带按放大后的拱形裁剪；V 叉 x 由 Index 按新钳制区间传入；
+ *  - 色带按放大后的拱形裁剪（去 V 叉批起改为固定红细线，见下）；
  *  - 拨片点按循环 / 拖拽吸附、计数器点按切模式 + 80ms 滚动、滚花轮拖动跟滚 + 每格 ±5 音量。
+ *
+ * 去 V 叉批（2026-11-30，用户令）：
+ *  - 删 V 型叉（原 RibbonVibrator26）与叉 PNG、叉钳制、forkLift 记录；本批不做任何叉联动；
+ *  - 红细线固定不动（不绑动画/手势），上沿 y = 铭牌银色上边线 y（PLATE_Y_FRAC = 0.48H）；
+ *  - 凹槽由面板 PNG 烘焙，删叉后槽内保持纯面板底留白，不补画任何东西。
  *
  * 资产 → vp 映射（与 tools/make-topcover-assets.py 同源）：
  *  - 除滚花轮外，全部资产是**整槽画布**（手机 2448×813、平板 3200×692），
@@ -19,7 +24,6 @@
  *
  * 坐标系：全部用槽位局部 vp（左上为原点），由 Index 传 machineW × basketH。
  */
-import { EllipseShape } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { MachineKind } from '../../model/DocModel';
 
@@ -34,37 +38,15 @@ const TOP_COVER_NAMEPLATE_YEAR: string = '/ 1980 /';
 const CANVAS_ASPECT_PHONE: number = 2448 / 813;
 const CANVAS_ASPECT_WIDE: number = 3200 / 692;
 
-/** 面板/凹槽分数（render_panel 同源；D10：中心 50%、rx 27.5% ⇒ x 22.5%–77.5%）。 */
-const GROOVE_CX_FRAC: number = 0.50;
-const GROOVE_RX_FRAC: number = 0.275;
-const GROOVE_TOP_FRAC: number = 0.05;
-const GROOVE_RY_FRAC: number = 0.42;
-
-/** 色带段（§3.1a）：宽 346.7·sx、上黑 4 + 下红 4；顶＝盖板顶沿 + 2vp。 */
-const RIBBON_W_BASE: number = 346.7;
-const RIBBON_HALF_H: number = 4;
-const RIBBON_TOP_OFF: number = 2;
-
-/** V 叉（render_fork 同源）：半角 25°、臂半宽 0.75%W、枢轴毂高 0.336H。 */
-const FORK_RISE_FRAC: number = 0.80 * 0.42;
-const FORK_ARM_HALF_FRAC: number = 0.0075;
-/** 叉描边余量（0.2%W，钳制时留的安全边）。 */
-const FORK_OUTLINE_FRAC: number = 0.002;
-
 /**
- * V 叉挑起的记录值（vp）——本批只记录，不接动画。
- * 后续叉联动批：translateY = −strikePhase × lift，红档 lift 加 0.5vp（§3.1 / Q5）。
+ * 红细线（去 V 叉批）：宽 346.7·sx（与旧色带段同宽）、高 4vp、水平居中；
+ * 上沿 y = 铭牌银色上边线 y（PLATE_Y_FRAC = 0.48H），固定不动、不绑动画/手势。
  */
-export const TOPCOVER_LIFT_BASE_VP: number = 3.5;
-export const TOPCOVER_LIFT_RED_BONUS_VP: number = 0.5;
+const RED_LINE_W_BASE: number = 346.7;
+const RED_LINE_H: number = 4;
 
 /** 拨片档位：0=BLACK / 1=BLUE / 2=RED（自上而下，与 RIBBONS 同序）。 */
 export const RIBBON_STOPS: number = 3;
-
-/** 红档挑起更高（+0.5vp）；索引 2 = RED。 */
-export function forkLiftVpForRibbon(index: number): number {
-  return index === 2 ? TOPCOVER_LIFT_BASE_VP + TOPCOVER_LIFT_RED_BONUS_VP : TOPCOVER_LIFT_BASE_VP;
-}
 
 /** 拨片滑槽（§3.1a）：x8% y15% w5% h35%。 */
 const DIAL_X_FRAC: number = 0.08;
@@ -120,7 +102,7 @@ function machineSlug(m: MachineKind): string {
 }
 
 /**
- * 顶盖根组件：面板 PNG + 色带/V 叉 + 拨片 + 铭牌 + 计数器。
+ * 顶盖根组件：面板 PNG + 固定红细线 + 拨片 + 铭牌 + 计数器。
  * 根层 HitTestMode.Transparent：空白处不挡命中，拨片/计数器各自可点可拖。
  */
 @Component
@@ -132,11 +114,6 @@ export struct TopCover26 {
   @Prop heightVp: number = 120.5;
   @Prop sx: number = 1;
   @Prop sy: number = 1;
-  /**
-   * Q9 分支 A：V 叉 x（槽位局部坐标，vp，已由 Index 钳制在凹槽内）。
-   * ≤0 时回落槽位中心（正常路径不会出现）。
-   */
-  @Prop forkXVp: number = 0;
   /** 当前色带档位：0=BLACK / 1=BLUE / 2=RED。 */
   @Prop ribbonIndex: number = 0;
   /** 计数器显示值（Index 按当前模式算好的当前文档计数）。 */
@@ -148,9 +125,9 @@ export struct TopCover26 {
 
   aboutToAppear(): void {
     hilog.info(DOMAIN, TAG,
-      'cover geom W=%{public}s H=%{public}s wide=%{public}d panel=%{public}s forkX=%{public}s ribbon=%{public}d count=%{public}d',
+      'cover geom W=%{public}s H=%{public}s wide=%{public}d panel=%{public}s ribbon=%{public}d count=%{public}d',
       this.widthVp.toFixed(1), this.heightVp.toFixed(1), this.wide() ? 1 : 0,
-      this.panelRawfile(), this.forkXVp.toFixed(2), this.ribbonIndex, this.counterValue);
+      this.panelRawfile(), this.ribbonIndex, this.counterValue);
   }
 
   private wide(): boolean {
@@ -162,17 +139,29 @@ export struct TopCover26 {
     return 'ui-parts/topcover-panel-' + machineSlug(this.machine) + '-v1' + suffix + '.png';
   }
 
+  private redLineW(): number {
+    return RED_LINE_W_BASE * this.sx;
+  }
+
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
       // 1) 盖板：PNG 自带镀铬边、内阴影、凹槽内底、左右螺丝与外投影
       Image($rawfile(this.panelRawfile()))
         .width('100%').height('100%').objectFit(ImageFit.Fill)
         .hitTestBehavior(HitTestMode.None)
-      // 2) 色带段 + V 叉（叉压在色带与盖面之上）
-      RibbonVibrator26({
-        widthVp: this.widthVp, heightVp: this.heightVp, sx: this.sx, sy: this.sy,
-        forkXVp: this.forkXVp,
-      })
+      // 2) 固定红细线（去 V 叉批）：静态装饰，上沿对齐铭牌银色上边线 y；
+      //    渲染在铭牌之前 ⇒ 铭牌银边压住线中段，两侧与铭牌上边线同高相接。
+      Column()
+        .width(this.redLineW()).height(RED_LINE_H)
+        .linearGradient({
+          direction: GradientDirection.Bottom,
+          colors: [['#8f1f1c', 0.0], ['#d23a33', 0.63], ['#a33327', 1.0]],
+        })
+        .position({
+          x: (this.widthVp - this.redLineW()) / 2,
+          y: PLATE_Y_FRAC * this.heightVp,
+        })
+        .hitTestBehavior(HitTestMode.None)
       // 3) 色带拨片滑槽（PNG 底 + 代码滑块/三色指示点；点按循环、拖拽吸附）
       RibbonDial26({
         widthVp: this.widthVp, heightVp: this.heightVp, sx: this.sx, sy: this.sy,
@@ -192,87 +181,6 @@ export struct TopCover26 {
     }
     .width(this.widthVp).height(this.heightVp)
     .hitTestBehavior(HitTestMode.Transparent)
-  }
-}
-
-/**
- * 中央半圆凹槽：代码色带段（按凹槽拱形裁剪）+ V 型色带叉。
- * 叉只做 translateX（Q9 分支 A）；挑起留给叉联动批（记录值见 forkLiftVpForRibbon）。
- */
-@Component
-export struct RibbonVibrator26 {
-  @Prop widthVp: number = 362.7;
-  @Prop heightVp: number = 120.5;
-  @Prop sx: number = 1;
-  @Prop sy: number = 1;
-  @Prop forkXVp: number = 0;
-
-  private grooveLeft(): number {
-    return (GROOVE_CX_FRAC - GROOVE_RX_FRAC) * this.widthVp;
-  }
-
-  private grooveW(): number {
-    return GROOVE_RX_FRAC * 2 * this.widthVp;
-  }
-
-  private grooveTop(): number {
-    return GROOVE_TOP_FRAC * this.heightVp;
-  }
-
-  private grooveRy(): number {
-    return GROOVE_RY_FRAC * this.heightVp;
-  }
-
-  private bandW(): number {
-    return RIBBON_W_BASE * this.sx;
-  }
-
-  /** 裁剪带高：色带顶偏移 2 + 色带 8 = 10vp。 */
-  private clipH(): number {
-    return RIBBON_TOP_OFF + RIBBON_HALF_H * 2;
-  }
-
-  private forkX(): number {
-    return this.forkXVp > 0 ? this.forkXVp : this.widthVp * GROOVE_CX_FRAC;
-  }
-
-  private forkRawfile(): string {
-    return isWideSlot(this.widthVp, this.heightVp)
-      ? 'ui-parts/topcover-fork-v1-wide.png'
-      : 'ui-parts/topcover-fork-v1.png';
-  }
-
-  build() {
-    Stack({ alignContent: Alignment.TopStart }) {
-      // 色带段：面板之上、凹槽拱形裁剪之内（上黑 4vp + 下红 4vp，中缝压暗）
-      Stack({ alignContent: Alignment.TopStart }) {
-        Column()
-          .width(this.bandW()).height(RIBBON_HALF_H * 2)
-          .linearGradient({
-            direction: GradientDirection.Bottom,
-            colors: [['#1f1f21', 0.0], ['#0d0d0f', 0.48], ['#8f1f1c', 0.52],
-              ['#d23a33', 0.82], ['#a33327', 1.0]],
-          })
-          .position({
-            x: (this.widthVp - this.bandW()) / 2 - this.grooveLeft(),
-            y: RIBBON_TOP_OFF,
-          })
-          .hitTestBehavior(HitTestMode.None)
-      }
-      .width(this.grooveW()).height(this.clipH())
-      .position({ x: this.grooveLeft(), y: this.grooveTop() })
-      .clipShape(new EllipseShape({ width: this.grooveW(), height: this.grooveRy() * 2 })
-        .position({ x: 0, y: -this.grooveRy() }))
-      .hitTestBehavior(HitTestMode.None)
-
-      // V 型叉：整槽画布（叉以 50%W 绘制），translateX 跟击打点（已钳制在凹槽内）
-      Image($rawfile(this.forkRawfile()))
-        .width(this.widthVp).height(this.heightVp).objectFit(ImageFit.Fill)
-        .translate({ x: this.forkX() - this.widthVp * GROOVE_CX_FRAC })
-        .hitTestBehavior(HitTestMode.None)
-    }
-    .width(this.widthVp).height(this.heightVp)
-    .hitTestBehavior(HitTestMode.None)
   }
 }
 

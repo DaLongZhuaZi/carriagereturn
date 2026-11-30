@@ -1,0 +1,15 @@
+==== removefork shots tablet base=4318
+[shot] 4318 topcover_removefork_empty
+[bounds empty] basket=(0, 936, 1600, 1282) wheel=(324, 1282, 420, 1441)
+[shot] 4319 topcover_removefork_gate_a
+[bounds gate_a] basket=(0, 936, 1600, 1282) wheel=(324, 1282, 420, 1441)
+[shot] 4320 topcover_removefork_gate_b
+[bounds gate_b] basket=(0, 936, 1600, 1282) wheel=(324, 1282, 420, 1441)
+[calm] dismiss achievement dialog at (800, 1381)
+[lines] dumped rows 10 (visual)
+[shot] 4321 topcover_removefork_10lines
+[bounds lines10] basket=(0, 936, 1600, 1282) wheel=(324, 1282, 420, 1441)
+[state] D:\HarmonyAPP\carriagereturn\.worktrees\topcover-remove-fork\docs\evidence\audit\topcover-removefork-tablet-state.json
+
+--- hilog TopCover26/topcover ---
+11-30 19:44:15.788 18120 18120 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=673.7 H=145.7 wide=1 panel=ui-parts/topcover-panel-1920s-v1-wide.png ribbon=0 count=0

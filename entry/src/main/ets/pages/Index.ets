@@ -90,7 +90,7 @@ import { KeyWell } from '../components/KeyWell';
 import { TopZone26, Lid26, FunctionCaps26, FontPlate26, CandStrip26, TopDeck26, TriMark26 } from '../components/type26/Parts26';
 import { Carriage26 } from '../components/type26/Carriage26';
 import { PullChain26 } from '../components/type26/PullChain26';
-import { TopCover26, KnurlWheel26, forkLiftVpForRibbon } from '../components/type26/TopCover26';
+import { TopCover26, KnurlWheel26 } from '../components/type26/TopCover26';
 
 // §14：拨杆暂留 Index（几何已由 Blueprint 提供）
 import { MachineBlueprint } from '../machines/BlueprintTypes';
@@ -127,8 +127,6 @@ const KEYBAND_ASPECT: number = 2048 / 975;
 // 第 5 批回批 F7：折叠带比值（1920s/1950s/1960s 折叠带 2048×853；1930s 复用手机带 2.101，设计稿 §2.5）
 const KEYBAND_ASPECT_FOLD: number = 2048 / 853;
 const CARRIAGE_STRIP_ASPECT: number = 2048 / 287;
-/** 顶盖重构 阶段 1：V 叉半角 25° 的正切（叉臂展钳制用，与 TopCover26.ets 同源）。 */
-const TOPCOVER_FORK_TAN25: number = Math.tan(25 * Math.PI / 180);
 const GROW_DURATION_MS: number = 60; // 硬曲线：纸移动 50–70ms，写死
 const BELL_REMAINING: number = 8;
 /** 换纸计时打点开关（第 0 批；第 9 批 F12 起默认 true＝随正常构建开启；只写 hilog，不写 prefs、不上传；排查完也不回滚）。 */
@@ -1676,28 +1674,6 @@ struct Index {
     });
   }
 
-  /**
-   * 顶盖重构（Q9 分支 A）：V 叉 x（字篮槽局部坐标，vp）——跟击打点、钳制在凹槽内。
-   *
-   * 与 Carriage26.strikeX() 同源：paperLeft + marginL + cursorXVp26() + carriageOffsetVp；
-   * marginL 必须与 stagePaper 传给 Carriage26 的值一致（customMarginH > 0 ? customMarginH : 25，
-   * letter 纸实测 48，D1）。叉半宽按资产真实臂展：tan(25°)·0.336H + 臂半宽 0.75%W + 描边余量 0.2%W；
-   * 凹槽按资产几何（D10：中心 50%W、rx 27.5%W ⇒ x 22.5%–77.5%，见 TopCover26.ets）。
-   */
-  private topCoverForkXVp(): number {
-    const w: number = this.machineWidth26();
-    const h: number = this.stageLayout26().basketH;
-    const marginL: number = this.customMarginH > 0 ? this.customMarginH : 25;
-    const strike: number = (w - this.paperPanelWidthVp()) / 2 + marginL
-      + this.cursorXVp26() + this.carriageOffsetVp;
-    const half: number = TOPCOVER_FORK_TAN25 * (0.80 * 0.42 * h) + 0.0095 * w;
-    const lo: number = 0.225 * w + half;
-    const hi: number = 0.775 * w - half;
-    if (strike < lo) { return lo; }
-    if (strike > hi) { return hi; }
-    return strike;
-  }
-
   // ---------------------------------------------------------------- 顶盖三件接线
 
   /** 当前色带档位索引（0=BLACK / 1=BLUE / 2=RED）。 */
@@ -1714,8 +1690,8 @@ struct Index {
     this.applyRibbon(kind, true);
     this.audioService.playChainClick();
     this.audioService.vibrate();
-    hilog.info(DOMAIN, TAG, 'topcover dial -> %{public}s ink=%{public}s lift=%{public}s',
-      kind as string, this.inkColor, forkLiftVpForRibbon(index).toFixed(2));
+    hilog.info(DOMAIN, TAG, 'topcover dial -> %{public}s ink=%{public}s',
+      kind as string, this.inkColor);
   }
 
   private isCoverSpace(ch: string): boolean {
@@ -5006,8 +4982,8 @@ struct Index {
   }
 
   /**
-   * basketZone 槽位：TopCover26（2026-11-30 顶盖重构；优化批接三件）。
-   * 槽位宽＝machineW、高＝basketH（StageLayout 同源）；V 叉 x 按 Q9 分支 A 跟击打点。
+   * basketZone 槽位：TopCover26（2026-11-30 顶盖重构；优化批接三件；去 V 叉批删叉）。
+   * 槽位宽＝machineW、高＝basketH（StageLayout 同源）。
    * dump id 沿用 `p26_basket`（Stage26 槽位名未变，既有取证脚本口径不变）。
    */
   @Builder
@@ -5017,7 +4993,6 @@ struct Index {
       widthVp: this.machineWidth26(),
       heightVp: this.stageLayout26().basketH,
       sx: this.xk(), sy: this.yk(),
-      forkXVp: this.topCoverForkXVp(),
       ribbonIndex: this.topCoverRibbonIndex(),
       counterValue: this.topCoverCounterValue(),
       onRibbonChange: (index: number): void => { this.onTopCoverRibbon(index); },

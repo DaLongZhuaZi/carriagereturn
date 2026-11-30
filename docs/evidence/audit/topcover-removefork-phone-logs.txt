@@ -1,0 +1,15 @@
+==== removefork shots phone base=4322
+[shot] 4322 topcover_removefork_empty
+[bounds empty] basket=(0, 1132, 1224, 1539) wheel=(248, 1538, 321, 1764)
+[shot] 4323 topcover_removefork_gate_a
+[bounds gate_a] basket=(0, 1132, 1224, 1539) wheel=(248, 1538, 321, 1764)
+[shot] 4324 topcover_removefork_gate_b
+[bounds gate_b] basket=(0, 1132, 1224, 1539) wheel=(248, 1538, 321, 1764)
+[calm] dismiss achievement dialog at (612, 1532)
+[lines] dumped rows 10 (visual)
+[shot] 4325 topcover_removefork_10lines
+[bounds lines10] basket=(0, 1132, 1224, 1539) wheel=(248, 1538, 321, 1764)
+[state] D:\HarmonyAPP\carriagereturn\.worktrees\topcover-remove-fork\docs\evidence\audit\topcover-removefork-phone-state.json
+
+--- hilog TopCover26/topcover ---
+11-30 19:50:02.629 43090 43090 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-parts/topcover-panel-1920s-v1.png ribbon=0 count=0
