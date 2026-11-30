@@ -160,3 +160,14 @@
 - **179 tests / 170 pass / 9 fail**，与基线完全一致、**零新增**；
 - 9 个失败项与既有基线逐条同名：arch-single-drive-p20、字号范围、生效字号、CustomizePage、
   frame-clock-p17、gpu-crash-fix、guide-keys anchorId、knob-static、stats-static 每日目标。
+
+---
+
+## 阶段 4：自验、REPORT 与推送
+
+- 自验齐套：构建 BUILD SUCCESSFUL（HAP 140,036,726 B）、双机安装冷启、实拍 4352–4371、
+  像素 130/0、门图 A/B 10 对 0.00%、增量定位仅计数器足迹、单测 179/170/9；
+  分支 diff 仅 `TopCover26.ets`（+14/−2）＋证据/截图/工具，无 `.bak`、无构建产物。
+- REPORT：`docs/evidence/audit/topcover-counter-right-REPORT.md`。
+- 推送：`topcover/counter-move-right` → 远端 HEAD 回执见 REPORT §10（gh api 核对）。
+- 不合 main，等 Kit 复核。
