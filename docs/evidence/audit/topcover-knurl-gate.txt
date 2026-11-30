@@ -1,0 +1,360 @@
+=== tablet · A/B static (five machines) ===
+-- 1920s 4390 vs 4391
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4390_topcover_knurl_1920s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4391_topcover_knurl_1920s_tablet_b.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 1930s 4392 vs 4393
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4392_topcover_knurl_1930s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4393_topcover_knurl_1930s_tablet_b.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 1950s 4394 vs 4395
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4394_topcover_knurl_1950s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4395_topcover_knurl_1950s_tablet_b.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 1960s 4396 vs 4397
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4396_topcover_knurl_1960s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4397_topcover_knurl_1960s_tablet_b.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 2020s 4398 vs 4399
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4398_topcover_knurl_2020s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4399_topcover_knurl_2020s_tablet_b.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+
+=== tablet · incremental region values vs predecessor batch ===
+-- 1920s old=4352 new=4390
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4352_topcover_counter_1920s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4390_topcover_knurl_1920s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264      5092   1.71%       100  FAIL
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: FAIL
+[exit 1]
+  region keyboard: 0 px >30
+  region frame_left: 5092 px >30, screen bbox x336-407 y1287-1435, wheel (324, 1282, 420, 1441) => YES
+  region frame_mid: 0 px >30
+  region frame_right: 0 px >30
+-- 1930s old=4354 new=4392
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4354_topcover_counter_1930s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4392_topcover_knurl_1930s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264      4831   1.63%        93  FAIL
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: FAIL
+[exit 1]
+  region keyboard: 0 px >30
+  region frame_left: 4831 px >30, screen bbox x337-407 y1287-1435, wheel (324, 1282, 420, 1441) => YES
+  region frame_mid: 0 px >30
+  region frame_right: 0 px >30
+-- 1950s old=4356 new=4394
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4356_topcover_counter_1950s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4394_topcover_knurl_1950s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264      4950   1.67%       103  FAIL
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: FAIL
+[exit 1]
+  region keyboard: 0 px >30
+  region frame_left: 4950 px >30, screen bbox x336-407 y1287-1436, wheel (324, 1282, 420, 1441) => YES
+  region frame_mid: 0 px >30
+  region frame_right: 0 px >30
+-- 1960s old=4358 new=4396
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4358_topcover_counter_1960s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4396_topcover_knurl_1960s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264      4938   1.66%       102  FAIL
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: FAIL
+[exit 1]
+  region keyboard: 0 px >30
+  region frame_left: 4938 px >30, screen bbox x336-407 y1287-1435, wheel (324, 1282, 420, 1441) => YES
+  region frame_mid: 0 px >30
+  region frame_right: 0 px >30
+-- 2020s old=4360 new=4398
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4360_topcover_counter_2020s_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4398_topcover_knurl_2020s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264      4980   1.68%        99  FAIL
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: FAIL
+[exit 1]
+  region keyboard: 0 px >30
+  region frame_left: 4980 px >30, screen bbox x336-407 y1287-1436, wheel (324, 1282, 420, 1441) => YES
+  region frame_mid: 0 px >30
+  region frame_right: 0 px >30
+
+=== tablet · vs current gate baselines (report only; NOT replaced) ===
+-- 1920s baseline=3578_1920s_gate_tablet.png new=4390
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\3578_1920s_gate_tablet.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4390_topcover_knurl_1920s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264     24137   8.12%       230  FAIL
+frame_mid       306272     86713  28.31%       241  FAIL
+frame_right     297264     18348   6.17%       228  FAIL
+结论: FAIL
+[exit 1]
+-- 1930s baseline=1084_1930s_baseline30_tablet_v13b.png new=4392
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\1084_1930s_baseline30_tablet_v13b.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4392_topcover_knurl_1930s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264     21849   7.35%       212  FAIL
+frame_mid       306272     81053  26.46%       212  FAIL
+frame_right     297264     24015   8.08%       212  FAIL
+结论: FAIL
+[exit 1]
+-- 1950s baseline=1085_1950s_baseline30_tablet_v13b.png new=4394
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\1085_1950s_baseline30_tablet_v13b.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4394_topcover_knurl_1950s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264     39679  13.35%       218  FAIL
+frame_mid       306272     87442  28.55%       214  FAIL
+frame_right     297264     32355  10.88%       215  FAIL
+结论: FAIL
+[exit 1]
+-- 1960s baseline=1086_1960s_baseline30_tablet_v13b.png new=4396
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\1086_1960s_baseline30_tablet_v13b.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4396_topcover_knurl_1960s_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264     27883   9.38%       204  FAIL
+frame_mid       306272     78215  25.54%       170  FAIL
+frame_right     297264     32063  10.79%       202  FAIL
+结论: FAIL
+[exit 1]
+
+=== phone · A/B static (five machines) ===
+-- 1920s 4400 vs 4401
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4400_topcover_knurl_1920s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4401_topcover_knurl_1920s_phone_b.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 1930s 4402 vs 4403
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4402_topcover_knurl_1930s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4403_topcover_knurl_1930s_phone_b.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 1950s 4404 vs 4405
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4404_topcover_knurl_1950s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4405_topcover_knurl_1950s_phone_b.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 1960s 4406 vs 4407
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4406_topcover_knurl_1960s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4407_topcover_knurl_1960s_phone_b.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+-- 2020s 4408 vs 4409
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4408_topcover_knurl_2020s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4409_topcover_knurl_2020s_phone_b.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+[exit 0]
+
+=== phone · incremental region values vs predecessor batch ===
+-- 1920s old=4362 new=4400
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4362_topcover_counter_1920s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4400_topcover_knurl_1920s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776       887   0.07%        81  FAIL
+frame_left      246844      5031   2.04%        97  FAIL
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: FAIL
+[exit 1]
+  region keyboard: 887 px >30, screen bbox x257-310 y1725-1758, wheel (248, 1538, 321, 1764) => YES
+  region frame_left: 5031 px >30, screen bbox x257-311 y1543-1720, wheel (248, 1538, 321, 1764) => YES
+  region frame_mid: 0 px >30
+  region frame_right: 0 px >30
+-- 1930s old=4364 new=4402
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4364_topcover_counter_1930s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4402_topcover_knurl_1930s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776       854   0.07%        79  FAIL
+frame_left      246844      4883   1.98%        88  FAIL
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: FAIL
+[exit 1]
+  region keyboard: 854 px >30, screen bbox x258-310 y1725-1758, wheel (248, 1538, 321, 1764) => YES
+  region frame_left: 4883 px >30, screen bbox x257-311 y1543-1720, wheel (248, 1538, 321, 1764) => YES
+  region frame_mid: 0 px >30
+  region frame_right: 0 px >30
+-- 1950s old=4366 new=4404
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4366_topcover_counter_1950s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4404_topcover_knurl_1950s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776       853   0.07%        83  FAIL
+frame_left      246844      4965   2.01%        97  FAIL
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: FAIL
+[exit 1]
+  region keyboard: 853 px >30, screen bbox x257-310 y1725-1758, wheel (248, 1538, 321, 1764) => YES
+  region frame_left: 4965 px >30, screen bbox x257-311 y1543-1720, wheel (248, 1538, 321, 1764) => YES
+  region frame_mid: 0 px >30
+  region frame_right: 0 px >30
+-- 1960s old=4368 new=4406
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4368_topcover_counter_1960s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4406_topcover_knurl_1960s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776       861   0.07%        82  FAIL
+frame_left      246844      4934   2.00%        92  FAIL
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: FAIL
+[exit 1]
+  region keyboard: 861 px >30, screen bbox x258-310 y1725-1758, wheel (248, 1538, 321, 1764) => YES
+  region frame_left: 4934 px >30, screen bbox x257-311 y1543-1720, wheel (248, 1538, 321, 1764) => YES
+  region frame_mid: 0 px >30
+  region frame_right: 0 px >30
+-- 2020s old=4370 new=4408
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4370_topcover_counter_2020s_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4408_topcover_knurl_2020s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776       859   0.07%        83  FAIL
+frame_left      246844      4910   1.99%        93  FAIL
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: FAIL
+[exit 1]
+  region keyboard: 859 px >30, screen bbox x259-310 y1725-1759, wheel (248, 1538, 321, 1764) => YES
+  region frame_left: 4910 px >30, screen bbox x257-311 y1543-1720, wheel (248, 1538, 321, 1764) => YES
+  region frame_mid: 0 px >30
+  region frame_right: 0 px >30
+
+=== phone · vs current gate baselines (report only; NOT replaced) ===
+-- 1920s baseline=3579_1920s_gate_phone.png new=4400
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\3579_1920s_gate_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4400_topcover_knurl_1920s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776      2164   0.18%       214  FAIL
+frame_left      246844     30757  12.46%       229  FAIL
+frame_mid       254176    105498  41.51%       237  FAIL
+frame_right     246844     30570  12.38%       229  FAIL
+结论: FAIL
+[exit 1]
+-- 1930s baseline=1017_1930s_baseline30_phone.png new=4402
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\1017_1930s_baseline30_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4402_topcover_knurl_1930s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776      1169   0.10%       140  FAIL
+frame_left      246844     38175  15.47%       208  FAIL
+frame_mid       254176    112461  44.25%       210  FAIL
+frame_right     246844     46235  18.73%       208  FAIL
+结论: FAIL
+[exit 1]
+-- 1950s baseline=1018_1950s_baseline30_phone.png new=4404
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\1018_1950s_baseline30_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4404_topcover_knurl_1950s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776      1687   0.14%       152  FAIL
+frame_left      246844     53818  21.80%       218  FAIL
+frame_mid       254176    128342  50.49%       220  FAIL
+frame_right     246844     54073  21.91%       222  FAIL
+结论: FAIL
+[exit 1]
+-- 1960s baseline=1019_1960s_baseline30_phone.png new=4406
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\1019_1960s_baseline30_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\knurl-regen\docs\shots\4406_topcover_knurl_1960s_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776      1273   0.10%       100  FAIL
+frame_left      246844     46141  18.69%       170  FAIL
+frame_mid       254176    116401  45.80%       191  FAIL
+frame_right     246844     55689  22.56%       176  FAIL
+结论: FAIL
+[exit 1]
+

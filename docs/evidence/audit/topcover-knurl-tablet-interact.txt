@@ -1,0 +1,12 @@
+[device] 192.168.5.133:42355
+[wheel] bbox=(324, 1282, 420, 1441) centre=(372,1361) scale=2.373 px/vp period=4.082 vp (9.69 px)
+[baseline] vol before test = 55
+[drag base] period=9.69 px; start up1=12 down1=16 up2=20
+[up 1 notch] try1 px=12 steps=[(1, 60)] Δvol=+5 expect +5 => PASS
+[down 1 notch] try1 px=16 steps=[(-1, 55)] Δvol=-5 expect -5 => PASS
+[up 2 notches] try1 px=20 steps=[(1, 60), (1, 65)] Δvol=+10 expect +10 => PASS
+[drag px] up1=12 down1=16 up2=20
+[snap rest] after up1    vs A: max=161 pct>30=0.0025%
+[snap rest] after down1  vs A: max=165 pct>30=0.0082%
+[snap rest] after up2    vs A: max=165 pct>30=0.0076%
+[summary] up1=5 down1=-5 up2=10 (expect +5/-5/+10)

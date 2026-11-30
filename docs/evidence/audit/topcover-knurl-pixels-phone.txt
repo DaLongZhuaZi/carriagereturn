@@ -1,0 +1,23 @@
+=== phone ===
+-- 1920s wheel bbox=(248, 1538, 321, 1764)
+   ① 对比: ptp old=53.0 new=91.0 (UP); std old=14.2 new=30.7 (UP) => PASS
+   ② 每格位移: period old=3.96px/1.174vp new=10.10px/2.994vp (x2.55) => PASS
+   ③ 轮外: >30 px 占比 0.0000% (cnt=0, area-max=11) bbox=None => PASS
+-- 1930s wheel bbox=(248, 1538, 321, 1764)
+   ① 对比: ptp old=53.0 new=92.0 (UP); std old=14.2 new=30.7 (UP) => PASS
+   ② 每格位移: period old=3.96px/1.174vp new=10.10px/2.994vp (x2.55) => PASS
+   ③ 轮外: >30 px 占比 0.0000% (cnt=0, area-max=6) bbox=None => PASS
+-- 1950s wheel bbox=(248, 1538, 321, 1764)
+   ① 对比: ptp old=50.0 new=86.3 (UP); std old=13.3 new=29.6 (UP) => PASS
+   ② 每格位移: period old=3.96px/1.174vp new=10.10px/2.994vp (x2.55) => PASS
+   ③ 轮外: >30 px 占比 0.0000% (cnt=0, area-max=13) bbox=None => PASS
+-- 1960s wheel bbox=(248, 1538, 321, 1764)
+   ① 对比: ptp old=53.0 new=91.0 (UP); std old=14.7 new=30.8 (UP) => PASS
+   ② 每格位移: period old=3.96px/1.174vp new=10.10px/2.994vp (x2.55) => PASS
+   ③ 轮外: >30 px 占比 0.0000% (cnt=0, area-max=8) bbox=None => PASS
+-- 2020s wheel bbox=(248, 1538, 321, 1764)
+   ① 对比: ptp old=54.0 new=91.0 (UP); std old=14.2 new=30.7 (UP) => PASS
+   ② 每格位移: period old=3.96px/1.174vp new=10.10px/2.994vp (x2.55) => PASS
+   ③ 轮外: >30 px 占比 0.0000% (cnt=0, area-max=11) bbox=None => PASS
+[phone] 15/15 PASS
+

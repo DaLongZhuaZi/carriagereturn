@@ -1,0 +1,23 @@
+=== tablet ===
+-- 1920s wheel bbox=(324, 1282, 420, 1441)
+   ① 对比: ptp old=53.0 new=91.0 (UP); std old=14.8 new=30.5 (UP) => PASS
+   ② 每格位移: period old=3.97px/1.673vp new=9.64px/4.063vp (x2.43) => PASS
+   ③ 轮外: >30 px 占比 0.0000% (cnt=0, area-max=12) bbox=None => PASS
+-- 1930s wheel bbox=(324, 1282, 420, 1441)
+   ① 对比: ptp old=53.0 new=92.0 (UP); std old=15.0 new=30.7 (UP) => PASS
+   ② 每格位移: period old=3.97px/1.673vp new=9.64px/4.063vp (x2.43) => PASS
+   ③ 轮外: >30 px 占比 0.0000% (cnt=0, area-max=9) bbox=None => PASS
+-- 1950s wheel bbox=(324, 1282, 420, 1441)
+   ① 对比: ptp old=48.3 new=87.3 (UP); std old=13.9 new=29.7 (UP) => PASS
+   ② 每格位移: period old=3.97px/1.673vp new=9.64px/4.063vp (x2.43) => PASS
+   ③ 轮外: >30 px 占比 0.0000% (cnt=0, area-max=9) bbox=None => PASS
+-- 1960s wheel bbox=(324, 1282, 420, 1441)
+   ① 对比: ptp old=53.0 new=93.0 (UP); std old=14.8 new=30.7 (UP) => PASS
+   ② 每格位移: period old=3.97px/1.673vp new=9.64px/4.063vp (x2.43) => PASS
+   ③ 轮外: >30 px 占比 0.0000% (cnt=0, area-max=13) bbox=None => PASS
+-- 2020s wheel bbox=(324, 1282, 420, 1441)
+   ① 对比: ptp old=53.0 new=91.0 (UP); std old=14.8 new=30.6 (UP) => PASS
+   ② 每格位移: period old=3.97px/1.673vp new=9.64px/4.063vp (x2.43) => PASS
+   ③ 轮外: >30 px 占比 0.0000% (cnt=0, area-max=8) bbox=None => PASS
+[tablet] 15/15 PASS
+

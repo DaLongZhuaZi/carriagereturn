@@ -1,0 +1,117 @@
+[
+ {
+  "machine": "1920s",
+  "basket": [
+   0,
+   936,
+   1600,
+   1282
+  ],
+  "wheel": [
+   324,
+   1282,
+   420,
+   1441
+  ],
+  "coverLog": "12-01 02:12:34.022 52363 52363 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=673.7 H=145.7 wide=1 panel=ui-parts/topcover-panel-1920s-v1-wide.png ribbon=0 count=0",
+  "partsLog": "12-01 02:12:33.990 52363 52363 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 knobD=63.9 leverH=173.5 typebarH=173.5 keybedH=69.4",
+  "shot": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\knurl-regen\\docs\\shots\\4390_topcover_knurl_1920s_tablet_a.png",
+  "shotB": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\knurl-regen\\docs\\shots\\4391_topcover_knurl_1920s_tablet_b.png",
+  "size": [
+   1600,
+   2560
+  ]
+ },
+ {
+  "machine": "1930s",
+  "basket": [
+   0,
+   936,
+   1600,
+   1282
+  ],
+  "wheel": [
+   324,
+   1282,
+   420,
+   1441
+  ],
+  "coverLog": "12-01 02:13:02.957 52363 52363 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=673.7 H=145.7 wide=1 panel=ui-parts/topcover-panel-1930s-v1-wide.png ribbon=0 count=0",
+  "partsLog": "12-01 02:13:02.937 52363 52363 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 knobD=63.9 leverH=173.5 typebarH=173.5 keybedH=69.4",
+  "shot": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\knurl-regen\\docs\\shots\\4392_topcover_knurl_1930s_tablet_a.png",
+  "shotB": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\knurl-regen\\docs\\shots\\4393_topcover_knurl_1930s_tablet_b.png",
+  "size": [
+   1600,
+   2560
+  ]
+ },
+ {
+  "machine": "1950s",
+  "basket": [
+   0,
+   936,
+   1600,
+   1282
+  ],
+  "wheel": [
+   324,
+   1282,
+   420,
+   1441
+  ],
+  "coverLog": "12-01 02:13:29.781 52363 52363 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=673.7 H=145.7 wide=1 panel=ui-parts/topcover-panel-1950s-v1-wide.png ribbon=0 count=0",
+  "partsLog": "12-01 02:13:29.761 52363 52363 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 knobD=63.9 leverH=173.5 typebarH=173.5 keybedH=69.4",
+  "shot": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\knurl-regen\\docs\\shots\\4394_topcover_knurl_1950s_tablet_a.png",
+  "shotB": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\knurl-regen\\docs\\shots\\4395_topcover_knurl_1950s_tablet_b.png",
+  "size": [
+   1600,
+   2560
+  ]
+ },
+ {
+  "machine": "1960s",
+  "basket": [
+   0,
+   936,
+   1600,
+   1282
+  ],
+  "wheel": [
+   324,
+   1282,
+   420,
+   1441
+  ],
+  "coverLog": "12-01 02:13:56.616 52363 52363 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=673.7 H=145.7 wide=1 panel=ui-parts/topcover-panel-1960s-v1-wide.png ribbon=0 count=0",
+  "partsLog": "12-01 02:13:56.596 52363 52363 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 knobD=63.9 leverH=173.5 typebarH=173.5 keybedH=69.4",
+  "shot": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\knurl-regen\\docs\\shots\\4396_topcover_knurl_1960s_tablet_a.png",
+  "shotB": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\knurl-regen\\docs\\shots\\4397_topcover_knurl_1960s_tablet_b.png",
+  "size": [
+   1600,
+   2560
+  ]
+ },
+ {
+  "machine": "2020s",
+  "basket": [
+   0,
+   936,
+   1600,
+   1282
+  ],
+  "wheel": [
+   324,
+   1282,
+   420,
+   1441
+  ],
+  "coverLog": "12-01 02:14:23.551 52363 52363 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=673.7 H=145.7 wide=1 panel=ui-parts/topcover-panel-2020s-v1-wide.png ribbon=0 count=0",
+  "partsLog": "12-01 02:14:23.531 52363 52363 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 knobD=63.9 leverH=173.5 typebarH=173.5 keybedH=69.4",
+  "shot": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\knurl-regen\\docs\\shots\\4398_topcover_knurl_2020s_tablet_a.png",
+  "shotB": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\knurl-regen\\docs\\shots\\4399_topcover_knurl_2020s_tablet_b.png",
+  "size": [
+   1600,
+   2560
+  ]
+ }
+]
