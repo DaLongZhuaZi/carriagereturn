@@ -190,3 +190,32 @@
   CustomizePage 入口行、SettingsPage 每日目标行、anchorId 全仓唯一、字号范围、生效字号、
   arch-single-drive-p20、frame-clock-p17、gpu-crash-fix、knob-static → **0 新增失败**。
 - 证据：`docs/evidence/audit/topcover-removefork-tests.txt`。
+
+---
+
+## 阶段 4：自验与报告（进行中）
+
+### 4.1 自检
+
+- **数字内部一致**：REPORT §3–§4 的红线 y／铭牌上边线／凹槽残影／计数器／拨片／滚花轮／门图百分比／
+  单测 179/170/9／HAP 139,333,986 B／资产 1,161,007 B，与
+  `topcover-removefork-pixels-{tablet,phone}.txt`、`topcover-removefork-gate.txt`、
+  `topcover-removefork-tests.txt` 逐项回读一致；像素 PASS＝25+25＝50、FAIL＝0。
+- **资产减法对账**：1,259,186 − 48,920 − 49,259 = 1,161,007（18 张）。
+- **范围完整**：`git diff --name-status main...HEAD` 代码仅 `TopCover26.ets`、`Index.ets`
+  + `tools/make-topcover-assets.py` + 2 张叉 PNG 删除；其余为工具/文档/截图。
+  无键盘、音效、灯链、Stage26、AGENTS、main 改动；`ngf_framework/BuildProfile.ets` 已还原；
+  无 `.bak` 文件；提交前工作树仅剩分析目录 `.tmp-tc/`（提交前删）。
+- **截图门**：8 张（4318–4325）全部入分支；空纸与 10 行各拍；A/B 四区 0.00%。
+- **报告**：`docs/evidence/audit/topcover-removefork-REPORT.md`（删叉前后对比 + as-built 解释 + 如实缺口）。
+
+### 4.2 提交链
+
+- `d4aee7c` 阶段 1：读码定方案
+- `38a8c32` 阶段 2：删叉实施 + 红细线固定 + 双机实拍 + 像素 25/0
+- `99fbe45` 阶段 3：门图中间态放行 + 单测
+- 本提交：阶段 4：自检 + REPORT + 进度收口
+
+### 4.3 推送
+
+- 待推送后补回执（远端 HEAD 与本地一致）。
