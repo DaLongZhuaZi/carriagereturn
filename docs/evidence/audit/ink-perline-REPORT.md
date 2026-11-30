@@ -265,3 +265,5 @@ node --experimental-strip-types --test tools/tests/*.mjs
   与当时本地 HEAD 逐字一致（**MATCH**）。
 - 本回执提交推送后再次 `gh api` 复核：远端 HEAD 与本回执提交（本地 HEAD）一致（**MATCH**）。
 - 复核命令：`gh api repos/DaLongZhuaZi/carriagereturn/git/ref/heads/ink/per-line-ribbon --jq '.object.sha'`。
+- **回执补记**：回执提交 `46da58c` 推送后复核，`gh api` → `46da58c5b9ea3369ba367caeead58bb28fc1d23b`，
+  与当时本地 HEAD 一致（**MATCH**）；推送与回执两次 `gh api` 均 MATCH。本补记提交只改本节文字。
