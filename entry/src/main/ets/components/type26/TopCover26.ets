@@ -21,6 +21,7 @@
  * 资产 → vp 映射（与 tools/make-topcover-assets.py 同源）：
  *  - 除滚花轮外，全部资产是**整槽画布**（手机 2448×813、平板 3200×692），
  *    运行时一律挂在 (0,0)、width=槽宽、height=槽高、ImageFit.Fill，资产分数 = 槽位分数。
+ *    唯一例外：计数器右移批把计数器 PNG 右移 (ODO_X_FRAC − ODO_PNG_X_FRAC)·W（资产仍按 0.76 烘焙）。
  *  - 滚花轮是**整功能行画布**（手机 2448×452、平板 3200×318），轮在画布左端 0.75%W、
  *    宽 4.5%W；挂在功能行槽位左侧 6%W 轮位。
  *
@@ -68,8 +69,18 @@ const DIAL_Y_FRAC: number = 0.15;
 const DIAL_W_FRAC: number = 0.05;
 const DIAL_H_FRAC: number = 0.35;
 
-/** 计数器（§3.1a）：x76% y13% w17% h27%；黑窗内缩与 render_odometer 同源。 */
-const ODO_X_FRAC: number = 0.76;
+/**
+ * 计数器（§3.1a）：x79% y13% w17% h27%；黑窗内缩与 render_odometer 同源。
+ * 2026-12-01 计数器右移批：x 76%→79%（右移 3% 槽位宽），尺寸与 y 不变；
+ * 左缘离开中央凹槽右缘 77.5% 留约 1.5% 缝，右缘 96% 仍在盖板 98% 内。
+ */
+const ODO_X_FRAC: number = 0.79;
+/**
+ * 计数器框 PNG 的烘焙左缘：tools/make-topcover-assets.py render_odometer 仍按 0.76 烘焙
+ * （本批不改资产）。资产是整槽画布，运行时把整张 PNG 右移 (ODO_X_FRAC − 本值)·W，
+ * 框体与数字窗/命中层同步移动；若日后重烘焙资产到 0.79，须把本值同步改掉以免二次平移。
+ */
+const ODO_PNG_X_FRAC: number = 0.76;
 const ODO_Y_FRAC: number = 0.13;
 const ODO_W_FRAC: number = 0.17;
 const ODO_H_FRAC: number = 0.27;
@@ -573,6 +584,7 @@ export struct Odometer26 {
     Stack({ alignContent: Alignment.TopStart }) {
       Image($rawfile(this.odoRawfile()))
         .width(this.widthVp).height(this.heightVp).objectFit(ImageFit.Fill)
+        .position({ x: (ODO_X_FRAC - ODO_PNG_X_FRAC) * this.widthVp, y: 0 })
         .hitTestBehavior(HitTestMode.None)
       // 数字：一位一格，11 格纵向排布，translateY = -位值 × 窗高
       Row() {
