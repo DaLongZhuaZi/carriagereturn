@@ -12,4 +12,4 @@
 [state] D:\HarmonyAPP\carriagereturn\.worktrees\topcover-remove-fork\docs\evidence\audit\topcover-removefork-phone-state.json
 
 --- hilog TopCover26/topcover ---
-11-30 19:50:02.629 43090 43090 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-parts/topcover-panel-1920s-v1.png ribbon=0 count=0
+11-30 20:12:20.506 47915 47915 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-parts/topcover-panel-1920s-v1.png ribbon=0 count=0

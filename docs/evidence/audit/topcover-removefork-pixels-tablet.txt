@@ -1,27 +1,25 @@
 == tablet / empty  slot=[0, 936, 1600, 1282]  W=1600 H=346  dens=2.375 px/vp
-tablet/empty plate-top vs 0.48H    PASS  measured 1103.0 expected 1102.1 Δ=0.9 px (tol 4.7)
-tablet/empty red-line top vs plate PASS  red top 1102 plate 1103.0 Δ=-1.0 px (tol 4.7)
-tablet/empty red-line 3 segments   PASS  segments=[(34, 137), (198, 579), (1020, 1565)] (panel 0..1600)
-tablet/empty old band red px = 0   PASS  red px=0
-tablet/empty groove rim left       PASS  measured 365.5 expected 363.1 Δ=2.4 px
-tablet/empty groove rim right      PASS  measured 1233.5 expected 1236.9 Δ=-3.4 px
-tablet/empty groove interior clean PASS  max lum=25.0 (fork steel would be >150)
-tablet/empty counter 4 digits      PASS  per-digit bright px=[369, 298, 304, 302]
-tablet/empty dial slider y         PASS  measured 1004.0 expected 1008.1 Δ=-4.1 px (tol 4.7)
-tablet/empty dial blue+red dots    PASS  red px=709 blue px=171
-tablet/empty knurl slot width      PASS  measured 96 expected 96.0 px
-tablet/empty knurl steel mean      PASS  mean=59.9 (dark steel 35–130)
+tablet/empty band red top vs 0.05H+6vp PASS  measured 968 expected 967.5 Δ=0.5 px (tol 4.7)
+tablet/empty band red bottom vs 0.05H+10vp PASS  measured 976 expected 977.0 Δ=-1.0 px (tol 2)
+tablet/empty band 1 clipped segment  PASS  segments=[(365, 1234)] (拱形弦 362.3..1237.7)
+tablet/empty band chord endpoints    PASS  left 365 vs 362.3, right 1234 vs 1237.7 (tol 5)
+tablet/empty no red at plate-top band PASS  red px=0
+tablet/empty groove below band clean PASS  max lum=25.7 (fork steel would be >150)
+tablet/empty counter 4 digits        PASS  per-digit bright px=[369, 298, 304, 302]
+tablet/empty dial slider y           PASS  measured 1004.0 expected 1008.1 Δ=-4.1 px (tol 4.7)
+tablet/empty dial blue+red dots      PASS  red px=148 blue px=171
+tablet/empty knurl slot width        PASS  measured 96 expected 96.0 px
+tablet/empty knurl steel mean        PASS  mean=59.9 (dark steel 35–130)
 == tablet / lines10  slot=[0, 936, 1600, 1282]  W=1600 H=346  dens=2.375 px/vp
-tablet/lines10 plate-top vs 0.48H  PASS  measured 1103.0 expected 1102.1 Δ=0.9 px (tol 4.7)
-tablet/lines10 red-line top vs plate PASS  red top 1102 plate 1103.0 Δ=-1.0 px (tol 4.7)
-tablet/lines10 red-line 3 segments PASS  segments=[(34, 137), (198, 579), (1020, 1565)] (panel 0..1600)
-tablet/lines10 old band red px = 0 PASS  red px=0
-tablet/lines10 groove rim left     PASS  measured 365.5 expected 363.1 Δ=2.4 px
-tablet/lines10 groove rim right    PASS  measured 1233.5 expected 1236.9 Δ=-3.4 px
-tablet/lines10 groove interior clean PASS  max lum=25.0 (fork steel would be >150)
-tablet/lines10 counter 4 digits    PASS  per-digit bright px=[369, 298, 228, 302]
-tablet/lines10 dial slider y       PASS  measured 1004.0 expected 1008.1 Δ=-4.1 px (tol 4.7)
-tablet/lines10 dial blue+red dots  PASS  red px=709 blue px=171
-tablet/lines10 knurl slot width    PASS  measured 96 expected 96.0 px
-tablet/lines10 knurl steel mean    PASS  mean=59.9 (dark steel 35–130)
+tablet/lines10 band red top vs 0.05H+6vp PASS  measured 968 expected 967.5 Δ=0.5 px (tol 4.7)
+tablet/lines10 band red bottom vs 0.05H+10vp PASS  measured 976 expected 977.0 Δ=-1.0 px (tol 2)
+tablet/lines10 band 1 clipped segment PASS  segments=[(365, 1234)] (拱形弦 362.3..1237.7)
+tablet/lines10 band chord endpoints  PASS  left 365 vs 362.3, right 1234 vs 1237.7 (tol 5)
+tablet/lines10 no red at plate-top band PASS  red px=0
+tablet/lines10 groove below band clean PASS  max lum=25.7 (fork steel would be >150)
+tablet/lines10 counter 4 digits      PASS  per-digit bright px=[369, 298, 228, 302]
+tablet/lines10 dial slider y         PASS  measured 1004.0 expected 1008.1 Δ=-4.1 px (tol 4.7)
+tablet/lines10 dial blue+red dots    PASS  red px=148 blue px=171
+tablet/lines10 knurl slot width      PASS  measured 96 expected 96.0 px
+tablet/lines10 knurl steel mean      PASS  mean=59.9 (dark steel 35–130)
 tablet cover(no counter) empty vs 10lines PASS  max channel diff=0 (≤10; counter excluded)

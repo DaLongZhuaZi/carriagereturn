@@ -38,8 +38,8 @@
         1721
       ],
       "pixels": 246844,
-      "over_threshold": 33284,
-      "percent": 13.48,
+      "over_threshold": 29922,
+      "percent": 12.12,
       "max_channel_diff": 229,
       "passed": false,
       "box": [
@@ -58,8 +58,8 @@
         1721
       ],
       "pixels": 254176,
-      "over_threshold": 90889,
-      "percent": 35.76,
+      "over_threshold": 93509,
+      "percent": 36.79,
       "max_channel_diff": 233,
       "passed": false,
       "box": [
@@ -78,8 +78,8 @@
         1721
       ],
       "pixels": 246844,
-      "over_threshold": 34223,
-      "percent": 13.86,
+      "over_threshold": 30291,
+      "percent": 12.27,
       "max_channel_diff": 229,
       "passed": false,
       "box": [

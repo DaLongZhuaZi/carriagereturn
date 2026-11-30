@@ -22,9 +22,9 @@ Geometry is fraction-of-slot per the draft (D4/D8 revisions applied):
         centred in the 6% W slot (x 0.75% W)
 
 Layering assumption (for the stage-1 shell worker): the panel PNG carries the
-groove interior painted dark; the code-drawn fixed red line sits on the panel at
-the nameplate's silver top edge (y = 0.48H, retired fork batch) and is not clipped
-by the groove arch.
+groove interior painted dark; the code-drawn fixed ribbon band (8vp, top offset
+2vp) is drawn OVER the panel inside the groove and clipped to the groove arch by
+the code. The retired V fork is no longer rendered.
 
 Method: geometry + gradients + brushed-metal noise in numpy/PIL, rendered at
 2x supersample then downscaled (anti-aliased). No image generation is used:

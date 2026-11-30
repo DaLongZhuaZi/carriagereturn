@@ -1,27 +1,25 @@
 == phone / empty  slot=[0, 1132, 1224, 1539]  W=1224 H=407  dens=3.375 px/vp
-phone/empty plate-top vs 0.48H     PASS  measured 1328.0 expected 1327.4 Δ=0.6 px (tol 6.7)
-phone/empty red-line top vs plate  PASS  red top 1327 plate 1328.0 Δ=-1.0 px (tol 6.7)
-phone/empty red-line 3 segments    PASS  segments=[(26, 105), (150, 443), (780, 1196)] (panel 0..1224)
-phone/empty old band red px = 0    PASS  red px=0
-phone/empty groove rim left        PASS  measured 279.0 expected 277.8 Δ=1.2 px
-phone/empty groove rim right       PASS  measured 944.0 expected 946.2 Δ=-2.2 px
-phone/empty groove interior clean  PASS  max lum=26.0 (fork steel would be >150)
-phone/empty counter 4 digits       PASS  per-digit bright px=[438, 341, 346, 351]
-phone/empty dial slider y          PASS  measured 1212.5 expected 1216.8 Δ=-4.3 px (tol 6.7)
-phone/empty dial blue+red dots     PASS  red px=562 blue px=123
-phone/empty knurl slot width       PASS  measured 73 expected 73.4 px
-phone/empty knurl steel mean       PASS  mean=61.7 (dark steel 35–130)
+phone/empty band red top vs 0.05H+6vp PASS  measured 1173 expected 1172.6 Δ=0.4 px (tol 6.7)
+phone/empty band red bottom vs 0.05H+10vp PASS  measured 1185 expected 1186.1 Δ=-1.1 px (tol 2)
+phone/empty band 1 clipped segment   PASS  segments=[(279, 942)] (拱形弦 277.9..946.1)
+phone/empty band chord endpoints     PASS  left 279 vs 277.9, right 942 vs 946.1 (tol 5)
+phone/empty no red at plate-top band PASS  red px=0
+phone/empty groove below band clean  PASS  max lum=25.0 (fork steel would be >150)
+phone/empty counter 4 digits         PASS  per-digit bright px=[438, 341, 346, 351]
+phone/empty dial slider y            PASS  measured 1212.5 expected 1216.8 Δ=-4.3 px (tol 6.7)
+phone/empty dial blue+red dots       PASS  red px=77 blue px=123
+phone/empty knurl slot width         PASS  measured 73 expected 73.4 px
+phone/empty knurl steel mean         PASS  mean=61.7 (dark steel 35–130)
 == phone / lines10  slot=[0, 1132, 1224, 1539]  W=1224 H=407  dens=3.375 px/vp
-phone/lines10 plate-top vs 0.48H   PASS  measured 1328.0 expected 1327.4 Δ=0.6 px (tol 6.7)
-phone/lines10 red-line top vs plate PASS  red top 1327 plate 1328.0 Δ=-1.0 px (tol 6.7)
-phone/lines10 red-line 3 segments  PASS  segments=[(26, 105), (150, 443), (780, 1196)] (panel 0..1224)
-phone/lines10 old band red px = 0  PASS  red px=0
-phone/lines10 groove rim left      PASS  measured 279.0 expected 277.8 Δ=1.2 px
-phone/lines10 groove rim right     PASS  measured 944.0 expected 946.2 Δ=-2.2 px
-phone/lines10 groove interior clean PASS  max lum=26.0 (fork steel would be >150)
-phone/lines10 counter 4 digits     PASS  per-digit bright px=[438, 341, 258, 351]
-phone/lines10 dial slider y        PASS  measured 1212.5 expected 1216.8 Δ=-4.3 px (tol 6.7)
-phone/lines10 dial blue+red dots   PASS  red px=562 blue px=123
-phone/lines10 knurl slot width     PASS  measured 73 expected 73.4 px
-phone/lines10 knurl steel mean     PASS  mean=61.7 (dark steel 35–130)
+phone/lines10 band red top vs 0.05H+6vp PASS  measured 1173 expected 1172.6 Δ=0.4 px (tol 6.7)
+phone/lines10 band red bottom vs 0.05H+10vp PASS  measured 1185 expected 1186.1 Δ=-1.1 px (tol 2)
+phone/lines10 band 1 clipped segment PASS  segments=[(279, 942)] (拱形弦 277.9..946.1)
+phone/lines10 band chord endpoints   PASS  left 279 vs 277.9, right 942 vs 946.1 (tol 5)
+phone/lines10 no red at plate-top band PASS  red px=0
+phone/lines10 groove below band clean PASS  max lum=25.0 (fork steel would be >150)
+phone/lines10 counter 4 digits       PASS  per-digit bright px=[438, 341, 258, 351]
+phone/lines10 dial slider y          PASS  measured 1212.5 expected 1216.8 Δ=-4.3 px (tol 6.7)
+phone/lines10 dial blue+red dots     PASS  red px=77 blue px=123
+phone/lines10 knurl slot width       PASS  measured 73 expected 73.4 px
+phone/lines10 knurl steel mean       PASS  mean=61.7 (dark steel 35–130)
 phone cover(no counter) empty vs 10lines PASS  max channel diff=0 (≤10; counter excluded)
