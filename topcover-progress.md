@@ -161,3 +161,32 @@
   若要求全宽不断线或保留黑上段，需另调层序/宽度。
 - 红细线宽 346.7·sx 在两端与面板 chrome 内缘相接（不覆盖 chrome）；如要求内缩留边另调。
 - 门图基线本批未重拍，vs 现行 3578/3579 的 frame 三区失败属顶盖合法重构（阶段 3 凭截图放行）。
+
+---
+
+## 阶段 3：门图中间态凭截图放行 + 全套单测（已完成）
+
+### 3.1 门图
+
+- A/B 静止（间隔 1.5s）：平板/手机四区 **0.00%／0 超阈像素**（4319 vs 4320、4323 vs 4324）。
+- vs 现行 1920s 基线（3578/3579，**本批不重拍**）：
+  - 平板：keyboard **0.00% PASS**；frame_left/mid/right **9.02%/24.07%/7.75% FAIL**；
+  - 手机：keyboard 0.15%（1807px，bbox x258–311／y1721–1759＝滚花轮底段，键盘本体未动）；
+    frame_left/mid/right 13.48%/35.76%/13.86% FAIL。
+- 差异范围定位（>30 像素按带归类）：
+  - 平板 178,520 ＝ 状态栏 2,710 + 顶盖带±20px 167,762 + 滚花轮带±20px 8,048；**未解释 0**；
+  - 手机 164,646 ＝ 状态栏 4,443 + 顶盖带 150,860 + 滚花轮带 9,343；**未解释 0**。
+  → 全部差异落在状态栏时钟、顶盖带（本批删叉/红细线重定位 + 基线与现行顶盖的代差）、
+    滚花轮带（基线早于顶盖重构的合法代差）。
+- 结论：按任务书「门图中间态凭截图放行」，本批不重拍基线；8 张基线留阶段 4。
+- 证据：`docs/evidence/audit/topcover-removefork-gate.txt`、`gate_removefork_AB_{tablet,phone}.json`、
+  `gate_removefork_vs3578_tablet.json`、`gate_removefork_vs3579_phone.json`。
+
+### 3.2 全套单测（当前值核对）
+
+- `node --experimental-strip-types --test tools/tests/*.mjs` → **179 tests / 170 pass / 9 fail**
+  （node v26.13.1），与优化批基线**逐字一致**。
+- 9 个失败项（去时间戳后与 `topcover-opt-tests.txt` diff **IDENTICAL_FAILURE_NAMES**）：
+  CustomizePage 入口行、SettingsPage 每日目标行、anchorId 全仓唯一、字号范围、生效字号、
+  arch-single-drive-p20、frame-clock-p17、gpu-crash-fix、knob-static → **0 新增失败**。
+- 证据：`docs/evidence/audit/topcover-removefork-tests.txt`。
