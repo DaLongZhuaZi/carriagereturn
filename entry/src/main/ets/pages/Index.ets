@@ -2355,7 +2355,17 @@ struct Index {
   }
 
   private fontKindOfCurrentMachine(): string {
+    // 读一下 rev 建立 @State 依赖：换装页字体行选中态要随字体管理页/本页换字体即时刷新
+    const rev: number = this.fontPrefsRev;
+    if (rev < 0) {
+      hilog.warn(DOMAIN, TAG, 'fontPrefsRev negative');
+    }
     const family: string = CustomizeStore.fontFamily(this.machineKind as string);
+    // 2026-12-01：未设置每机字体时，纸面实际回落 DEFAULT_FONT，选中态也必须落在默认那一行，
+    // 否则换装页看起来「一款字体都没选中」。
+    if (family.length === 0) {
+      return DEFAULT_FONT as string;
+    }
     for (let i = 0; i < FONTS.length; i++) {
       if (FONTS[i].familyName === family) {
         return FONTS[i].font as string;
@@ -5342,12 +5352,17 @@ struct Index {
           },
           onPickFont: (f: string): void => {
             // §4 换装即时生效：切换纸面字体（docModel + 渲染族名）
+            // 2026-12-01 主题页修 bug：旧实现只改当前文档字体，没写每机字体偏好、也没递增
+            // fontPrefsRev——换装页的 fontKind 来源（CustomizeStore.fontFamily）永远是旧值，
+            // 选中行因此“切换后看不出来”。现与字体管理页「应用到当前机」同一条链：
+            // store 落盘 → applyMachineFont 换渲染 → fontPrefsRev 触发换装页 prop 刷新。
             for (let i = 0; i < FONTS.length; i++) {
               if ((FONTS[i].font as string) === f) {
                 // 第 9 批 F5：换字体事件（A11）——换装页选字体与字体管理页「应用到当前机」两处都记
                 statsService.recordEvent(StatsEvents.FONT_CHANGED);
-                this.docModel.setFont(FONTS[i].font);
-                this.fontFamily = FONTS[i].familyName;
+                CustomizeStore.setFontFamily(this.machineKind as string, FONTS[i].familyName);
+                this.applyMachineFont(FONTS[i].familyName);
+                this.fontPrefsRev = this.fontPrefsRev + 1;
                 this.flushSave();
                 hilog.info(DOMAIN, TAG, 'customize font -> %{public}s family=%{public}s',
                   f, FONTS[i].familyName);

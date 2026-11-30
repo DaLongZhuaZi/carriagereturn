@@ -1,8 +1,16 @@
 /**
  * 回车 · 换装页（§4）+ 沉浸式（§2.10）
  *
- * 四个区上下排布：机器（4 胶囊）/ 纸张（4 纸卡）/ 色带（3 胶囊）/ 字体（17 款分组列表）。
+ * 五标签页：机器（含动画模式）／纸张（含纸张自定义入口）／色带／字体（含字号滑杆＋字体管理）／标准件。
  * 换装即时生效：回调回主屏，纸面与键盘立即换装（不重启、不重建编辑器）。
+ *
+ * 2026-12-01 主题页优化批：
+ *  - 修标准件选中态不刷新：变体选中值改存本页 @State，点按即改本地选中，不再只靠非响应式 store 读取；
+ *    同时按 machineKind 监听刷新，切机后选中态跟当前机一致。
+ *  - 修字体切换看不出：字体回调改为同时写每机字体偏好并递增 fontPrefsRev（Index），选中行加金描边＋
+ *    加深底色＋大号勾选三重标识。
+ *  - 标签页化：五个标签各自独立说明与滚动区；字号滑杆固定在字体标签顶部（不随列表滚动），
+ *    保住批 63「滑杆不挡列表滚动」的修法。
  */
 
 import { MachineKind, PaperKind, RibbonKind, PaperFont } from '../model/DocModel';
@@ -55,18 +63,40 @@ const GROUP_LABEL: Record<string, Resource> = {
   'handwriting': $r('app.string.font_group_handwriting'),
 };
 
+/** 主题页五标签（2026-12-01 主题页优化批）。 */
+interface CustomizeTabDef {
+  key: string;
+  label: string;
+  desc: string;
+}
+
+const CUSTOMIZE_TABS: CustomizeTabDef[] = [
+  { key: 'machine', label: '机器', desc: '选择机型与换行动画；写实／模拟只影响换行时纸筒与拱的动作。' },
+  { key: 'paper', label: '纸张', desc: '选择信纸／稿纸／明信片／便签；纸张自定义可调颜色、纹理与页边距。' },
+  { key: 'ribbon', label: '色带', desc: '选择黑／蓝／红三色色带，落字墨色即时变化。' },
+  { key: 'font', label: '字体', desc: '拖动字号或点选字体；字体管理可导入并应用自定义字体。' },
+  { key: 'parts', label: '标准件', desc: '按当前机型调整键盘帽形、字篮风格、旋钮面与机身配色。' },
+];
+
 @Component
 export struct CustomizePage {
   @Prop widthVp: number = 673.7;
   @Prop heightVp: number = 720;
-  @Prop machineKind: string = '1920s-upright';
+  @Prop @Watch('onMachineKindProp') machineKind: string = '1920s-upright';
   /** 第 27 批：换一件变体（只换 token，几何不动）。 */
   onPickPart: (part: string, value: string) => void = (part: string, value: string): void => {};
   @Prop paperKind: string = 'LETTER';
   @Prop ribbonKind: string = 'BLACK';
   @Prop fontKind: string = '';
 
-  @State revealN: number = 0;
+  /** 当前标签（五选一）。 */
+  @State activeTab: string = 'machine';
+  /**
+   * 标准件四行的当前选中值（与 PART_ROWS 同序）。
+   * 2026-12-01：选中态必须由本页 @State 驱动——CustomizeStore.partVariant 是非响应式静态读取，
+   * 只把它写在渲染表达式里，点按后 ForEach 子项不会重算样式（旧实现即此 bug）。
+   */
+  @State partSel: string[] = ['', '', '', ''];
   /** P1-4：注册失败的字体族名（行上标「未加载」，不许静默回落）。 */
   @Prop failedFonts: string[] = [];
   /** 第 2 批 F3：字号（0 = 未设置，沿用 measureStage 现算值）；当前机器。 */
@@ -74,7 +104,7 @@ export struct CustomizePage {
   /** F6/R27：字号回显文本本地即时更新。 */
   @State sizeText: string = '';
   @State sizeValue: number = 0;
-  /** 第 2 批 F3：四台机器各自的字体族名（与 MACHINES 同序；空串 = 未设置）。 */
+  /** 第 2 批 F3：各机器字体族名（与 MACHINES 同序；空串 = 未设置）。 */
   @Prop machineFonts: string[] = [];
   /** P2-14：点按缩放反馈（0.95／100ms）。 */
   @State pressedKey: string = '';
@@ -96,14 +126,24 @@ export struct CustomizePage {
     this.sizeText = this.sliderFontSize().toString();
   }
 
+  /** 切机后标准件选中态跟当前机器走（第 27 批缺的同步点）。 */
+  onMachineKindProp(): void {
+    this.refreshPartSel();
+  }
+
   aboutToAppear(): void {
     this.sizeValue = this.sliderFontSize();
     this.sizeText = this.sliderFontSize().toString();
-    // insets 交给 PageShell；D6：60ms 逐区揭示（原 80ms）
-    this.revealN = 0;
-    for (let i = 0; i < 4; i++) {
-      setTimeout(() => { this.revealN = i + 1; }, i * 60);
+    this.refreshPartSel();
+  }
+
+  /** 从 store 读当前机的四件选中值（进页／切机时调用，仅此处是非响应式读取）。 */
+  private refreshPartSel(): void {
+    const next: string[] = [];
+    for (let i = 0; i < PART_ROWS.length; i++) {
+      next.push(CustomizeStore.partVariant(PART_ROWS[i], this.machineKind));
     }
+    this.partSel = next;
   }
 
   /** 机器永不锁定：第 9 批 F5 起**永久全开**（成就只奖行为、不再开机器；旧「改回按条件判定」的临时口径已作废）。 */
@@ -131,6 +171,21 @@ export struct CustomizePage {
     return this.fontSize > 0 ? this.fontSize : FONT_SIZE_FALLBACK;
   }
 
+  /** 当前标签的功能说明。 */
+  private activeTabDesc(): string {
+    for (let i = 0; i < CUSTOMIZE_TABS.length; i++) {
+      if (CUSTOMIZE_TABS[i].key === this.activeTab) {
+        return CUSTOMIZE_TABS[i].desc;
+      }
+    }
+    return '';
+  }
+
+  /** 第 23 批：第 i 行的当前模式（1960s 不在回显数组里，恒写实）。 */
+  private modeAt(i: number): string {
+    return i < this.animModes.length ? this.animModes[i] : 'realistic';
+  }
+
   @Builder
   sectionTitle(t: string) {
     // V1/I-U-1（D-1=A）：分区标题向设置页 groupTitle 收——12 号、常规字重、40% 灰
@@ -138,282 +193,381 @@ export struct CustomizePage {
       .width('100%').margin({ top: 24, bottom: 6 })
   }
 
+  /** 五标签页签条：金色实底＝当前标签。 */
   @Builder
-  body() {
-    // 批 63 阶段 0（任务 4／F-6）：字号滑杆移到固定区（顶栏下方、不随列表滚动）。
-    // 原位置在 17 款字体之后；行级 onTouch 吞掉竖向拖拽 → 列表滚不到底、平板上不可达。
-    Column() {
-      SettingsRow({
-        label: '字号',
-        mode: 'slider',
-        sliderValue: this.sizeValue,
-        sliderMin: FONT_SIZE_MIN,
-        sliderMax: FONT_SIZE_MAX,
-        sliderStep: 1,
-        sliderValueText: this.sizeText,
-        reveal: true,
-        onSlide: (v: number): void => {
-          const sv: number = Math.round(v);
-          this.sizeValue = sv;
-          this.sizeText = sv.toString();
-          this.onFontSize(sv);
-        },
-        onSlideLive: (v: number): void => {
-          this.sizeValue = Math.round(v);
-          this.sizeText = Math.round(v).toString();
-        },
-      })
-      Column().width('100%').height(1).backgroundColor('rgba(232,221,201,0.12)')
+  tabBar() {
+    Row() {
+      ForEach(CUSTOMIZE_TABS, (t: CustomizeTabDef) => {
+        Text(t.label)
+          .fontSize(14)
+          .fontWeight(this.activeTab === t.key ? FontWeight.Medium : FontWeight.Normal)
+          .fontColor(this.activeTab === t.key ? '#1a1a1a' : 'rgba(232,221,201,0.7)')
+          .textAlign(TextAlign.Center)
+          .height(38)
+          .layoutWeight(1)
+          .borderRadius(10)
+          .backgroundColor(this.activeTab === t.key ? '#c9a45c' : 'rgba(232,221,201,0.07)')
+          .margin({ right: 6 })
+          .onClick(() => { this.activeTab = t.key; })
+      }, (t: CustomizeTabDef) => t.key)
     }
     .width('100%')
-    .padding({ left: 14, right: 14 })
-    .margin({ bottom: 8 })
+    .padding({ left: 14, right: 8, top: 6, bottom: 2 })
+    .id('customize__tabs')
+  }
 
-        Scroll() {
-          Column() {
-            // 第 2 批 F3：两个覆盖层入口（字体管理 / 纸张自定义）。
-            // SettingsRow.label 是 string 类型（SettingsRow 已冻结），文案沿用本页既有写法。
-            Column() {
-              SettingsRow({
-                label: '字体管理',
-                mode: 'link',
-                value: '',
-                reveal: this.revealN > 0,
-                onRowClick: (): void => { this.onOpenFontManager(); },
-              })
-              Column().width('100%').height(1).backgroundColor('rgba(232,221,201,0.12)')
-              SettingsRow({
-                label: '纸张自定义',
-                mode: 'link',
-                value: '',
-                reveal: this.revealN > 0,
-                onRowClick: (): void => { this.onOpenPaperCustom(); },
-              })
-              Column().width('100%').height(1).backgroundColor('rgba(232,221,201,0.12)')
-            }
-            .width('100%')
-            .id('customize__manage_entry')
-            .margin({ bottom: 8 })
-
-            // ① 机器：四枚圆角胶囊
-            Column() {
-              this.sectionTitle('机器')
-              Row() {
-                ForEach(MACHINES, (m: MachineSpec) => {
-                  Text(MACHINE_LABEL[m.kind as string])
-                    .fontSize(15)
-                    .fontColor('#e8ddc9')
-                    .textAlign(TextAlign.Center)
-                    .layoutWeight(1).height(48)
-                    .borderRadius(28)
-                    // D7：选中态统一 2vp 金描边 + #2e2620 底（金底作废）
-                    .backgroundColor(this.machineKind === (m.kind as string) ? '#2e2620' : '#241c16')
-                    .border({ width: this.machineKind === (m.kind as string) ? 2 : 0, color: '#c9a45c' })
-                    .opacity(this.unlockedMachine(m.kind as string) ? 1 : 0.55)
-                    // D4：按压统一 0.97 / 120ms
-                    .scale({ x: this.pressedKey === (m.kind as string) ? 0.97 : 1,
-                      y: this.pressedKey === (m.kind as string) ? 0.97 : 1 })
-                    .animation({ duration: 120, curve: Curve.EaseOut })
-                    .onTouch((e: TouchEvent) => {
-                      const k: string = m.kind as string;
-                      if (e.type === TouchType.Down) {
-                        this.pressedKey = k;
-                      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
-                        this.pressedKey = '';
-                      }
-                    })
-                    .margin({ right: 10 })
-                    .onClick(() => {
-                      if (this.unlockedMachine(m.kind as string)) {
-                        this.onPickMachine(m.kind as string);
-                      }
-                    })
-                }, (m: MachineSpec) => m.kind as string)
-              }.width('100%')
-            }
-            .width('100%')
-            .id('customize__machine')
-            .opacity(this.revealN > 0 ? 1 : 0)
-            .animation({ duration: 180, curve: Curve.EaseOut })
-
-            // ② 动画模式（第 23 批／19 号稿 §4-7）：每机一行；1960s 行写「电动单套」，不留空
-            Column() {
-              this.sectionTitle('动画')
-              ForEach(ANIM_MODE_ROWS, (r: AnimModeRow, i: number) => {
-                Column() {
-                  Row() {
-                    Text(r.label).fontSize(13).fontColor('#1a1a1a').layoutWeight(1)
-                      .hitTestBehavior(HitTestMode.None)
-                    if (r.electric) {
-                      Text('电动单套').fontSize(12).fontColor('#6b6156')
-                        .hitTestBehavior(HitTestMode.None)
-                    } else {
-                      Row() {
-                        Text('写实').fontSize(12)
-                          .fontColor(this.modeAt(i) === 'realistic' ? '#1a1a1a' : '#8a7f70')
-                          .padding({ left: 10, right: 10, top: 4, bottom: 4 }).borderRadius(8)
-                          .backgroundColor(this.modeAt(i) === 'realistic' ? '#e6d3ad' : '#f3ece0')
-                          .onClick(() => { this.onPickAnimMode(r.machine, 'realistic'); })
-                        Text('模拟').fontSize(12)
-                          .fontColor(this.modeAt(i) === 'simulated' ? '#1a1a1a' : '#8a7f70')
-                          .padding({ left: 10, right: 10, top: 4, bottom: 4 }).borderRadius(8)
-                          .backgroundColor(this.modeAt(i) === 'simulated' ? '#e6d3ad' : '#f3ece0')
-                          .margin({ left: 6 })
-                          .onClick(() => { this.onPickAnimMode(r.machine, 'simulated'); })
-                      }
-                    }
-                  }.width('100%')
-                  Text(r.electric ? r.noteReal : (this.modeAt(i) === 'simulated' ? r.noteSim : r.noteReal))
-                    .fontSize(11).fontColor('#6b6156').margin({ top: 3 })
-                    .hitTestBehavior(HitTestMode.None)
-                }.width('100%').margin({ top: 10 })
-              }, (r: AnimModeRow, idx: number) => r.machine + ':' + this.modeAt(idx))
-            }
-            .width('100%').margin({ top: 24 })
-            .opacity(this.revealN > 0 ? 1 : 0)
-
-            // ①b 第 27 批（批 4）：标准件变体（按区域换 token；换一件、其余九件不动）
-            Column() {
-              this.sectionTitle('标准件')
-              ForEach(PART_ROWS, (part: string) => {
-                Column() {
-                  Text(part === 'key-grid' ? '键盘帽形' : (part === 'basket' ? '字篮风格'
-                    : (part === 'knob' ? '旋钮面' : '机身配色')))
-                    .fontSize(13).fontColor('#8a7f70').width('100%')
-                    .hitTestBehavior(HitTestMode.None)
-                  Row() {
-                    ForEach(PART_VARIANTS.filter((s: PartVariantSpec) => s.part === part)[0].values,
-                      (v: string) => {
-                        Text(v)
-                          .fontSize(12)
-                          .fontColor(CustomizeStore.partVariant(part, this.machineKind) === v ? '#1a1a1a' : '#8a7f70')
-                          .padding({ left: 10, right: 10, top: 6, bottom: 6 })
-                          .borderRadius(8)
-                          .backgroundColor(CustomizeStore.partVariant(part, this.machineKind) === v ? '#c9a45c' : '#f3ead8')
-                          .margin({ right: 8 })
-                          .onClick(() => { this.onPickPart(part, v); })
-                      }, (v: string) => part + ':' + v)
-                  }.width('100%').margin({ top: 6 })
-                }.width('100%').margin({ top: 10 })
-              }, (part: string) => part)
-            }
-            .width('100%').margin({ top: 24 })
-            .opacity(this.revealN > 0 ? 1 : 0)
-
-            // ② 纸张：四张纸卡
-            Column() {
-              this.sectionTitle('纸张')
-              Row() {
-                ForEach(PAPERS, (p: PaperSpec) => {
-                  Column() {
-                    Image($rawfile(p.textureRawfile))
-                      .width('100%').height(74).borderRadius(8).objectFit(ImageFit.Cover)
-                      .hitTestBehavior(HitTestMode.None)
-                    Text(PAPER_LABEL[p.kind as string]).fontSize(12).fontColor('#1a1a1a')
-                      .margin({ top: 6 })
-                      .hitTestBehavior(HitTestMode.None)
-                  }
-                  .layoutWeight(1).height(120)
-                  .borderRadius(12)
-                  .backgroundColor('#eee4ce')
-                  .border({ width: this.paperKind === (p.kind as string) ? 2 : 0, color: '#c9a45c' })
-                  .margin({ right: 10 })
-                  .onClick(() => { this.onPickPaper(p.kind as string); })
-                }, (p: PaperSpec) => p.kind as string)
-              }.width('100%')
-            }
-            .width('100%').margin({ top: 24 })
-            .opacity(this.revealN > 1 ? 1 : 0)
-            .animation({ duration: 180, curve: Curve.EaseOut })
-
-            // ③ 色带：三枚胶囊
-            Column() {
-              this.sectionTitle('色带')
-              Row() {
-                ForEach(RIBBONS, (r: RibbonSpec) => {
-                  Text(r.kind === 'black' ? '黑' : (r.kind === 'blue' ? '蓝' : '红'))
-                    .fontSize(15).fontColor('#eee4ce').textAlign(TextAlign.Center)
-                    .layoutWeight(1).height(48)
-                    .borderRadius(28)
-                    .backgroundColor(r.inkColor)
-                    .border({ width: this.ribbonKind === (r.kind as string) ? 2 : 0, color: '#c9a45c' })
-                    .margin({ right: 10 })
-                    .onClick(() => { this.onPickRibbon(r.kind as string); })
-                }, (r: RibbonSpec) => r.kind as string)
-              }.width('100%')
-            }
-            .width('100%').margin({ top: 24 })
-            .opacity(this.revealN > 2 ? 1 : 0)
-            .animation({ duration: 180, curve: Curve.EaseOut })
-
-            // ④ 字体：17 款分组列表
-            Column() {
-              this.sectionTitle('字体')
-              ForEach(this.groups(), (g: string) => {
-                Text(GROUP_LABEL[g]).fontSize(12).fontColor('rgba(232,221,201,0.6)')
-                  .width('100%').margin({ top: 12, bottom: 6 })
-                ForEach(this.fontsOf(g), (f: FontSpec) => {
-                  Row() {
-                    Text(f.sample).fontSize(17)
-                      .fontFamily(f.familyName)
-                      .fontColor('#e8ddc9')
-                      .width(56)
-                    Text(f.familyName).fontSize(15).fontColor('rgba(232,221,201,0.75)')
-                    Blank()
-                    if (this.failedFonts.indexOf(f.familyName) >= 0) {
-                      Text('未加载').fontSize(12).fontColor('#a33327')
-                    } else if (this.fontKind === (f.font as string)) {
-                      AppIcon({ kind: 'check', iconSize: 17, color: '#c9a45c' })
-                    }
-                  }
-                  .width('100%').height(52).borderRadius(12)
-                  .padding({ left: 14, right: 14 })
-                  .backgroundColor(this.fontKind === (f.font as string) ? '#2e2620' : '#241c16')
-                  .margin({ bottom: 6 })
-                  .onClick(() => { this.onPickFont(f.font as string); })
-                }, (f: FontSpec) => f.font as string)
-              }, (g: string) => g)
-            }
-            .width('100%').margin({ top: 24 })
-            .opacity(this.revealN > 3 ? 1 : 0)
-            .animation({ duration: 180, curve: Curve.EaseOut })
-
-            // 第 2 批 F3：字号滑杆 + 每机字体（只读展示；换字体走「字体管理」页）
-            Column() {
-
-              Text('每机字体').fontSize(15).fontColor('#e8ddc9')
-                .width('100%').margin({ top: 16, bottom: 4 })
-              ForEach(MACHINES, (m: MachineSpec, index: number) => {
-                Row() {
-                  Text(MACHINE_LABEL[m.kind as string]).fontSize(13)
-                    .fontColor('rgba(232,221,201,0.6)').width(72)
-                  Text(this.machineFamily(index))
-                    .fontSize(14)
-                    .fontColor('rgba(232,221,201,0.75)')
-                    .fontFamily(this.machineFamily(index).length > 0
-                      ? this.machineFamily(index) : 'CourierPrime')
-                    .maxLines(1)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                    .layoutWeight(1)
+  /** 机器标签：机型胶囊＋动画模式。 */
+  @Builder
+  machineTab() {
+    Column() {
+      // ① 机器：五枚圆角胶囊
+      Column() {
+        this.sectionTitle('机器')
+        Row() {
+          ForEach(MACHINES, (m: MachineSpec) => {
+            Text(MACHINE_LABEL[m.kind as string])
+              .fontSize(15)
+              .fontColor('#e8ddc9')
+              .textAlign(TextAlign.Center)
+              .layoutWeight(1).height(48)
+              .borderRadius(28)
+              // D7：选中态统一 2vp 金描边 + #2e2620 底（金底作废）
+              .backgroundColor(this.machineKind === (m.kind as string) ? '#2e2620' : '#241c16')
+              .border({ width: this.machineKind === (m.kind as string) ? 2 : 0, color: '#c9a45c' })
+              .opacity(this.unlockedMachine(m.kind as string) ? 1 : 0.55)
+              // D4：按压统一 0.97 / 120ms
+              .scale({ x: this.pressedKey === (m.kind as string) ? 0.97 : 1,
+                y: this.pressedKey === (m.kind as string) ? 0.97 : 1 })
+              .animation({ duration: 120, curve: Curve.EaseOut })
+              .onTouch((e: TouchEvent) => {
+                const k: string = m.kind as string;
+                if (e.type === TouchType.Down) {
+                  this.pressedKey = k;
+                } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+                  this.pressedKey = '';
                 }
-                .width('100%').height(34)
-              }, (m: MachineSpec) => m.kind as string)
-            }
-            .width('100%').margin({ top: 24 })
-            .opacity(this.revealN > 3 ? 1 : 0)
-            .animation({ duration: 180, curve: Curve.EaseOut })
+              })
+              .margin({ right: 10 })
+              .onClick(() => {
+                if (this.unlockedMachine(m.kind as string)) {
+                  this.onPickMachine(m.kind as string);
+                }
+              })
+          }, (m: MachineSpec) => m.kind as string)
+        }.width('100%')
+      }
+      .width('100%')
+      .id('customize__machine')
 
+      // ② 动画模式（第 23 批／19 号稿 §4-7）：每机一行；1960s 行写「电动单套」，不留空
+      Column() {
+        this.sectionTitle('动画')
+        ForEach(ANIM_MODE_ROWS, (r: AnimModeRow, i: number) => {
+          Column() {
+            Row() {
+              Text(r.label).fontSize(13).fontColor('#e8ddc9').layoutWeight(1)
+                .hitTestBehavior(HitTestMode.None)
+              if (r.electric) {
+                Text('电动单套').fontSize(12).fontColor('rgba(232,221,201,0.55)')
+                  .hitTestBehavior(HitTestMode.None)
+              } else {
+                Row() {
+                  Text('写实').fontSize(12)
+                    .fontColor(this.modeAt(i) === 'realistic' ? '#1a1a1a' : '#8a7f70')
+                    .padding({ left: 10, right: 10, top: 4, bottom: 4 }).borderRadius(8)
+                    .backgroundColor(this.modeAt(i) === 'realistic' ? '#e6d3ad' : '#f3ece0')
+                    .onClick(() => { this.onPickAnimMode(r.machine, 'realistic'); })
+                  Text('模拟').fontSize(12)
+                    .fontColor(this.modeAt(i) === 'simulated' ? '#1a1a1a' : '#8a7f70')
+                    .padding({ left: 10, right: 10, top: 4, bottom: 4 }).borderRadius(8)
+                    .backgroundColor(this.modeAt(i) === 'simulated' ? '#e6d3ad' : '#f3ece0')
+                    .margin({ left: 6 })
+                    .onClick(() => { this.onPickAnimMode(r.machine, 'simulated'); })
+                }
+              }
+            }.width('100%')
+            Text(r.electric ? r.noteReal : (this.modeAt(i) === 'simulated' ? r.noteSim : r.noteReal))
+              .fontSize(11).fontColor('rgba(232,221,201,0.55)').margin({ top: 3 })
+              .hitTestBehavior(HitTestMode.None)
           }
-          .width('100%').padding({ left: 20, right: 20 })
-        }
-        .id('customize__options')
-        .layoutWeight(1).width('100%').scrollBar(BarState.Off)
+          .width('100%')
+          .padding({ left: 12, right: 12, top: 10, bottom: 10 })
+          .borderRadius(12)
+          .backgroundColor('#241c16')
+          .margin({ bottom: 8 })
+        }, (r: AnimModeRow, idx: number) => r.machine + ':' + this.modeAt(idx))
+      }
+      .width('100%').margin({ top: 24 })
+    }
+    .width('100%')
+    .layoutWeight(1)
+    .alignItems(HorizontalAlign.Start)
+    .padding({ left: 20, right: 20, bottom: 20 })
+    .id('customize__options')
   }
 
-  /** 第 23 批：第 i 行的当前模式（1960s 不在回显数组里，恒写实）。 */
-  private modeAt(i: number): string {
-    return i < this.animModes.length ? this.animModes[i] : 'realistic';
+  /** 纸张标签：四张纸卡＋纸张自定义入口。 */
+  @Builder
+  paperTab() {
+    Column() {
+      // 纸张自定义入口（第 2 批 F3）
+      Column() {
+        SettingsRow({
+          label: '纸张自定义',
+          mode: 'link',
+          value: '',
+          reveal: true,
+          onRowClick: (): void => { this.onOpenPaperCustom(); },
+        })
+        Column().width('100%').height(1).backgroundColor('rgba(232,221,201,0.12)')
+      }
+      .width('100%')
+      .id('customize__manage_entry')
+      .margin({ top: 8, bottom: 8 })
+
+      // ② 纸张：四张纸卡
+      Column() {
+        this.sectionTitle('纸张')
+        Row() {
+          ForEach(PAPERS, (p: PaperSpec) => {
+            Column() {
+              Image($rawfile(p.textureRawfile))
+                .width('100%').height(74).borderRadius(8).objectFit(ImageFit.Cover)
+                .hitTestBehavior(HitTestMode.None)
+              Text(PAPER_LABEL[p.kind as string]).fontSize(12).fontColor('#1a1a1a')
+                .margin({ top: 6 })
+                .hitTestBehavior(HitTestMode.None)
+            }
+            .layoutWeight(1).height(120)
+            .borderRadius(12)
+            .backgroundColor('#eee4ce')
+            .border({ width: this.paperKind === (p.kind as string) ? 2 : 0, color: '#c9a45c' })
+            .margin({ right: 10 })
+            .onClick(() => { this.onPickPaper(p.kind as string); })
+          }, (p: PaperSpec) => p.kind as string)
+        }.width('100%')
+      }
+      .width('100%').margin({ top: 24 })
+    }
+    .width('100%')
+    .layoutWeight(1)
+    .alignItems(HorizontalAlign.Start)
+    .padding({ left: 20, right: 20, bottom: 20 })
   }
+
+  /** 色带标签：三枚胶囊。 */
+  @Builder
+  ribbonTab() {
+    Column() {
+      Column() {
+        this.sectionTitle('色带')
+        Row() {
+          ForEach(RIBBONS, (r: RibbonSpec) => {
+            Text(r.kind === 'black' ? '黑' : (r.kind === 'blue' ? '蓝' : '红'))
+              .fontSize(15).fontColor('#eee4ce').textAlign(TextAlign.Center)
+              .layoutWeight(1).height(48)
+              .borderRadius(28)
+              .backgroundColor(r.inkColor)
+              .border({ width: this.ribbonKind === (r.kind as string) ? 2 : 0, color: '#c9a45c' })
+              .margin({ right: 10 })
+              .onClick(() => { this.onPickRibbon(r.kind as string); })
+          }, (r: RibbonSpec) => r.kind as string)
+        }.width('100%')
+      }
+      .width('100%').margin({ top: 24 })
+    }
+    .width('100%')
+    .layoutWeight(1)
+    .alignItems(HorizontalAlign.Start)
+    .padding({ left: 20, right: 20, bottom: 20 })
+  }
+
+  /** 字体标签：字号滑杆固定在顶部（批 63 修法：不随列表滚动）＋字体列表。 */
+  @Builder
+  fontTab() {
+    Column() {
+      // 批 63 阶段 0（任务 4／F-6）：字号滑杆固定区，不随列表滚动。
+      // 行级 onTouch 吞掉竖向拖拽 → 若放进 Scroll，列表滚不到底、平板上不可达；此处保持在 Scroll 外。
+      Column() {
+        SettingsRow({
+          label: '字号',
+          mode: 'slider',
+          sliderValue: this.sizeValue,
+          sliderMin: FONT_SIZE_MIN,
+          sliderMax: FONT_SIZE_MAX,
+          sliderStep: 1,
+          sliderValueText: this.sizeText,
+          reveal: true,
+          onSlide: (v: number): void => {
+            const sv: number = Math.round(v);
+            this.sizeValue = sv;
+            this.sizeText = sv.toString();
+            this.onFontSize(sv);
+          },
+          onSlideLive: (v: number): void => {
+            this.sizeValue = Math.round(v);
+            this.sizeText = Math.round(v).toString();
+          },
+        })
+        Column().width('100%').height(1).backgroundColor('rgba(232,221,201,0.12)')
+      }
+      .width('100%')
+      .padding({ left: 14, right: 14 })
+      .margin({ bottom: 4, top: 4 })
+
+      Scroll() {
+        Column() {
+          // 字体管理入口（第 2 批 F3）
+          Column() {
+            SettingsRow({
+              label: '字体管理',
+              mode: 'link',
+              value: '',
+              reveal: true,
+              onRowClick: (): void => { this.onOpenFontManager(); },
+            })
+            Column().width('100%').height(1).backgroundColor('rgba(232,221,201,0.12)')
+          }
+          .width('100%')
+          .margin({ top: 8, bottom: 8 })
+
+          // ④ 字体：17 款分组列表
+          Column() {
+            this.sectionTitle('字体')
+            ForEach(this.groups(), (g: string) => {
+              Text(GROUP_LABEL[g]).fontSize(12).fontColor('rgba(232,221,201,0.6)')
+                .width('100%').margin({ top: 12, bottom: 6 })
+              ForEach(this.fontsOf(g), (f: FontSpec) => {
+                Row() {
+                  Text(f.sample).fontSize(17)
+                    .fontFamily(f.familyName)
+                    .fontColor('#e8ddc9')
+                    .width(56)
+                  Text(f.familyName).fontSize(15)
+                    .fontColor(this.fontKind === (f.font as string) ? '#fff3dd' : 'rgba(232,221,201,0.75)')
+                  Blank()
+                  if (this.failedFonts.indexOf(f.familyName) >= 0) {
+                    Text('未加载').fontSize(12).fontColor('#a33327')
+                  } else if (this.fontKind === (f.font as string)) {
+                    // 2026-12-01：选中标识三重——金描边＋更深底色＋大号勾选，肉眼一眼可辨
+                    AppIcon({ kind: 'check', iconSize: 22, color: '#e8c47a' })
+                  }
+                }
+                .width('100%').height(52).borderRadius(12)
+                .padding({ left: 14, right: 14 })
+                .backgroundColor(this.fontKind === (f.font as string) ? '#3a2f22' : '#241c16')
+                .border({ width: this.fontKind === (f.font as string) ? 2 : 0, color: '#c9a45c' })
+                .margin({ bottom: 6 })
+                .onClick(() => { this.onPickFont(f.font as string); })
+              }, (f: FontSpec) => f.font as string)
+            }, (g: string) => g)
+          }
+          .width('100%').margin({ top: 8 })
+
+          // 第 2 批 F3：每机字体（只读展示；换字体走「字体管理」页）
+          Column() {
+            Text('每机字体').fontSize(15).fontColor('#e8ddc9')
+              .width('100%').margin({ top: 16, bottom: 4 })
+            ForEach(MACHINES, (m: MachineSpec, index: number) => {
+              Row() {
+                Text(MACHINE_LABEL[m.kind as string]).fontSize(13)
+                  .fontColor('rgba(232,221,201,0.6)').width(72)
+                Text(this.machineFamily(index))
+                  .fontSize(14)
+                  .fontColor('rgba(232,221,201,0.75)')
+                  .fontFamily(this.machineFamily(index).length > 0
+                    ? this.machineFamily(index) : 'CourierPrime')
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .layoutWeight(1)
+              }
+              .width('100%').height(34)
+            }, (m: MachineSpec) => m.kind as string)
+          }
+          .width('100%').margin({ top: 16 })
+        }
+        .width('100%').padding({ left: 20, right: 20, bottom: 20 })
+      }
+      .layoutWeight(1).width('100%').scrollBar(BarState.Off)
+    }
+    .layoutWeight(1).width('100%')
+  }
+
+  /** 标准件标签：四件变体（按当前机型）。 */
+  @Builder
+  partsTab() {
+    Column() {
+      Column() {
+        this.sectionTitle('标准件')
+        ForEach(PART_ROWS, (part: string, idx: number) => {
+          Column() {
+            Text(part === 'key-grid' ? '键盘帽形' : (part === 'basket' ? '字篮风格'
+              : (part === 'knob' ? '旋钮面' : '机身配色')))
+              .fontSize(13).fontColor('rgba(232,221,201,0.65)').width('100%')
+              .hitTestBehavior(HitTestMode.None)
+            Flex({ wrap: FlexWrap.Wrap }) {
+              ForEach(PART_VARIANTS.filter((s: PartVariantSpec) => s.part === part)[0].values,
+                (v: string) => {
+                  Text(v)
+                    .fontSize(12)
+                    .fontColor(this.partSel[idx] === v ? '#1a1a1a' : '#8a7f70')
+                    .padding({ left: 10, right: 10, top: 6, bottom: 6 })
+                    .borderRadius(8)
+                    .backgroundColor(this.partSel[idx] === v ? '#c9a45c' : '#f3ead8')
+                    .border({ width: this.partSel[idx] === v ? 2 : 0, color: '#e8c47a' })
+                    .margin({ right: 8, bottom: 6 })
+                    .onClick(() => {
+                      // 2026-12-01：先改本地 @State（立即重算本行四个 chip 的选中样式），再回写 store/Index。
+                      const next: string[] = this.partSel.slice();
+                      next[idx] = v;
+                      this.partSel = next;
+                      this.onPickPart(part, v);
+                      hilog.info(0x0000, 'Customize', 'part pick %{public}s=%{public}s', part, v);
+                    })
+                }, (v: string) => part + ':' + v)
+            }.width('100%').margin({ top: 6 })
+          }.width('100%').margin({ top: 10 })
+        }, (part: string) => part)
+      }
+      .width('100%').margin({ top: 8 })
+    }
+    .width('100%')
+    .layoutWeight(1)
+    .alignItems(HorizontalAlign.Start)
+    .padding({ left: 20, right: 20, bottom: 20 })
+  }
+
+  @Builder
+  body() {
+    Column() {
+      this.tabBar()
+      // 每个标签自己的功能说明
+      Text(this.activeTabDesc())
+        .fontSize(12)
+        .fontColor('rgba(232,221,201,0.55)')
+        .lineHeight(17)
+        .width('100%')
+        .padding({ left: 20, right: 20, top: 6, bottom: 8 })
+        .maxLines(2)
+      Column() {
+        if (this.activeTab === 'machine') {
+          this.machineTab()
+        } else if (this.activeTab === 'paper') {
+          this.paperTab()
+        } else if (this.activeTab === 'ribbon') {
+          this.ribbonTab()
+        } else if (this.activeTab === 'font') {
+          this.fontTab()
+        } else {
+          this.partsTab()
+        }
+      }
+      .width('100%')
+      .layoutWeight(1)
+    }
+    .width('100%').height('100%')
+  }
+
   build() {
     PageShell({
         guidePage: 'customize',
@@ -436,5 +590,3 @@ export function guideStepsForCustomize(): SpotlightStep[] {
     { text: $r('app.string.guide_customize_3'), anchorId: 'customize__manage_entry' },
   ];
 }
-
-

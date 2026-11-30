@@ -1,0 +1,42 @@
+# customize theme tabs gate (2026-12-01)
+# 比对工具 tools/gate-compare.py；阈值 30；判据四区 0.00%
+=== docs/shots/3578_1920s_gate_tablet.png docs/shots/4484_theme_tabs_gate_tablet_a.png
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\theme-tabs\docs\shots\3578_1920s_gate_tablet.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\theme-tabs\docs\shots\4484_theme_tabs_gate_tablet_a.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+=== docs/shots/3579_1920s_gate_phone.png docs/shots/4486_theme_tabs_gate_phone_a.png
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\theme-tabs\docs\shots\3579_1920s_gate_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\theme-tabs\docs\shots\4486_theme_tabs_gate_phone_a.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+=== docs/shots/4484_theme_tabs_gate_tablet_a.png docs/shots/4485_theme_tabs_gate_tablet_b.png
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\theme-tabs\docs\shots\4484_theme_tabs_gate_tablet_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\theme-tabs\docs\shots\4485_theme_tabs_gate_tablet_b.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+=== docs/shots/4486_theme_tabs_gate_phone_a.png docs/shots/4487_theme_tabs_gate_phone_b.png
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\theme-tabs\docs\shots\4486_theme_tabs_gate_phone_a.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\theme-tabs\docs\shots\4487_theme_tabs_gate_phone_b.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
