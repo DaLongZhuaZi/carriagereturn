@@ -13,9 +13,10 @@
  *
  * 去 V 叉批（2026-11-30，用户令）：
  *  - 删 V 型叉（原 RibbonVibrator26 内的叉）与叉 PNG、叉钳制、forkLift 记录；本批不做任何叉联动；
- *  - 色带段保留并固定：宽 346.7·sx、高 8vp（上黑 4 + 下红 4）、顶偏移 2vp、居中、
- *    按凹槽拱形裁剪，不绑任何动画与手势（用户 2026-11-30 纠正：不动色带位置）；
- *  - 凹槽由面板 PNG 烘焙，删叉后槽内除固定色带段外不补画任何东西。
+ *  - 色带段保留并固定：宽 346.7·sx、高 8vp（上黑 4 + 下红 4）、居中、按凹槽拱形裁剪；
+ *    **整段上抬**，使可见红段中心对齐面板顶沿银边中心（黑段被面板顶沿裁掉），
+ *    不绑任何动画与手势（用户 2026-11-30 终版：红线抬到与银边对齐）；
+ *  - 凹槽由面板 PNG 烘焙，删叉后槽内除固定红段外不补画任何东西。
  *
  * 资产 → vp 映射（与 tools/make-topcover-assets.py 同源）：
  *  - 除滚花轮外，全部资产是**整槽画布**（手机 2448×813、平板 3200×692），
@@ -46,10 +47,17 @@ const GROOVE_RX_FRAC: number = 0.275;
 const GROOVE_TOP_FRAC: number = 0.05;
 const GROOVE_RY_FRAC: number = 0.42;
 
-/** 固定色带段（§3.1a）：宽 346.7·sx、上黑 4 + 下红 4；顶＝盖板顶沿 + 2vp。 */
+/** 固定色带段（§3.1a）：宽 346.7·sx、上黑 4 + 下红 4；红段上抬到面板顶沿银边。 */
 const RIBBON_W_BASE: number = 346.7;
 const RIBBON_HALF_H: number = 4;
-const RIBBON_TOP_OFF: number = 2;
+/**
+ * 可见红段中心相对槽位顶的比例（用户 2026-11-30 终版口径：与面板顶沿银边中心对齐）。
+ * 几何银边中心实测 ≈0.00263·W；按可见红段（顶部被面板顶沿裁掉、末行抗锯齿）再下移约 0.5px
+ * 校准为 0.00302·W，双机实测可见红段中心与银边中心差 ≤1px。
+ */
+const RIBBON_SILVER_CENTER_FRAC: number = 0.00302;
+/** 色带裁剪容器高（覆盖可见红段；原顶偏移 2 + 色带 8 = 10vp）。 */
+const RIBBON_CLIP_H: number = 10;
 
 /** 拨片档位：0=BLACK / 1=BLUE / 2=RED（自上而下，与 RIBBONS 同序）。 */
 export const RIBBON_STOPS: number = 3;
@@ -165,9 +173,18 @@ export struct TopCover26 {
     return RIBBON_W_BASE * this.sx;
   }
 
-  /** 裁剪带高：色带顶偏移 2 + 色带 8 = 10vp。 */
+  /**
+   * 色带顶偏移（vp）：把可见红段中心抬到面板顶沿银边中心。
+   * 红段底 = topOff + 8vp；红段顶被容器顶（面板顶沿）裁掉 ⇒ 可见中心 = (topOff+8)/2。
+   * 令其等于 RIBBON_SILVER_CENTER_FRAC·W ⇒ topOff = 2·frac·W − 8。
+   */
+  private ribbonTopOff(): number {
+    return 2 * RIBBON_SILVER_CENTER_FRAC * this.widthVp - RIBBON_HALF_H * 2;
+  }
+
+  /** 裁剪容器高（固定 10vp；覆盖可见红段）。 */
   private clipH(): number {
-    return RIBBON_TOP_OFF + RIBBON_HALF_H * 2;
+    return RIBBON_CLIP_H;
   }
 
   build() {
@@ -176,26 +193,33 @@ export struct TopCover26 {
       Image($rawfile(this.panelRawfile()))
         .width('100%').height('100%').objectFit(ImageFit.Fill)
         .hitTestBehavior(HitTestMode.None)
-      // 2) 固定色带段（去 V 叉批保留）：上黑 4vp + 下红 4vp，顶＝盖板顶沿 + 2vp，
-      //    居中并按凹槽拱形裁剪；固定不动，不绑任何动画与手势。
-      Stack({ alignContent: Alignment.TopStart }) {
-        Column()
-          .width(this.bandW()).height(RIBBON_HALF_H * 2)
-          .linearGradient({
-            direction: GradientDirection.Bottom,
-            colors: [['#1f1f21', 0.0], ['#0d0d0f', 0.48], ['#8f1f1c', 0.52],
-              ['#d23a33', 0.82], ['#a33327', 1.0]],
-          })
-          .position({
-            x: (this.widthVp - this.bandW()) / 2 - this.grooveLeft(),
-            y: RIBBON_TOP_OFF,
-          })
-          .hitTestBehavior(HitTestMode.None)
+      // 2) 固定色带段（去 V 叉批）：上黑 4vp + 下红 4vp；整段上抬，使可见红段中心
+      //    对齐面板顶沿银边中心（黑段被面板顶沿裁掉）；居中并按凹槽拱形裁剪；
+      //    固定不动，不绑任何动画与手势。
+      //    双层裁剪：外层矩形裁到面板顶沿（防止色带从槽位上方露出），内层 EllipseShape 拱形裁。
+      Stack() {
+        Stack({ alignContent: Alignment.TopStart }) {
+          Column()
+            .width(this.bandW()).height(RIBBON_HALF_H * 2)
+            .linearGradient({
+              direction: GradientDirection.Bottom,
+              colors: [['#1f1f21', 0.0], ['#0d0d0f', 0.48], ['#8f1f1c', 0.52],
+                ['#d23a33', 0.82], ['#a33327', 1.0]],
+            })
+            .position({
+              x: (this.widthVp - this.bandW()) / 2 - this.grooveLeft(),
+              y: this.ribbonTopOff(),
+            })
+            .hitTestBehavior(HitTestMode.None)
+        }
+        .width(this.grooveW()).height(this.clipH())
+        .clipShape(new EllipseShape({ width: this.grooveW(), height: this.grooveRy() * 2 })
+          .position({ x: 0, y: -this.grooveRy() }))
+        .hitTestBehavior(HitTestMode.None)
       }
       .width(this.grooveW()).height(this.clipH())
       .position({ x: this.grooveLeft(), y: this.grooveTop() })
-      .clipShape(new EllipseShape({ width: this.grooveW(), height: this.grooveRy() * 2 })
-        .position({ x: 0, y: -this.grooveRy() }))
+      .clip(true)
       .hitTestBehavior(HitTestMode.None)
       // 3) 色带拨片滑槽（PNG 底 + 代码滑块/三色指示点；点按循环、拖拽吸附）
       RibbonDial26({

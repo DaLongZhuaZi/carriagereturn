@@ -1,6 +1,6 @@
 {
   "baseline": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\topcover-remove-fork\\docs\\shots\\3579_1920s_gate_phone.png",
-  "current": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\topcover-remove-fork\\docs\\shots\\4322_topcover_removefork_empty_phone.png",
+  "current": "D:\\HarmonyAPP\\carriagereturn\\.worktrees\\topcover-remove-fork\\docs\\shots\\4330_topcover_removefork_empty_phone.png",
   "size": [
     1224,
     2776
@@ -38,8 +38,8 @@
         1721
       ],
       "pixels": 246844,
-      "over_threshold": 29922,
-      "percent": 12.12,
+      "over_threshold": 29162,
+      "percent": 11.81,
       "max_channel_diff": 229,
       "passed": false,
       "box": [
@@ -58,8 +58,8 @@
         1721
       ],
       "pixels": 254176,
-      "over_threshold": 93509,
-      "percent": 36.79,
+      "over_threshold": 92631,
+      "percent": 36.44,
       "max_channel_diff": 233,
       "passed": false,
       "box": [
@@ -78,8 +78,8 @@
         1721
       ],
       "pixels": 246844,
-      "over_threshold": 30291,
-      "percent": 12.27,
+      "over_threshold": 29526,
+      "percent": 11.96,
       "max_channel_diff": 229,
       "passed": false,
       "box": [
