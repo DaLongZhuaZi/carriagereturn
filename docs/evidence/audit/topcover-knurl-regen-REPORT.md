@@ -261,4 +261,14 @@ node --experimental-strip-types --test tools/tests/*.mjs
 
 ## 11. 远端
 
-- 推送 `topcover/knurl-regen` 后用 `gh api` 核对远端 HEAD（见提交回执），**不合 main**。
+- 推送：`git push -u origin topcover/knurl-regen` → 新分支创建成功。
+- 首次推送后 `gh api repos/DaLongZhuaZi/carriagereturn/git/ref/heads/topcover/knurl-regen`：
+  远端 `object.sha` = `19c13e7611ee41dc8ee706ff23b875f4517ad372`，与当时本地 HEAD 一致（**MATCH**）。
+- **未合 main**，等 Kit 复核。
+
+## 附：本批提交
+
+- `de0da84` 阶段 1：素材重生成（周期 8→20、峰谷 46→88）+ 量测账本
+- `fc800b4` 阶段 2：双机五机型实拍 4390–4409 + 像素 30/30 + 交互双机
+- `19c13e7` 阶段 3：门图 A/B 10 对 0.00% + 单测 179/170/9 + REPORT
+- 本回执补记：gh api 核对 MATCH（最终 HEAD 见 git log 顶端）

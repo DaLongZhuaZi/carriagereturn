@@ -30,7 +30,8 @@
 - 单测 179/170/9，与基线一致、零新增。
 - 文件：`topcover-knurl-gate.txt`、`topcover-knurl-<dev>-interact.txt`、`topcover-knurl-tests.txt`。
 
-## 阶段 4：REPORT + 推送（完成/待推送）
+## 阶段 4：REPORT + 推送（完成）
 
 - `docs/evidence/audit/topcover-knurl-regen-REPORT.md` 已写；基线不自行替换。
-- 待：`git push origin topcover/knurl-regen` + `gh api` 核对远端 HEAD。
+- `git push -u origin topcover/knurl-regen` 成功；`gh api` 远端 HEAD =
+  `19c13e7611ee41dc8ee706ff23b875f4517ad372`，与本地一致（MATCH）；不合 main，等 Kit 复核。
