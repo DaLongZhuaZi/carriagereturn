@@ -90,7 +90,7 @@ import { KeyWell } from '../components/KeyWell';
 import { TopZone26, Lid26, FunctionCaps26, FontPlate26, CandStrip26, TopDeck26, TriMark26 } from '../components/type26/Parts26';
 import { Carriage26 } from '../components/type26/Carriage26';
 import { PullChain26 } from '../components/type26/PullChain26';
-import { TopCover26, KnurlWheel26 } from '../components/type26/TopCover26';
+import { TopCover26, KnurlWheel26, forkLiftVpForRibbon } from '../components/type26/TopCover26';
 
 // §14：拨杆暂留 Index（几何已由 Blueprint 提供）
 import { MachineBlueprint } from '../machines/BlueprintTypes';
@@ -295,6 +295,8 @@ struct Index {
   /** 第 2 批 F3：字体偏好变更计数（触发换装页四机字体行刷新）。 */
   @State fontPrefsRev: number = 0;
   @State ribbon: RibbonKind = DEFAULT_RIBBON;
+  /** 顶盖计数器显示模式：0=字符 / 1=词 / 2=行（点按循环；不落盘）。 */
+  @State topCoverCounterMode: number = 0;
   @State @Watch('onHintChanged') hintText: string = '';
   /** F5/R5：提示条可见（1.8s 自动收起）。 */
   @State hintVisible: boolean = false;
@@ -1675,12 +1677,12 @@ struct Index {
   }
 
   /**
-   * 顶盖重构 阶段 1（Q9 分支 A）：V 叉 x（字篮槽局部坐标，vp）——跟击打点、钳制在凹槽内。
+   * 顶盖重构（Q9 分支 A）：V 叉 x（字篮槽局部坐标，vp）——跟击打点、钳制在凹槽内。
    *
    * 与 Carriage26.strikeX() 同源：paperLeft + marginL + cursorXVp26() + carriageOffsetVp；
    * marginL 必须与 stagePaper 传给 Carriage26 的值一致（customMarginH > 0 ? customMarginH : 25，
    * letter 纸实测 48，D1）。叉半宽按资产真实臂展：tan(25°)·0.336H + 臂半宽 0.75%W + 描边余量 0.2%W；
-   * 凹槽按资产几何（中心 50%W、rx 21.5%W，见 TopCover26.ets 与进度文件 1.2 的 D8 说明）。
+   * 凹槽按资产几何（D10：中心 50%W、rx 27.5%W ⇒ x 22.5%–77.5%，见 TopCover26.ets）。
    */
   private topCoverForkXVp(): number {
     const w: number = this.machineWidth26();
@@ -1689,11 +1691,111 @@ struct Index {
     const strike: number = (w - this.paperPanelWidthVp()) / 2 + marginL
       + this.cursorXVp26() + this.carriageOffsetVp;
     const half: number = TOPCOVER_FORK_TAN25 * (0.80 * 0.42 * h) + 0.0095 * w;
-    const lo: number = 0.285 * w + half;
-    const hi: number = 0.715 * w - half;
+    const lo: number = 0.225 * w + half;
+    const hi: number = 0.775 * w - half;
     if (strike < lo) { return lo; }
     if (strike > hi) { return hi; }
     return strike;
+  }
+
+  // ---------------------------------------------------------------- 顶盖三件接线
+
+  /** 当前色带档位索引（0=BLACK / 1=BLUE / 2=RED）。 */
+  private topCoverRibbonIndex(): number {
+    if (this.ribbon === RibbonKind.BLUE) { return 1; }
+    if (this.ribbon === RibbonKind.RED) { return 2; }
+    return 0;
+  }
+
+  /** 拨片选中：走既有 applyRibbon（inkColor / docModel / 落盘 / 换装页同链）+ 卡扣声。 */
+  private onTopCoverRibbon(index: number): void {
+    const kind: RibbonKind = index === 1 ? RibbonKind.BLUE
+      : (index === 2 ? RibbonKind.RED : RibbonKind.BLACK);
+    this.applyRibbon(kind, true);
+    this.audioService.playChainClick();
+    this.audioService.vibrate();
+    hilog.info(DOMAIN, TAG, 'topcover dial -> %{public}s ink=%{public}s lift=%{public}s',
+      kind as string, this.inkColor, forkLiftVpForRibbon(index).toFixed(2));
+  }
+
+  private isCoverSpace(ch: string): boolean {
+    return ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '　';
+  }
+
+  /** CJK 统一表意文字（每字计 1 词 / 1 字）。 */
+  private isCoverCjk(ch: string): boolean {
+    const c: number = ch.charCodeAt(0);
+    return (c >= 0x3400 && c <= 0x4DBF) || (c >= 0x4E00 && c <= 0x9FFF)
+      || (c >= 0xF900 && c <= 0xFAFF);
+  }
+
+  /** 空白 + 中英文标点都作词分隔。 */
+  private isCoverSeparator(ch: string): boolean {
+    if (this.isCoverSpace(ch)) { return true; }
+    const c: number = ch.charCodeAt(0);
+    return (c >= 0x3000 && c <= 0x303F) || (c >= 0xFF00 && c <= 0xFF65)
+      || (c >= 0x2000 && c <= 0x206F);
+  }
+
+  /** 字符数：内存 rows 去空白（空格/换行/空行不计）。 */
+  private topCoverCharCount(): number {
+    let n: number = 0;
+    for (let i = 0; i < this.rows.length; i++) {
+      const text: string = this.rows[i].text;
+      for (let j = 0; j < text.length; j++) {
+        if (!this.isCoverSpace(text.charAt(j))) { n++; }
+      }
+    }
+    return n;
+  }
+
+  /** 词数：空白/标点切分，中文每字 1 词；英文连续字母算 1 词。 */
+  private topCoverWordCount(): number {
+    let n: number = 0;
+    let inWord: boolean = false;
+    for (let i = 0; i < this.rows.length; i++) {
+      const text: string = this.rows[i].text;
+      for (let j = 0; j < text.length; j++) {
+        const ch: string = text.charAt(j);
+        if (this.isCoverSeparator(ch)) {
+          inWord = false;
+        } else if (this.isCoverCjk(ch)) {
+          inWord = false;
+          n++;
+        } else if (!inWord) {
+          inWord = true;
+          n++;
+        }
+      }
+      inWord = false;
+    }
+    return n;
+  }
+
+  /** 计数器显示值：按当前模式取当前文档计数（行数含末尾空行，与纸上行数一致）。 */
+  private topCoverCounterValue(): number {
+    if (this.topCoverCounterMode === 1) { return this.topCoverWordCount(); }
+    if (this.topCoverCounterMode === 2) { return this.docLineTexts().length; }
+    return this.topCoverCharCount();
+  }
+
+  /** 计数器点按：字符 → 词 → 行循环。 */
+  private onTopCoverCounterModeTap(): void {
+    this.topCoverCounterMode = (this.topCoverCounterMode + 1) % 3;
+    const names: string[] = ['chars', 'words', 'lines'];
+    hilog.info(DOMAIN, TAG, 'topcover counter mode=%{public}s value=%{public}d',
+      names[this.topCoverCounterMode], this.topCoverCounterValue());
+  }
+
+  /** 滚花轮每跨一肋：音量 ±5vp（上拨 +5），写 volume0to100 偏好并落音效/震动。 */
+  private onKnurlStep(delta: number): void {
+    let next: number = this.volume0to100 + delta * 5;
+    if (next < 0) { next = 0; }
+    if (next > 100) { next = 100; }
+    this.setVolume(next);
+    this.audioService.playChainClick();
+    this.audioService.vibrate();
+    hilog.info(DOMAIN, TAG, 'knurl step d=%{public}d vol=%{public}d', delta, next);
   }
 
   private paperVisibleTargetVp(): number {
@@ -4904,7 +5006,7 @@ struct Index {
   }
 
   /**
-   * basketZone 槽位：TopCover26（2026-11-30 顶盖重构阶段 1，整块替换旧 Basket26 扇井）。
+   * basketZone 槽位：TopCover26（2026-11-30 顶盖重构；优化批接三件）。
    * 槽位宽＝machineW、高＝basketH（StageLayout 同源）；V 叉 x 按 Q9 分支 A 跟击打点。
    * dump id 沿用 `p26_basket`（Stage26 槽位名未变，既有取证脚本口径不变）。
    */
@@ -4916,6 +5018,10 @@ struct Index {
       heightVp: this.stageLayout26().basketH,
       sx: this.xk(), sy: this.yk(),
       forkXVp: this.topCoverForkXVp(),
+      ribbonIndex: this.topCoverRibbonIndex(),
+      counterValue: this.topCoverCounterValue(),
+      onRibbonChange: (index: number): void => { this.onTopCoverRibbon(index); },
+      onCounterModeTap: (): void => { this.onTopCoverCounterModeTap(); },
     })
       .id('p26_basket')
   }
@@ -5002,6 +5108,7 @@ struct Index {
         heightVp: 67,
         sx: this.xk(), sy: this.yk(),
         wide: this.isTablet,
+        onStep: (delta: number): void => { this.onKnurlStep(delta); },
       })
         .id('p26_knurl_wheel')
     }

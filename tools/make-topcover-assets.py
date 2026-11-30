@@ -13,7 +13,7 @@ Geometry is fraction-of-slot per the draft (D4/D8 revisions applied):
   slot canvas 2x: phone 2448x813 (slot ratio 3.010), wide 3200x692 (ratio 4.624)
   panel x2%/y5%/w96%/h90%, radius 2.5% W, chrome ~0.6% W,
         shadow offsetY 0.5% H / radius 1.5% H
-  groove x25%/y5%/w43%/h42% H (half-ellipse bowl, inner shadow baked in)
+  groove x22.5%/y5%/w55%/h42% H (half-ellipse bowl, inner shadow baked in; D10 widened)
   screws d=2.5% W at x 7%/93%, y 71%
   fork half-angle 25 deg, arm width 1.5% W, hub radius 1.6% W
   dial x8%/y15%/w5%/h35%; odometer x76%/y13%/w17%/h27%;
@@ -83,7 +83,7 @@ def _cloud(h, w, amp, seed, ycorr=96, xcorr=300):
     rng = np.random.default_rng(seed + 99991)
     gh, gw = max(2, h // ycorr), max(2, w // xcorr)
     small = rng.normal(0.0, 1.0, (gh, gw))
-    small = ((small - small.min()) / (small.ptp() + 1e-9) * 255).astype(np.uint8)
+    small = ((small - small.min()) / (np.ptp(small) + 1e-9) * 255).astype(np.uint8)
     big = np.array(Image.fromarray(small).resize((w, h), Image.BICUBIC), dtype=np.float64)
     big = (big - big.mean()) / (big.std() + 1e-9)
     return np.round(big * amp / 2.0) * 2.0
@@ -267,7 +267,7 @@ def render_panel(fmt, machine):
     # --- groove: half-ellipse bowl, dark interior + inner shadow + chrome rim
     gcx = W * 0.50
     gtop = py
-    grx = 0.215 * W
+    grx = 0.275 * W  # D10: groove 22.5%-77.5% (width 55%), centre 50%
     gry = 0.42 * H
     gmask = ellipse_mask(W, H, gcx, gtop, grx, gry, y_min=gtop - chrome_w - 2)
     gg = vgrad(W, H, (26, 26, 30), (6, 6, 8))
@@ -607,16 +607,22 @@ def check_all():
         "topcover-panel-2020s-v1.png": [
             ("panel-centre", 0.50, 0.80), ("panel-left", 0.10, 0.50),
             ("groove-interior", 0.50, 0.20), ("screw-left", 0.07, 0.71),
-            ("chrome-left", 0.021, 0.50)],
+            ("chrome-left", 0.021, 0.50),
+            # D10: these were panel body at 43% width, now groove interior at 55% width
+            ("groove-wide-left", 0.25, 0.10), ("groove-wide-right", 0.75, 0.10)],
         "topcover-panel-1920s-v1.png": [
             ("panel-centre", 0.50, 0.80), ("groove-interior", 0.50, 0.20),
-            ("screw-right", 0.93, 0.71)],
+            ("screw-right", 0.93, 0.71),
+            ("groove-wide-left", 0.25, 0.10), ("groove-wide-right", 0.75, 0.10)],
         "topcover-panel-1930s-v1.png": [
-            ("panel-centre", 0.50, 0.80), ("groove-interior", 0.50, 0.20)],
+            ("panel-centre", 0.50, 0.80), ("groove-interior", 0.50, 0.20),
+            ("groove-wide-left", 0.25, 0.10), ("groove-wide-right", 0.75, 0.10)],
         "topcover-panel-1950s-v1.png": [
-            ("panel-centre", 0.50, 0.80), ("groove-interior", 0.50, 0.20)],
+            ("panel-centre", 0.50, 0.80), ("groove-interior", 0.50, 0.20),
+            ("groove-wide-left", 0.25, 0.10), ("groove-wide-right", 0.75, 0.10)],
         "topcover-panel-1960s-v1.png": [
-            ("panel-centre", 0.50, 0.80), ("groove-interior", 0.50, 0.20)],
+            ("panel-centre", 0.50, 0.80), ("groove-interior", 0.50, 0.20),
+            ("groove-wide-left", 0.25, 0.10), ("groove-wide-right", 0.75, 0.10)],
         "topcover-fork-v1.png": [
             ("hub", 0.50, 0.386), ("arm-left", 0.471, 0.20),
             ("outside", 0.10, 0.50)],

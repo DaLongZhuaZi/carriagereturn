@@ -1,0 +1,27 @@
+=== tablet 像素验收（槽 1600x346 @ 2.375 px/vp；Wvp=673.7 Hvp=145.7）===
+A 凹槽两缘：红带顶行 y=968，期望弦 x=362.0..1238.0（22.5%/77.5% 拱形裁剪）
+  groove-left-edge                 PASS  measured 362 vs 362.0 (Δ-0.0 px)
+  groove-right-edge                PASS  measured 1237 vs 1238.0 (Δ-1.0 px)
+B fork-hub-centroid                PASS  measured (428.7,1067.8) vs (429.4,1069.6) Δ(-0.7,-1.7) tol ±4.8px
+C 墨色三色：纸面区 x200..1400 y470..820
+  black blue=(0, (0, 0, 0)) red=(0, (0, 0, 0)) dark=(81509, (36.4, 33.4, 29.0))
+  blue  blue=(1041, (57.1, 74.2, 117.7)) red=(0, (0, 0, 0)) dark=(80598, (34.7, 32.1, 28.4))
+  red   blue=(0, (0, 0, 0)) red=(1468, (173.1, 90.2, 76.5)) dark=(80500, (32.8, 30.8, 27.6))
+  ink-black-shot                   PASS  black 黑字像素=81509，蓝像素=0
+  ink-blue-shot                    PASS  blue 蓝像素=1041 mean=(57.1, 74.2, 117.7)；红像素=0
+  ink-red-shot                     PASS  red 红像素=1468 mean=(173.1, 90.2, 76.5)；蓝像素=0
+D 计数器进位：窗口 x1236.4 y994.1 w231.2 h67.3（4273=0003, 4274=0009, 4275=0010）
+  0003 cells=[208, 208, 211, 173]
+  0009 cells=[208, 208, 211, 214]
+  0010 cells=[208, 208, 152, 208]
+  counter-4of4-lit                 PASS  0003 四位墨量 [208, 208, 211, 173]（阈值 >80）
+  counter-units-change             PASS  0003→0009 个位墨量 173→214（+41，≥10%）
+  counter-carry-9to0               PASS  0009→0010 十位墨量 211→152（-59）＝进位 0→1
+E 滚花轮：dump 槽 x324..420（宽 96）期望 6%W=96.0
+  wheel-slot-width                 PASS  measured 96 vs 96.0
+  wheel-steel-mean                 PASS  轮区均值 RGB=(57.8, 60.0, 61.8)（暗钢 30–140）
+  wheel-left-rail                  PASS  亮导轨列 [337]，期望 ≈338.0（±6px）
+F 门图中间态：A/B 与 vs 基线（基线本批不重拍）
+  gate-A/B-static                  PASS  四区超阈像素 keyboard=0 frame_left=0 frame_mid=0 frame_right=0（全图 19，链子微摆属设计）
+  diff>30 总数 179990；状态栏 1379；顶盖带±20px 170563；滚花轮带±20px 9246；未解释 0
+  gate-diff-scope                  PASS  差异全部落在状态栏/顶盖/滚花轮（合法范围）

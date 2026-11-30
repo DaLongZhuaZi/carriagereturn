@@ -1,23 +1,21 @@
 /**
- * 顶盖 TopCover26（2026-11-30 顶盖重构 阶段 1）
+ * 顶盖 TopCover26（2026-11-30 顶盖重构 阶段 1 建立；顶盖优化批接线拨片/计数器/滚花轮）
  *
- * 字篮井槽位（Stage26.basketZone）的整块替换：与机身同色的圆角微弧金属顶盖 + 5 个静态子模块。
+ * 字篮井槽位（Stage26.basketZone）的整块替换：与机身同色的圆角微弧金属顶盖 + 5 个子模块。
  * 静态视觉层全部是 Kit 生成的 PNG（`entry/src/main/resources/rawfile/ui-parts/topcover-*.png`，
- * 见 docs/evidence/audit/topcover-assets-REPORT.md），动态层（V 叉挑起、计数器滚动、拨片滑动）
- * 由代码驱动；本阶段只做静态壳，无动画、无手势、无命中。
+ * 见 docs/evidence/audit/topcover-assets-REPORT.md），动态层（计数器滚动、拨片滑动、滚花轮滚动）
+ * 由代码驱动。
  *
- * 资产 → vp 映射（与 tools/make-topcover-assets.py 同源，阶段 0 锁定）：
- *  - 除滚花轮外，全部资产是**整槽画布**（手机 2448×813、平板 3200×692，透明区全 0），
- *    子件按槽位分数绘制；运行时一律挂在 (0,0)、width=槽宽、height=槽高、ImageFit.Fill，
- *    资产分数 = 槽位分数严格成立（两类设备槽位比与画布比在 3 位小数内一致，实际 1:1）。
+ * 优化批（凹槽 55%）：
+ *  - 凹槽中心 50%W、半宽 27.5%W（x 22.5%–77.5%），面板资产 render_panel() 的 grx 同源；
+ *  - 色带按放大后的拱形裁剪；V 叉 x 由 Index 按新钳制区间传入；
+ *  - 拨片点按循环 / 拖拽吸附、计数器点按切模式 + 80ms 滚动、滚花轮拖动跟滚 + 每格 ±5 音量。
+ *
+ * 资产 → vp 映射（与 tools/make-topcover-assets.py 同源）：
+ *  - 除滚花轮外，全部资产是**整槽画布**（手机 2448×813、平板 3200×692），
+ *    运行时一律挂在 (0,0)、width=槽宽、height=槽高、ImageFit.Fill，资产分数 = 槽位分数。
  *  - 滚花轮是**整功能行画布**（手机 2448×452、平板 3200×318），轮在画布左端 0.75%W、
- *    宽 4.5%W；挂载在功能行槽位（Index.stageFuncRow，§3.4 A），容器宽 6%W、clip 到槽位。
- *
- * 层叠约定（资产 REPORT §5）：
- *  - 面板 PNG 自带凹槽内底；代码色带（上黑 4vp + 下红 4vp）画在面板之上，
- *    按凹槽椭圆下半拱裁剪（EllipseShape 中心在盖板顶沿，rx=21.5%W、ry=42%H；真弧不是矩形）；
- *  - V 叉 PNG 在色带之上（本组件最后挂 RibbonVibrator26，叉压在色带与盖面之上）；
- *  - 拨片滑块、计数器数字、铭牌文字全部代码绘制，PNG 里只有空槽/黑窗/空铭牌底。
+ *    宽 4.5%W；挂在功能行槽位左侧 6%W 轮位。
  *
  * 坐标系：全部用槽位局部 vp（左上为原点），由 Index 传 machineW × basketH。
  */
@@ -36,9 +34,9 @@ const TOP_COVER_NAMEPLATE_YEAR: string = '/ 1980 /';
 const CANVAS_ASPECT_PHONE: number = 2448 / 813;
 const CANVAS_ASPECT_WIDE: number = 3200 / 692;
 
-/** 面板/凹槽分数（render_panel 同源；凹槽实际是中心 50%、rx 21.5%，见进度文件 1.2）。 */
+/** 面板/凹槽分数（render_panel 同源；D10：中心 50%、rx 27.5% ⇒ x 22.5%–77.5%）。 */
 const GROOVE_CX_FRAC: number = 0.50;
-const GROOVE_RX_FRAC: number = 0.215;
+const GROOVE_RX_FRAC: number = 0.275;
 const GROOVE_TOP_FRAC: number = 0.05;
 const GROOVE_RY_FRAC: number = 0.42;
 
@@ -53,7 +51,22 @@ const FORK_ARM_HALF_FRAC: number = 0.0075;
 /** 叉描边余量（0.2%W，钳制时留的安全边）。 */
 const FORK_OUTLINE_FRAC: number = 0.002;
 
-/** 拨片滑槽（§3.1a）：x8% y15% w5% h35%；三档 1/6、3/6、5/6。 */
+/**
+ * V 叉挑起的记录值（vp）——本批只记录，不接动画。
+ * 后续叉联动批：translateY = −strikePhase × lift，红档 lift 加 0.5vp（§3.1 / Q5）。
+ */
+export const TOPCOVER_LIFT_BASE_VP: number = 3.5;
+export const TOPCOVER_LIFT_RED_BONUS_VP: number = 0.5;
+
+/** 拨片档位：0=BLACK / 1=BLUE / 2=RED（自上而下，与 RIBBONS 同序）。 */
+export const RIBBON_STOPS: number = 3;
+
+/** 红档挑起更高（+0.5vp）；索引 2 = RED。 */
+export function forkLiftVpForRibbon(index: number): number {
+  return index === 2 ? TOPCOVER_LIFT_BASE_VP + TOPCOVER_LIFT_RED_BONUS_VP : TOPCOVER_LIFT_BASE_VP;
+}
+
+/** 拨片滑槽（§3.1a）：x8% y15% w5% h35%。 */
 const DIAL_X_FRAC: number = 0.08;
 const DIAL_Y_FRAC: number = 0.15;
 const DIAL_W_FRAC: number = 0.05;
@@ -66,6 +79,12 @@ const ODO_W_FRAC: number = 0.17;
 const ODO_H_FRAC: number = 0.27;
 const ODO_INSET_X_FRAC: number = 0.075;
 const ODO_INSET_Y_FRAC: number = 0.14;
+/** 每位 0–9–0 共 11 格（第 11 格是 9→0 的回绕落点）。 */
+const ODO_ROLL_CELLS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+/** 四位数字槽索引。 */
+const ODO_DIGIT_SLOTS: number[] = [0, 1, 2, 3];
+const ODO_ROLL_MS: number = 80;
+const ODO_RESET_MS: number = 85;
 
 /** 铭牌（§3.1a）：x36% y48% w28% h37%。 */
 const PLATE_X_FRAC: number = 0.36;
@@ -77,6 +96,12 @@ const PLATE_H_FRAC: number = 0.37;
 const FUNC_ROW_H: number = 67;
 /** 行内轮位槽宽（6%W；滚花轮 4.5%W + 轮键间隙 1.5%W）。 */
 const WHEEL_SLOT_FRAC: number = 0.06;
+/** 滚花轮肋纹画布高（px@2x；与 WHEEL_CANVAS 同源）。 */
+const WHEEL_CANVAS_H_PHONE: number = 452;
+const WHEEL_CANVAS_H_WIDE: number = 318;
+/** 滚花轮画布内轮体上下各留 4px（render_wheel: y=4, h=H-8）。 */
+const WHEEL_BODY_PAD_PX: number = 4;
+const WHEEL_SNAP_MS: number = 120;
 
 /** 三档色带颜色（RIBBONS 同源：黑 / 蓝 / 红）。 */
 const RIBBON_COLORS: string[] = ['#1a1a1a', '#24407c', '#a33327'];
@@ -95,8 +120,8 @@ function machineSlug(m: MachineKind): string {
 }
 
 /**
- * 顶盖根组件：面板 PNG + 4 个静态子模块 + 色带/V 叉层。
- * 阶段 1 无交互：整层 HitTestMode.None，不挡下层任何事件。
+ * 顶盖根组件：面板 PNG + 色带/V 叉 + 拨片 + 铭牌 + 计数器。
+ * 根层 HitTestMode.Transparent：空白处不挡命中，拨片/计数器各自可点可拖。
  */
 @Component
 export struct TopCover26 {
@@ -112,12 +137,20 @@ export struct TopCover26 {
    * ≤0 时回落槽位中心（正常路径不会出现）。
    */
   @Prop forkXVp: number = 0;
+  /** 当前色带档位：0=BLACK / 1=BLUE / 2=RED。 */
+  @Prop ribbonIndex: number = 0;
+  /** 计数器显示值（Index 按当前模式算好的当前文档计数）。 */
+  @Prop counterValue: number = 0;
+  /** 拨片选中回调（Index 侧 applyRibbon）。 */
+  onRibbonChange: (index: number) => void = (index: number): void => { };
+  /** 计数器点按切模式回调（Index 侧 chars→words→lines 循环）。 */
+  onCounterModeTap: () => void = (): void => { };
 
   aboutToAppear(): void {
     hilog.info(DOMAIN, TAG,
-      'cover geom W=%{public}s H=%{public}s wide=%{public}d panel=%{public}s forkX=%{public}s',
+      'cover geom W=%{public}s H=%{public}s wide=%{public}d panel=%{public}s forkX=%{public}s ribbon=%{public}d count=%{public}d',
       this.widthVp.toFixed(1), this.heightVp.toFixed(1), this.wide() ? 1 : 0,
-      this.panelRawfile(), this.forkXVp.toFixed(2));
+      this.panelRawfile(), this.forkXVp.toFixed(2), this.ribbonIndex, this.counterValue);
   }
 
   private wide(): boolean {
@@ -131,38 +164,40 @@ export struct TopCover26 {
 
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
-      // 1) 盖板：PNG 自带镀铬边、内阴影、凹槽内底、左右螺丝与外投影（D5：Lid26 的 y=390 两颗已跳过）
+      // 1) 盖板：PNG 自带镀铬边、内阴影、凹槽内底、左右螺丝与外投影
       Image($rawfile(this.panelRawfile()))
         .width('100%').height('100%').objectFit(ImageFit.Fill)
         .hitTestBehavior(HitTestMode.None)
-      // 2) 色带拨片滑槽（PNG 底 + 代码滑块/三色指示点）
+      // 2) 色带段 + V 叉（叉压在色带与盖面之上）
+      RibbonVibrator26({
+        widthVp: this.widthVp, heightVp: this.heightVp, sx: this.sx, sy: this.sy,
+        forkXVp: this.forkXVp,
+      })
+      // 3) 色带拨片滑槽（PNG 底 + 代码滑块/三色指示点；点按循环、拖拽吸附）
       RibbonDial26({
         widthVp: this.widthVp, heightVp: this.heightVp, sx: this.sx, sy: this.sy,
-        activeIndex: 0,
-      })
-      // 3) 4 位滚轮计数器（PNG 框 + 代码数字；阶段 1 静态 0000）
-      Odometer26({
-        widthVp: this.widthVp, heightVp: this.heightVp, sx: this.sx, sy: this.sy,
-        value: 0,
+        activeIndex: this.ribbonIndex,
+        onSelect: (index: number): void => { this.onRibbonChange(index); },
       })
       // 4) 拉丝铭牌（PNG 底 + 代码刻字）
       Nameplate26({
         widthVp: this.widthVp, heightVp: this.heightVp, sx: this.sx, sy: this.sy,
       })
-      // 5) 色带段 + V 叉：最后挂 ⇒ 叉压在色带与盖面之上（层叠约定）
-      RibbonVibrator26({
+      // 5) 4 位滚轮计数器：最后挂 ⇒ 框体压在凹槽右缘之上（D10 交叠处置）
+      Odometer26({
         widthVp: this.widthVp, heightVp: this.heightVp, sx: this.sx, sy: this.sy,
-        forkXVp: this.forkXVp,
+        value: this.counterValue,
+        onModeTap: (): void => { this.onCounterModeTap(); },
       })
     }
     .width(this.widthVp).height(this.heightVp)
-    .hitTestBehavior(HitTestMode.None)
+    .hitTestBehavior(HitTestMode.Transparent)
   }
 }
 
 /**
  * 中央半圆凹槽：代码色带段（按凹槽拱形裁剪）+ V 型色带叉。
- * 阶段 1 静态：叉只做 translateX（Q9 分支 A 占位），无 translateY 挑起、无残影。
+ * 叉只做 translateX（Q9 分支 A）；挑起留给叉联动批（记录值见 forkLiftVpForRibbon）。
  */
 @Component
 export struct RibbonVibrator26 {
@@ -192,9 +227,7 @@ export struct RibbonVibrator26 {
     return RIBBON_W_BASE * this.sx;
   }
 
-  /**
-   * 裁剪带高：色带顶偏移 2 + 色带 8 = 10vp（只覆盖色带所在的一段拱）。
-   */
+  /** 裁剪带高：色带顶偏移 2 + 色带 8 = 10vp。 */
   private clipH(): number {
     return RIBBON_TOP_OFF + RIBBON_HALF_H * 2;
   }
@@ -244,8 +277,8 @@ export struct RibbonVibrator26 {
 }
 
 /**
- * 左侧色带颜色拨片（静态）：PNG 滑槽底 + 代码滑块 + 三色指示点。
- * 三档自上而下 BLACK / BLUE / RED（与 RIBBONS 同序）；阶段 1 停在 BLACK（activeIndex=0）。
+ * 左侧色带颜色拨片：PNG 滑槽底 + 代码滑块 + 三色指示点。
+ * 三档自上而下 BLACK / BLUE / RED；点按循环，上下拖拽松手吸附最近档，滑块 150ms EaseOut。
  */
 @Component
 export struct RibbonDial26 {
@@ -253,8 +286,37 @@ export struct RibbonDial26 {
   @Prop heightVp: number = 120.5;
   @Prop sx: number = 1;
   @Prop sy: number = 1;
-  /** 0=BLACK / 1=BLUE / 2=RED。 */
-  @Prop activeIndex: number = 0;
+  /** 0=BLACK / 1=BLUE / 2=RED（已提交档位）。 */
+  @Prop @Watch('onActiveIndexChanged') activeIndex: number = 0;
+  onSelect: (index: number) => void = (index: number): void => { };
+
+  /** 滑块显示位置（可为小数：拖拽时跟手；静止时等于档位）。 */
+  @State visualIndex: number = 0;
+  private dragging: boolean = false;
+  private dragStartIndex: number = 0;
+
+  aboutToAppear(): void {
+    this.visualIndex = this.activeIndex;
+  }
+
+  onActiveIndexChanged(): void {
+    if (this.dragging || this.visualIndex === this.activeIndex) {
+      return;
+    }
+    this.animateToIndex(this.activeIndex);
+  }
+
+  private animateToIndex(index: number): void {
+    this.getUIContext().animateTo({ duration: 150, curve: Curve.EaseOut }, (): void => {
+      this.visualIndex = index;
+    });
+  }
+
+  private clampIndex(v: number): number {
+    if (v < 0) { return 0; }
+    if (v > RIBBON_STOPS - 1) { return RIBBON_STOPS - 1; }
+    return v;
+  }
 
   private slotX(): number { return DIAL_X_FRAC * this.widthVp; }
   private slotY(): number { return DIAL_Y_FRAC * this.heightVp; }
@@ -263,10 +325,12 @@ export struct RibbonDial26 {
   private sliderW(): number { return this.slotW() * 0.55; }
   private sliderH(): number { return this.slotH() * 0.13; }
   private dotD(): number { return 0.009 * this.widthVp; }
+  /** 档距 = 滑槽高 / 2（三档两段）。 */
+  private detentGap(): number { return this.slotH() / (RIBBON_STOPS - 1); }
 
   /** 第 i 档的槽内中心 y：三档在滑槽 1/6、3/6、5/6 处（与 PNG 卡口同源）。 */
   private detentY(i: number): number {
-    return this.slotY() + this.slotH() * (i * 2 + 1) / 6;
+    return this.slotY() + this.slotH() * (i * 2 + 1) / (RIBBON_STOPS * 2);
   }
 
   private dots(): number[] {
@@ -284,7 +348,7 @@ export struct RibbonDial26 {
       Image($rawfile(this.dialRawfile()))
         .width(this.widthVp).height(this.heightVp).objectFit(ImageFit.Fill)
         .hitTestBehavior(HitTestMode.None)
-      // 拨片滑块（代码画：立体高光金属块）
+      // 拨片滑块（代码画：立体高光金属块；位置跟 visualIndex，150ms EaseOut）
       Column()
         .width(this.sliderW()).height(this.sliderH())
         .linearGradient({
@@ -296,7 +360,7 @@ export struct RibbonDial26 {
         .shadow({ radius: 2, color: '#00000070', offsetX: 0, offsetY: 1 })
         .position({
           x: this.slotX() + (this.slotW() - this.sliderW()) / 2,
-          y: this.detentY(this.activeIndex) - this.sliderH() / 2,
+          y: this.detentY(this.visualIndex) - this.sliderH() / 2,
         })
         .hitTestBehavior(HitTestMode.None)
       // 三色指示点（滑槽右侧；当前档加亮环）
@@ -312,15 +376,52 @@ export struct RibbonDial26 {
           })
           .hitTestBehavior(HitTestMode.None)
       }, (i: number) => 'dialdot' + i.toString())
+      // 命中层：覆盖滑槽 + 指示点；点按循环、拖拽吸附
+      Column()
+        .width(this.slotW() + this.dotD() * 3.2)
+        .height(this.slotH() + 8)
+        .position({ x: this.slotX() - 2, y: this.slotY() - 4 })
+        .backgroundColor('#00000000')
+        .onClick((): void => {
+          const next: number = (this.activeIndex + 1) % RIBBON_STOPS;
+          hilog.info(DOMAIN, TAG, 'dial tap %{public}d -> %{public}d', this.activeIndex, next);
+          this.onSelect(next);
+        })
+        .gesture(
+          PanGesture({ direction: PanDirection.Vertical, distance: 4 })
+            .onActionStart((): void => {
+              this.dragging = true;
+              this.dragStartIndex = this.activeIndex;
+            })
+            .onActionUpdate((event: GestureEvent): void => {
+              const next: number = this.clampIndex(
+                this.dragStartIndex + event.offsetY / this.detentGap());
+              this.visualIndex = next;
+            })
+            .onActionEnd((): void => {
+              this.dragging = false;
+              const snapped: number = this.clampIndex(Math.round(this.visualIndex));
+              this.animateToIndex(snapped);
+              if (snapped !== this.activeIndex) {
+                hilog.info(DOMAIN, TAG, 'dial drag snap -> %{public}d', snapped);
+                this.onSelect(snapped);
+              }
+            })
+            .onActionCancel((): void => {
+              this.dragging = false;
+              this.animateToIndex(this.activeIndex);
+            })
+        )
     }
     .width(this.widthVp).height(this.heightVp)
-    .hitTestBehavior(HitTestMode.None)
+    .hitTestBehavior(HitTestMode.Transparent)
   }
 }
 
 /**
- * 右侧 4 位机械滚轮计数器（静态）：PNG 金属框 + 代码数字。
- * 阶段 1 固定 0000（无滚动）；阶段 3 接当前文档字符数。
+ * 右侧 4 位机械滚轮计数器：PNG 金属框 + 代码滚动数字。
+ * 每位 11 格（0–9 + 重复 0）；进位 80ms EaseOut 可打断；9→0 滚到第 11 格再无动画复位；
+ * 9999→0000 取模翻卷；点按循环 字符→词→行（模式状态在 Index）。
  */
 @Component
 export struct Odometer26 {
@@ -328,8 +429,100 @@ export struct Odometer26 {
   @Prop heightVp: number = 120.5;
   @Prop sx: number = 1;
   @Prop sy: number = 1;
-  /** 4 位数值（0–9999）。 */
-  @Prop value: number = 0;
+  /** 显示值（0–9999 取模；超出按机械翻卷）。 */
+  @Prop @Watch('onValueChanged') value: number = 0;
+  onModeTap: () => void = (): void => { };
+
+  /** 每位当前滚轮格位 0–10。 */
+  @State digitPos: number[] = [0, 0, 0, 0];
+  private prevRaw: number = 0;
+  private rollTimer: number = -1;
+
+  aboutToAppear(): void {
+    const v: number = this.normValue(this.value);
+    this.prevRaw = this.value;
+    this.digitPos = this.digitsOf(v);
+  }
+
+  private normValue(v: number): number {
+    let n: number = Math.floor(v) % 10000;
+    if (n < 0) { n += 10000; }
+    return n;
+  }
+
+  private digitsOf(v: number): number[] {
+    let s: string = v.toString();
+    while (s.length < 4) {
+      s = '0' + s;
+    }
+    const out: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      out.push(Number.parseInt(s.charAt(i), 10));
+    }
+    return out;
+  }
+
+  /** 把停在回绕格（10）的位复位到 0（下一次更新前先归位，避免反向滚）。 */
+  private snapWrapped(): void {
+    let changed: boolean = false;
+    const next: number[] = this.digitPos.slice();
+    for (let i = 0; i < next.length; i++) {
+      if (next[i] >= 10) {
+        next[i] = next[i] - 10;
+        changed = true;
+      }
+    }
+    if (changed) {
+      this.digitPos = next;
+    }
+  }
+
+  onValueChanged(): void {
+    const rawDelta: number = this.value - this.prevRaw;
+    const nv: number = this.normValue(this.value);
+    const ov: number = this.normValue(this.prevRaw);
+    const newD: number[] = this.digitsOf(nv);
+    const oldD: number[] = this.digitsOf(ov);
+    this.prevRaw = this.value;
+    this.snapWrapped();
+    if (this.rollTimer >= 0) {
+      clearTimeout(this.rollTimer);
+      this.rollTimer = -1;
+    }
+
+    // 只有 ±1 的连续变化做机械滚动；跳变（加载文档 / 切模式 / 一次删多字）直接落位。
+    if (rawDelta !== 1) {
+      this.digitPos = newD;
+      return;
+    }
+
+    const next: number[] = [0, 0, 0, 0];
+    const wrapped: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      if (newD[i] === oldD[i]) {
+        next[i] = oldD[i];
+      } else if (newD[i] > oldD[i]) {
+        next[i] = newD[i];
+      } else {
+        // 9→0（含 9999→0000 的每一位）：先滚到第 11 格，再无动画复位到 0
+        next[i] = 10;
+        wrapped.push(i);
+      }
+    }
+    this.getUIContext().animateTo({ duration: ODO_ROLL_MS, curve: Curve.EaseOut }, (): void => {
+      this.digitPos = next;
+    });
+    if (wrapped.length > 0) {
+      this.rollTimer = setTimeout((): void => {
+        const snap: number[] = this.digitPos.slice();
+        for (let k = 0; k < wrapped.length; k++) {
+          snap[wrapped[k]] = newD[wrapped[k]];
+        }
+        this.digitPos = snap;
+        this.rollTimer = -1;
+      }, ODO_RESET_MS);
+    }
+  }
 
   private winX(): number {
     return (ODO_X_FRAC + ODO_W_FRAC * ODO_INSET_X_FRAC) * this.widthVp;
@@ -347,23 +540,12 @@ export struct Odometer26 {
     return ODO_H_FRAC * (1 - 2 * ODO_INSET_Y_FRAC) * this.heightVp;
   }
 
-  private digitStr(): string {
-    let v: number = Math.floor(this.value);
-    if (v < 0) { v = 0; }
-    if (v > 9999) { v = 9999; }
-    let s: string = v.toString();
-    while (s.length < 4) {
-      s = '0' + s;
-    }
-    return s;
+  private digitW(): number {
+    return this.winW() / 4;
   }
 
-  private cells(): number[] {
-    return [0, 1, 2, 3];
-  }
-
-  private digitAt(i: number): string {
-    return this.digitStr().charAt(i);
+  private cellHold(d: number): string {
+    return (d % 10).toString();
   }
 
   private odoRawfile(): string {
@@ -377,25 +559,45 @@ export struct Odometer26 {
       Image($rawfile(this.odoRawfile()))
         .width(this.widthVp).height(this.heightVp).objectFit(ImageFit.Fill)
         .hitTestBehavior(HitTestMode.None)
-      // 数字：一位一格；字号 = 0.75 × 窗高（§3.1a）
+      // 数字：一位一格，11 格纵向排布，translateY = -位值 × 窗高
       Row() {
-        ForEach(this.cells(), (i: number) => {
-          Text(this.digitAt(i))
-            .width(this.winW() / 4).height(this.winH())
-            .fontSize(this.winH() * 0.75)
-            .fontColor('#e9e6dc')
-            .fontFamily('CourierPrime')
-            .textAlign(TextAlign.Center)
-            .align(Alignment.Center)
-            .maxLines(1)
+        ForEach(ODO_DIGIT_SLOTS, (i: number) => {
+          Stack() {
+            Column() {
+              ForEach(ODO_ROLL_CELLS, (d: number) => {
+                Text(this.cellHold(d))
+                  .width(this.digitW()).height(this.winH())
+                  .fontSize(this.winH() * 0.75)
+                  .fontColor('#e9e6dc')
+                  .fontFamily('CourierPrime')
+                  .textAlign(TextAlign.Center)
+                  .align(Alignment.Center)
+                  .maxLines(1)
+                  .hitTestBehavior(HitTestMode.None)
+              }, (d: number) => 'odocell' + i.toString() + '_' + d.toString())
+            }
+            .translate({ y: -this.digitPos[i] * this.winH() })
+          }
+          .width(this.digitW()).height(this.winH())
+          .clip(true)
+          .hitTestBehavior(HitTestMode.None)
         }, (i: number) => 'ododigit' + i.toString())
       }
       .width(this.winW()).height(this.winH())
       .position({ x: this.winX(), y: this.winY() })
       .hitTestBehavior(HitTestMode.None)
+      // 命中层：整个计数器框；点按循环 字符→词→行
+      Column()
+        .width(ODO_W_FRAC * this.widthVp)
+        .height(ODO_H_FRAC * this.heightVp)
+        .position({ x: ODO_X_FRAC * this.widthVp, y: ODO_Y_FRAC * this.heightVp })
+        .backgroundColor('#00000000')
+        .onClick((): void => {
+          this.onModeTap();
+        })
     }
     .width(this.widthVp).height(this.heightVp)
-    .hitTestBehavior(HitTestMode.None)
+    .hitTestBehavior(HitTestMode.Transparent)
   }
 }
 
@@ -449,10 +651,10 @@ export struct Nameplate26 {
 }
 
 /**
- * 左下滚花调节轮（静态，§3.4 A）：功能行左侧预留轮位（6%W）。
+ * 左下滚花调节轮（§3.4 A）：功能行左侧预留轮位（6%W）。
  * PNG 是整功能行画布（machineW × 67vp @2x），轮在画布左端 0.75%W、宽 4.5%W；
- * 容器裁到 6%W 槽位 ⇒ 轮恰好落在槽内（左右各 0.75%W 余量），与首键 6%W 起排对齐。
- * 阶段 1 无手势；滚动位移/惯性留给后续阶段。
+ * 上下拖动：肋纹按周期取模跟滚（两份堆叠无缝平铺），每跨一肋回调 ±1 格音量，
+ * 松手 120ms EaseOut 吸附最近纹位。
  */
 @Component
 export struct KnurlWheel26 {
@@ -465,6 +667,29 @@ export struct KnurlWheel26 {
   @Prop sy: number = 1;
   /** 平板宽版画布（3200×318）；手机原版（2448×452）。 */
   @Prop wide: boolean = false;
+  /** 每跨一肋回调：+1=上拨（音量 +5）/ -1=下拨（音量 −5）。 */
+  onStep: (delta: number) => void = (delta: number): void => { };
+
+  /** 显示用位移（0..period，取模）。 */
+  @State shift: number = 0;
+  /** 手势起点处的累计位移（offsetY 是相对手势起点的总位移）。 */
+  private dragStartOffset: number = 0;
+  private wheelOffset: number = 0;
+  private lastNotch: number = 0;
+
+  /** 肋纹周期（vp）：画布内轮体高 h=H−8，k=round(h/8)，period_px=h/k，再按 heightVp/H 换算。 */
+  private ribPeriod(): number {
+    const H: number = this.wide ? WHEEL_CANVAS_H_WIDE : WHEEL_CANVAS_H_PHONE;
+    const h: number = H - 2 * WHEEL_BODY_PAD_PX;
+    const k: number = Math.max(6, Math.round(h / 8.0));
+    return (h / k) * (this.heightVp / H);
+  }
+
+  private mod(v: number, m: number): number {
+    let r: number = v % m;
+    if (r < 0) { r += m; }
+    return r;
+  }
 
   private wheelRawfile(): string {
     return this.wide ? 'ui-parts/topcover-wheel-v1-wide.png' : 'ui-parts/topcover-wheel-v1.png';
@@ -472,13 +697,56 @@ export struct KnurlWheel26 {
 
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
+      // 两份同辐画布上下堆叠，按 period 取模位移 ⇒ 窗口内始终被填满
       Image($rawfile(this.wheelRawfile()))
         .width(this.canvasWVp).height(this.heightVp).objectFit(ImageFit.Fill)
-        .position({ x: 0, y: 0 })
+        .position({ x: 0, y: -this.shift })
+        .hitTestBehavior(HitTestMode.None)
+      Image($rawfile(this.wheelRawfile()))
+        .width(this.canvasWVp).height(this.heightVp).objectFit(ImageFit.Fill)
+        .position({ x: 0, y: this.heightVp - this.shift })
         .hitTestBehavior(HitTestMode.None)
     }
     .width(this.slotWVp).height(this.heightVp)
     .clip(true)
-    .hitTestBehavior(HitTestMode.None)
+    .gesture(
+      PanGesture({ direction: PanDirection.Vertical, distance: 1 })
+        .onActionStart((): void => {
+          this.dragStartOffset = this.wheelOffset;
+          this.lastNotch = Math.floor(this.wheelOffset / this.ribPeriod());
+        })
+        .onActionUpdate((event: GestureEvent): void => {
+          const period: number = this.ribPeriod();
+          this.wheelOffset = this.dragStartOffset + event.offsetY;
+          this.shift = this.mod(this.wheelOffset, period);
+          const notch: number = Math.floor(this.wheelOffset / period);
+          if (notch !== this.lastNotch) {
+            // 上拨（offset 减小）音量 +5
+            const steps: number = this.lastNotch - notch;
+            let s: number = 0;
+            while (s < Math.abs(steps)) {
+              this.onStep(steps > 0 ? 1 : -1);
+              s++;
+            }
+            this.lastNotch = notch;
+          }
+        })
+        .onActionEnd((): void => {
+          const period: number = this.ribPeriod();
+          this.wheelOffset = Math.round(this.wheelOffset / period) * period;
+          this.lastNotch = Math.round(this.wheelOffset / period);
+          this.getUIContext().animateTo({ duration: WHEEL_SNAP_MS, curve: Curve.EaseOut }, (): void => {
+            this.shift = 0;
+          });
+        })
+        .onActionCancel((): void => {
+          const period: number = this.ribPeriod();
+          this.wheelOffset = Math.round(this.wheelOffset / period) * period;
+          this.lastNotch = Math.round(this.wheelOffset / period);
+          this.getUIContext().animateTo({ duration: WHEEL_SNAP_MS, curve: Curve.EaseOut }, (): void => {
+            this.shift = 0;
+          });
+        })
+    )
   }
 }

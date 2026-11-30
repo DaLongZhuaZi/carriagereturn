@@ -1,0 +1,47 @@
+=== device tablet base 4270 ===
+[shot] 4270 topcover_opt_empty_dial_black
+[dial ok] -> 1 attempt 1
+[calm] dismiss achievement dialog at (800, 1381)
+[shot] 4271 topcover_opt_empty_dial_blue
+[dial ok] -> 2 attempt 1
+[shot] 4272 topcover_opt_empty_dial_red
+[dial ok] -> 0 attempt 1
+--- hilog dial tap|topcover dial ---
+11-30 17:20:31.655 28753 28753 I A00100/com.dlzz.carriagereturn/TopCover26: dial tap 2 -> 0
+11-30 17:20:31.661 28753 28753 I A00100/com.dlzz.carriagereturn/MainScreen: topcover dial -> black ink=#1a1a1a lift=3.50
+[shot] 4273 topcover_opt_empty_counter_0003
+[shot] 4274 topcover_opt_empty_counter_0009
+[calm] dismiss achievement dialog at (800, 1381)
+[shot] 4275 topcover_opt_empty_counter_0010
+[counter] expected 3 -> 9 -> 10 (units roll 9->0)
+[shot] 4276 topcover_opt_empty_wheel_before
+[wheel swipe] up 1433->1411 x=372
+[wheel ok] attempt 1
+11-30 17:21:56.646 28753 28753 I A00100/com.dlzz.carriagereturn/MainScreen: knurl step d=1 vol=75
+11-30 17:21:56.660 28753 28753 I A00100/com.dlzz.carriagereturn/MainScreen: knurl step d=1 vol=80
+11-30 17:21:56.679 28753 28753 I A00100/com.dlzz.carriagereturn/MainScreen: knurl step d=1 vol=85
+11-30 17:21:56.694 28753 28753 I A00100/com.dlzz.carriagereturn/MainScreen: knurl step d=1 vol=90
+11-30 17:21:56.719 28753 28753 I A00100/com.dlzz.carriagereturn/MainScreen: knurl step d=1 vol=95
+11-30 17:21:56.737 28753 28753 I A00100/com.dlzz.carriagereturn/MainScreen: knurl step d=1 vol=100
+[shot] 4277 topcover_opt_empty_wheel_after
+[calm] dismiss achievement dialog at (800, 1381)
+[shot] 4278 topcover_opt_lines10_dial_black
+[dial ok] -> 1 attempt 1
+[calm] dismiss achievement dialog at (800, 1381)
+[shot] 4279 topcover_opt_lines10_dial_blue_typed
+[dial ok] -> 2 attempt 1
+[shot] 4280 topcover_opt_lines10_dial_red_typed
+[shot] 4281 topcover_opt_lines10_counter
+--- hilog dial tap|topcover dial|counter mode ---
+11-30 17:24:43.537 30154 30154 I A00100/com.dlzz.carriagereturn/TopCover26: dial tap 1 -> 2
+11-30 17:24:43.548 30154 30154 I A00100/com.dlzz.carriagereturn/MainScreen: topcover dial -> red ink=#a33327 lift=4.00
+[shot] 4282 topcover_opt_lines10_wheel_before
+[wheel swipe] up 1433->1411 x=372
+[wheel ok] attempt 1
+11-30 17:25:09.360 30154 30154 I A00100/com.dlzz.carriagereturn/MainScreen: knurl step d=1 vol=75
+11-30 17:25:09.370 30154 30154 I A00100/com.dlzz.carriagereturn/MainScreen: knurl step d=1 vol=80
+11-30 17:25:09.393 30154 30154 I A00100/com.dlzz.carriagereturn/MainScreen: knurl step d=1 vol=85
+11-30 17:25:09.411 30154 30154 I A00100/com.dlzz.carriagereturn/MainScreen: knurl step d=1 vol=90
+11-30 17:25:09.426 30154 30154 I A00100/com.dlzz.carriagereturn/MainScreen: knurl step d=1 vol=95
+11-30 17:25:09.451 30154 30154 I A00100/com.dlzz.carriagereturn/MainScreen: knurl step d=1 vol=100
+[shot] 4283 topcover_opt_lines10_wheel_after
