@@ -1,0 +1,44 @@
+=== AB_tablet (4298_topcover_opt_gate_a_tablet.png vs 4299_topcover_opt_gate_b_tablet.png) ===
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-opt\docs\shots\4298_topcover_opt_gate_a_tablet.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-opt\docs\shots\4299_topcover_opt_gate_b_tablet.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264         0   0.00%         0  PASS
+frame_mid       306272         0   0.00%         0  PASS
+frame_right     297264         0   0.00%         0  PASS
+结论: PASS
+JSON 已写入: docs/evidence/audit/gate_AB_tablet.json
+=== vs3578_tablet (3578_1920s_gate_tablet.png vs 4298_topcover_opt_gate_a_tablet.png) ===
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-opt\docs\shots\3578_1920s_gate_tablet.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-opt\docs\shots\4298_topcover_opt_gate_a_tablet.png
+尺寸: 1600x2560  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1475200         0   0.00%         0  PASS
+frame_left      297264     25404   8.55%       232  FAIL
+frame_mid       306272     72621  23.71%       235  FAIL
+frame_right     297264     17662   5.94%       228  FAIL
+结论: FAIL
+JSON 已写入: docs/evidence/audit/gate_vs3578_tablet.json
+=== AB_phone (4300_topcover_opt_gate_a_phone.png vs 4301_topcover_opt_gate_b_phone.png) ===
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-opt\docs\shots\4300_topcover_opt_gate_a_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-opt\docs\shots\4301_topcover_opt_gate_b_phone.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776         0   0.00%         0  PASS
+frame_left      246844         0   0.00%         0  PASS
+frame_mid       254176         0   0.00%         0  PASS
+frame_right     246844         0   0.00%         0  PASS
+结论: PASS
+JSON 已写入: docs/evidence/audit/gate_AB_phone.json
+=== vs3579_phone (3579_1920s_gate_phone.png vs 4300_topcover_opt_gate_a_phone.png) ===
+基线: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-opt\docs\shots\3579_1920s_gate_phone.png
+当前: D:\HarmonyAPP\carriagereturn\.worktrees\topcover-opt\docs\shots\4300_topcover_opt_gate_a_phone.png
+尺寸: 1224x2776  阈值: 30  判据: 各判区超阈值像素占比全部为 0.00% 才通过
+区域                 像素数      超阈像素      占比     最大通道差  结果
+keyboard       1222776      1807   0.15%       172  FAIL
+frame_left      246844     32617  13.21%       230  FAIL
+frame_mid       254176     96138  37.82%       233  FAIL
+frame_right     246844     30291  12.27%       229  FAIL
+结论: FAIL
+JSON 已写入: docs/evidence/audit/gate_vs3579_phone.json

@@ -139,3 +139,31 @@
   未用 9999 字文档上台实测。
 - 5 机型面板中实拍仅覆盖 1920s（bm clean 默认机），其余机型靠同一 `machineSlug()` 选图 + 资产逐张验收。
 
+
+---
+
+## 阶段 3：门图中间态凭截图放行 + 全套单测（已完成）
+
+### 3.1 门图中间态（4298–4301）
+
+- A/B 静止（间隔 1.5s，空纸、Courier Prime、灯开）：双机四区 **0.00% / max 0**
+  （全图仅 19/94 个 >30 像素，位于链子微摆区，四区外、属设计）。
+- vs 现行 1920s 基线（3578 平板 / 3579 手机，**本批不重拍**）：
+  - 平板：keyboard **0.00% PASS**；frame_left/mid/right 8.55%/23.71%/5.94% FAIL；
+  - 手机：keyboard 0.15% FAIL（1807 px，bbox x248–321 / y1721–1764＝滚花轮底段，键盘本体未动）；
+    frame_left/mid/right 13.21%/37.82%/12.27% FAIL。
+- 差异范围定位：全图 >30 像素按「状态栏（y<6%H）／顶盖带±20px／滚花轮带±20px」归类后，
+  平板 1379+170563+9246=179,990、未解释 **0**；手机 4335+151510+10170=165,188、未解释 **0**。
+  → 所有差异都在本批合法改动（顶盖换新＋滚花轮）或状态栏时钟内，无其它区域漂移。
+- 结论：按任务书「门图中间态凭截图放行」，本批不重拍基线；8 张基线留待后续一次性重拍。
+- 证据：`docs/evidence/audit/topcover-opt-gate.txt`、`gate_AB_{tablet,phone}.json`、
+  `gate_vs3578_tablet.json`、`gate_vs3579_phone.json`。
+
+### 3.2 全套单测
+
+- `node --experimental-strip-types --test tools/tests/*.mjs` → **179 tests / 170 pass / 9 fail**。
+- 9 个失败项与阶段 1 `topcover-stage1-tests.txt` **逐条同名**：
+  CustomizePage 入口行、SettingsPage 每日目标行、anchorId 全园唯一、字号范围/生效字号 2 项、
+  arch-single-drive-p20、frame-clock-p17、gpu-crash-fix、knob-static → **0 新增失败**。
+- 证据：`docs/evidence/audit/topcover-opt-tests.txt`。
+
