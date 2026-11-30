@@ -195,3 +195,5 @@
 ### 4.3 推送
 
 - `git push origin topcover/opt-groove55-wire`；`gh api` 核对远端 HEAD 与本地一致（回执见推送提交）。
+- 回执（2026-11-30）：`gh api repos/DaLongZhuaZi/carriagereturn/commits/topcover/opt-groove55-wire`
+  远端 HEAD = `2599efc1dec6cac4d0f7870c236e29295d3e9081`，与本地一致。
