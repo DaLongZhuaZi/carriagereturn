@@ -239,7 +239,8 @@ node --experimental-strip-types --test tools/tests/*.mjs
 - 推送：`git push -u origin topcover/counter-move-right` → 新分支创建成功。
 - 首次推送后 `gh api repos/DaLongZhuaZi/carriagereturn/git/ref/heads/topcover/counter-move-right`：
   远端 `object.sha` = `b8aaf0840a18a9396e4255ed6aa4f6960b39a8d6`，与当时本地 HEAD 一致（**MATCH**）。
-- 本回执提交推送后再次 `gh api` 复核（见下条补记）。
+- 本回执提交推送后再次 `gh api` 复核：远端 `object.sha` = `8e1b8f418a8e693d9f7cb1e5670edee742f6e679`，
+  与当时本地 HEAD 一致（**MATCH**）。两次核对均一致。
 - **未合 main**，等 Kit 复核。
 
 ## 附：本批提交
@@ -248,4 +249,5 @@ node --experimental-strip-types --test tools/tests/*.mjs
 - `0c66289` 阶段 2：双机五机型实拍 + 像素 130/0
 - `7123d68` 阶段 3：门图 A/B 10 对 0.00% + 单测 179/170/9
 - `b8aaf08` 阶段 4：自验 REPORT 与进度收口
-- 本回执提交：推送回执（见 §10）
+- `8e1b8f4` 推送回执：远端 HEAD 与本地一致（b8aaf08）
+- 本回执补记：两次 gh api 均 MATCH（最终 HEAD 见 git log 顶端）
