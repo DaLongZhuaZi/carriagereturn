@@ -296,9 +296,10 @@
 - `494988f` 阶段 4：自检 + REPORT 草稿（**已推送**，远端旧 HEAD）
 - `488eed2` 纠正：撤红线、恢复原色带段 + 重验（23/0）+ 门图/单测重跑 + REPORT 修订
 - `99fa06b` 纠正回执
-- `<终版提交>` 终版：红线抬到面板顶沿银边 + 双机实拍 4326–4333 + 像素 23/0 + 门图/单测重跑 + REPORT 终稿
+- `dfb39b9` 终版：红线抬到面板顶沿银边 + 双机实拍 4326–4333 + 像素 23/0 + 门图/单测重跑 + REPORT 终稿
 
 ### 4.3 推送
 
-- 按终版指令推送 `topcover/remove-fork`（不合 main）；推送后 `gh api` 核对远端 HEAD = 本地。
-  回执提交（`<推送回执提交>`）写入实际远端 HEAD。
+- 推送成功：`494988f..dfb39b9`（fast-forward，分支 `topcover/remove-fork`，**不合 main**）；
+  `git rev-parse origin/topcover/remove-fork` 与 `gh api` 均 = `dfb39b9`，与本地一致。
+- 回执提交（本文件所在提交）只把上述提交号写进账本/REPORT；其远端 HEAD 见最终回执。
