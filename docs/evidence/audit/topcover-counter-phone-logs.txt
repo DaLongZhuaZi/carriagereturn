@@ -1,0 +1,18 @@
+[device] 2UCUT24724009680
+[fresh] on typing page
+[state] 1920s basket=(0, 1132, 1224, 1539) wheel=(248, 1538, 321, 1764)
+  cover=12-01 01:24:56.338  2320  2320 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-parts/topcover-panel-
+  parts=12-01 01:24:56.298  2320  2320 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 k
+[state] 1930s basket=(0, 1132, 1224, 1539) wheel=(248, 1538, 321, 1764)
+  cover=12-01 01:25:23.748  2320  2320 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-parts/topcover-panel-
+  parts=12-01 01:25:23.718  2320  2320 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 k
+[state] 1950s basket=(0, 1132, 1224, 1539) wheel=(248, 1538, 321, 1764)
+  cover=12-01 01:25:49.494  2320  2320 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-parts/topcover-panel-
+  parts=12-01 01:25:49.466  2320  2320 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 k
+[state] 1960s basket=(0, 1132, 1224, 1539) wheel=(248, 1538, 321, 1764)
+  cover=12-01 01:26:15.144  2320  2320 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-parts/topcover-panel-
+  parts=12-01 01:26:15.116  2320  2320 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 k
+[state] 2020s basket=(0, 1132, 1224, 1539) wheel=(248, 1538, 321, 1764)
+  cover=12-01 01:26:40.920  2320  2320 I A00100/com.dlzz.carriagereturn/TopCover26: cover geom W=362.7 H=120.5 wide=0 panel=ui-parts/topcover-panel-
+  parts=12-01 01:26:40.892  2320  2320 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 k
+[state file] D:\HarmonyAPP\carriagereturn\.worktrees\counter-right\docs\evidence\audit\topcover-counter-phone-state.json

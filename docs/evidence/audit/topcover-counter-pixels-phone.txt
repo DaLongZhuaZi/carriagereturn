@@ -1,0 +1,72 @@
+=== phone ===
+[1920s] basket=(0, 1132, 1224, 1539) W=1224 H=407
+  left y=0.25H x=0.7900 (grad 149) target 0.7900±0.005, >0.783  PASS
+  left y=0.28H x=0.7900 (grad 156) target 0.7900±0.005, >0.783  PASS
+  left y=0.30H x=0.7900 (grad 159) target 0.7900±0.005, >0.783  PASS
+  gap band 0.775-0.787W screen=(30, 29, 27) panel=(31, 29, 27) maxdiff=1 PASS
+  right y=0.25H x=0.9600 (grad 122) target 0.9600±0.005, <=0.972  PASS
+  right y=0.28H x=0.9600 (grad 130) target 0.9600±0.005, <=0.972  PASS
+  right y=0.30H x=0.9600 (grad 130) target 0.9600±0.005, <=0.972  PASS
+  right band 0.966-0.972W screen=(29, 30, 26) panel=(31, 29, 27) maxdiff=2 PASS
+  cover-others vs old: mean=0.000 max=0 pct>30=0.0000% PASS
+  wheel region vs old: mean=0.000 max=0 pct>30=0.0000% PASS
+  nameplate  new=(185, 150, 70) old=(185, 150, 70) maxdiff=0 PASS
+  dial_frame new=(183, 149, 73) old=(183, 149, 73) maxdiff=0 PASS
+  ribbon top band vs old: mean=0.000 max=0 pct>30=0.0000% PASS
+[1930s] basket=(0, 1132, 1224, 1539) W=1224 H=407
+  left y=0.25H x=0.7900 (grad 61) target 0.7900±0.005, >0.783  PASS
+  left y=0.28H x=0.7900 (grad 61) target 0.7900±0.005, >0.783  PASS
+  left y=0.30H x=0.7900 (grad 57) target 0.7900±0.005, >0.783  PASS
+  gap band 0.775-0.787W screen=(60, 65, 58) panel=(61, 67, 59) maxdiff=2 PASS
+  right y=0.25H x=0.9600 (grad 66) target 0.9600±0.005, <=0.972  PASS
+  right y=0.28H x=0.9600 (grad 71) target 0.9600±0.005, <=0.972  PASS
+  right y=0.30H x=0.9600 (grad 69) target 0.9600±0.005, <=0.972  PASS
+  right band 0.966-0.972W screen=(65, 71, 62) panel=(64, 71, 62) maxdiff=1 PASS
+  cover-others vs old: mean=0.000 max=0 pct>30=0.0000% PASS
+  wheel region vs old: mean=0.000 max=0 pct>30=0.0000% PASS
+  nameplate  new=(76, 81, 84) old=(76, 81, 84) maxdiff=0 PASS
+  dial_frame new=(69, 73, 76) old=(69, 73, 76) maxdiff=0 PASS
+  ribbon top band vs old: mean=0.000 max=0 pct>30=0.0000% PASS
+[1950s] basket=(0, 1132, 1224, 1539) W=1224 H=407
+  left y=0.25H x=0.7892 (grad 122) target 0.7900±0.005, >0.783  PASS
+  left y=0.28H x=0.7892 (grad 102) target 0.7900±0.005, >0.783  PASS
+  left y=0.30H x=0.7892 (grad 116) target 0.7900±0.005, >0.783  PASS
+  gap band 0.775-0.787W screen=(238, 225, 197) panel=(236, 222, 193) maxdiff=4 PASS
+  right y=0.25H x=0.9608 (grad 51) target 0.9600±0.005, <=0.972  PASS
+  right y=0.28H x=0.9608 (grad 57) target 0.9600±0.005, <=0.972  PASS
+  right y=0.30H x=0.9608 (grad 57) target 0.9600±0.005, <=0.972  PASS
+  right band 0.966-0.972W screen=(230, 216, 188) panel=(230, 216, 188) maxdiff=0 PASS
+  cover-others vs old: mean=0.000 max=0 pct>30=0.0000% PASS
+  wheel region vs old: mean=0.000 max=0 pct>30=0.0000% PASS
+  nameplate  new=(225, 205, 156) old=(225, 205, 156) maxdiff=0 PASS
+  dial_frame new=(220, 202, 150) old=(220, 202, 150) maxdiff=0 PASS
+  ribbon top band vs old: mean=0.000 max=0 pct>30=0.0000% PASS
+[1960s] basket=(0, 1132, 1224, 1539) W=1224 H=407
+  left y=0.25H x=0.7908 (grad 96) target 0.7900±0.005, >0.783  PASS
+  left y=0.28H x=0.7908 (grad 91) target 0.7900±0.005, >0.783  PASS
+  left y=0.30H x=0.7892 (grad 97) target 0.7900±0.005, >0.783  PASS
+  gap band 0.775-0.787W screen=(190, 190, 180) panel=(189, 189, 179) maxdiff=1 PASS
+  right y=0.25H x=0.9592 (grad 55) target 0.9600±0.005, <=0.972  PASS
+  right y=0.28H x=0.9592 (grad 58) target 0.9600±0.005, <=0.972  PASS
+  right y=0.30H x=0.9592 (grad 54) target 0.9600±0.005, <=0.972  PASS
+  right band 0.966-0.972W screen=(183, 183, 173) panel=(182, 182, 173) maxdiff=1 PASS
+  cover-others vs old: mean=0.000 max=0 pct>30=0.0000% PASS
+  wheel region vs old: mean=0.000 max=0 pct>30=0.0000% PASS
+  nameplate  new=(214, 214, 214) old=(214, 214, 214) maxdiff=0 PASS
+  dial_frame new=(206, 206, 206) old=(206, 206, 206) maxdiff=0 PASS
+  ribbon top band vs old: mean=0.000 max=0 pct>30=0.0000% PASS
+[2020s] basket=(0, 1132, 1224, 1539) W=1224 H=407
+  left y=0.25H x=0.7892 (grad 93) target 0.7900±0.005, >0.783  PASS
+  left y=0.28H x=0.7892 (grad 102) target 0.7900±0.005, >0.783  PASS
+  left y=0.30H x=0.7892 (grad 102) target 0.7900±0.005, >0.783  PASS
+  gap band 0.775-0.787W screen=(192, 215, 203) panel=(188, 213, 201) maxdiff=4 PASS
+  right y=0.25H x=0.9608 (grad 48) target 0.9600±0.005, <=0.972  PASS
+  right y=0.28H x=0.9608 (grad 54) target 0.9600±0.005, <=0.972  PASS
+  right y=0.30H x=0.9608 (grad 46) target 0.9600±0.005, <=0.972  PASS
+  right band 0.966-0.972W screen=(190, 215, 202) panel=(191, 216, 203) maxdiff=1 PASS
+  cover-others vs old: mean=0.000 max=0 pct>30=0.0000% PASS
+  wheel region vs old: mean=0.000 max=0 pct>30=0.0000% PASS
+  nameplate  new=(198, 213, 206) old=(198, 213, 206) maxdiff=0 PASS
+  dial_frame new=(188, 203, 196) old=(188, 203, 196) maxdiff=0 PASS
+  ribbon top band vs old: mean=0.000 max=0 pct>30=0.0000% PASS
+RESULT 65 PASS / 0 FAIL
