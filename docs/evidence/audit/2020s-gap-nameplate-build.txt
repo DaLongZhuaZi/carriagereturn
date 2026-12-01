@@ -1,0 +1,13 @@
+2020s 素材缺口与铭牌分机型批 · 构建记录
+日期：2026-12-02
+DEVECO_SDK_HOME=G:\DevEco Studio 26\DevEco Studio\sdk
+
+== A（改动前构建，HEAD 4d79dfe）==
+> hvigor [32mBUILD SUCCESSFUL in 17 s 604 ms [39m
+signed HAP: 135,994,111 B
+8918c22b9e34d373faa0277d7886b375 *.tmp/pre-4d79dfe.hap
+
+== B（本批构建）==
+> hvigor [32mBUILD SUCCESSFUL in 9 s 148 ms [39m
+signed HAP: 136,129,222 B
+ed1babbb7e52e54c815100953872a3ce *.tmp/post-2020s-gap.hap

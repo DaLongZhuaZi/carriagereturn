@@ -1,0 +1,73 @@
+[install] pre-4d79dfe.hap ok [Info]App install path:D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\.tmp/pre-4d79dfe.hap msg:install bundle successfully. 
+AppMod finish
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4753_2020s_gap_tablet_typing_A_1920s.png (1600, 2560)
+[shot] 4753 typing_A_1920s 4753_2020s_gap_tablet_typing_A_1920s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4754_2020s_gap_tablet_typing_A_1930s.png (1600, 2560)
+[shot] 4754 typing_A_1930s 4754_2020s_gap_tablet_typing_A_1930s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4755_2020s_gap_tablet_typing_A_1950s.png (1600, 2560)
+[shot] 4755 typing_A_1950s 4755_2020s_gap_tablet_typing_A_1950s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4756_2020s_gap_tablet_typing_A_1960s.png (1600, 2560)
+[shot] 4756 typing_A_1960s 4756_2020s_gap_tablet_typing_A_1960s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4757_2020s_gap_tablet_typing_A_2020s.png (1600, 2560)
+[shot] 4757 typing_A_2020s 4757_2020s_gap_tablet_typing_A_2020s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4758_2020s_gap_tablet_theme_machine_default_A.png (1600, 2560)
+[shot] 4758 theme_machine_default_A 4758_2020s_gap_tablet_theme_machine_default_A.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4759_2020s_gap_tablet_theme_parts_1920s.png (1600, 2560)
+[shot] 4759 theme_parts_1920s 4759_2020s_gap_tablet_theme_parts_1920s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4760_2020s_gap_tablet_theme_parts_1930s.png (1600, 2560)
+[shot] 4760 theme_parts_1930s 4760_2020s_gap_tablet_theme_parts_1930s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4761_2020s_gap_tablet_theme_parts_1950s.png (1600, 2560)
+[shot] 4761 theme_parts_1950s 4761_2020s_gap_tablet_theme_parts_1950s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4762_2020s_gap_tablet_theme_parts_1960s.png (1600, 2560)
+[shot] 4762 theme_parts_1960s 4762_2020s_gap_tablet_theme_parts_1960s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4763_2020s_gap_tablet_theme_parts_2020s.png (1600, 2560)
+[shot] 4763 theme_parts_2020s 4763_2020s_gap_tablet_theme_parts_2020s.png
+[install] entry-default-signed.hap ok [Info]App install path:D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\entry\build\default\outputs\default\entry-default-signed.hap msg:instal
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4764_2020s_gap_tablet_typing_B_1920s.png (1600, 2560)
+[shot] 4764 typing_B_1920s 4764_2020s_gap_tablet_typing_B_1920s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4765_2020s_gap_tablet_typing_B_1930s.png (1600, 2560)
+[shot] 4765 typing_B_1930s 4765_2020s_gap_tablet_typing_B_1930s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4766_2020s_gap_tablet_typing_B_1950s.png (1600, 2560)
+[shot] 4766 typing_B_1950s 4766_2020s_gap_tablet_typing_B_1950s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4767_2020s_gap_tablet_typing_B_1960s.png (1600, 2560)
+[shot] 4767 typing_B_1960s 4767_2020s_gap_tablet_typing_B_1960s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4768_2020s_gap_tablet_typing_B_2020s.png (1600, 2560)
+[shot] 4768 typing_B_2020s 4768_2020s_gap_tablet_typing_B_2020s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4769_2020s_gap_tablet_theme_machine_default_B.png (1600, 2560)
+[shot] 4769 theme_machine_default_B 4769_2020s_gap_tablet_theme_machine_default_B.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4770_2020s_gap_tablet_theme_parts_1920s.png (1600, 2560)
+[shot] 4770 theme_parts_1920s 4770_2020s_gap_tablet_theme_parts_1920s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4771_2020s_gap_tablet_theme_parts_1930s.png (1600, 2560)
+[shot] 4771 theme_parts_1930s 4771_2020s_gap_tablet_theme_parts_1930s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4772_2020s_gap_tablet_theme_parts_1950s.png (1600, 2560)
+[shot] 4772 theme_parts_1950s 4772_2020s_gap_tablet_theme_parts_1950s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4773_2020s_gap_tablet_theme_parts_1960s.png (1600, 2560)
+[shot] 4773 theme_parts_1960s 4773_2020s_gap_tablet_theme_parts_1960s.png
+[shot] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\shots\4774_2020s_gap_tablet_theme_parts_2020s.png (1600, 2560)
+[shot] 4774 theme_parts_2020s 4774_2020s_gap_tablet_theme_parts_2020s.png
+[state] D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\docs\evidence\audit\2020s-gap-shots-state-tablet.json
+[install] pre-4d79dfe.hap ok [Info]App install path:D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\.tmp/pre-4d79dfe.hap msg:install bundle successfully. 
+AppMod finish
+[shot] 4753 typing_A_1920s 4753_2020s_gap_tablet_typing_A_1920s.png
+[shot] 4754 typing_A_1930s 4754_2020s_gap_tablet_typing_A_1930s.png
+[shot] 4755 typing_A_1950s 4755_2020s_gap_tablet_typing_A_1950s.png
+[shot] 4756 typing_A_1960s 4756_2020s_gap_tablet_typing_A_1960s.png
+[shot] 4757 typing_A_2020s 4757_2020s_gap_tablet_typing_A_2020s.png
+[shot] 4758 theme_machine_default_A 4758_2020s_gap_tablet_theme_machine_default_A.png
+[shot] 4759 theme_parts_1920s 4759_2020s_gap_tablet_theme_parts_1920s.png
+[shot] 4760 theme_parts_1930s 4760_2020s_gap_tablet_theme_parts_1930s.png
+[shot] 4761 theme_parts_1950s 4761_2020s_gap_tablet_theme_parts_1950s.png
+[shot] 4762 theme_parts_1960s 4762_2020s_gap_tablet_theme_parts_1960s.png
+[shot] 4763 theme_parts_2020s 4763_2020s_gap_tablet_theme_parts_2020s.png
+[install] entry-default-signed.hap ok [Info]App install path:D:\HarmonyAPP\carriagereturn\.worktrees\theme-2020s-gap-nameplate\entry\build\default\outputs\default\entry-default-signed.hap msg:instal
+[shot] 4764 typing_B_1920s 4764_2020s_gap_tablet_typing_B_1920s.png
+[shot] 4765 typing_B_1930s 4765_2020s_gap_tablet_typing_B_1930s.png
+[shot] 4766 typing_B_1950s 4766_2020s_gap_tablet_typing_B_1950s.png
+[shot] 4767 typing_B_1960s 4767_2020s_gap_tablet_typing_B_1960s.png
+[shot] 4768 typing_B_2020s 4768_2020s_gap_tablet_typing_B_2020s.png
+[shot] 4769 theme_machine_default_B 4769_2020s_gap_tablet_theme_machine_default_B.png
+[shot] 4770 theme_parts_1920s 4770_2020s_gap_tablet_theme_parts_1920s.png
+[shot] 4771 theme_parts_1930s 4771_2020s_gap_tablet_theme_parts_1930s.png
+[shot] 4772 theme_parts_1950s 4772_2020s_gap_tablet_theme_parts_1950s.png
+[shot] 4773 theme_parts_1960s 4773_2020s_gap_tablet_theme_parts_1960s.png
+[shot] 4774 theme_parts_2020s 4774_2020s_gap_tablet_theme_parts_2020s.png

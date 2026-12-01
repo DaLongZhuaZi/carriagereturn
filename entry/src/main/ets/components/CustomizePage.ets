@@ -18,7 +18,7 @@
  *  - 机器标签：五机各给一张顶盖小样（真实烘焙素材 panel+dial+odometer+nameplate 合成，见
  *    tools/make-theme-preview-assets.py）；点按后金框与勾选当帧移到新机。
  *  - 标准件标签：两件每个变体一张实物缩略图（键帽帽形／机身颗粒），全部可见；
- *    键帽缩略图跟当前机走（2020s 无独立变体素材，回落 1920s，见 REPORT 已知限制）。
+ *    键帽缩略图跟当前机走（2020s 自 2026-12-02 素材补齐批起有独立预览，见下）。
  *  - 字体标签：字号滑杆下方固定一张纸色整句样例卡，字体与字号随选中当帧变化（onSlideLive 同帧）。
  *  - 纸张与色带保留原预览形式，只补本地选中态（金框＋勾选当帧移动）。
  *
@@ -30,7 +30,8 @@
  * 2026-12-02 零件机型严格对应批（parts/model-map）：
  *  - 标准件行的可用集改由 PartVariants 八件×五机显式表唯一决定（partAvailableValues 唯一入口）；
  *    key-grid 每机只列本机 cap3d 原生帽形，body-panel 每机只列本机原生涂装。
- *  - 删除 2020s→1920s 的缩略图隐式回落：键帽预览改显式 per-value 映射（2020s 借 1960s 方帽图，已知限制）。
+ *  - 删除 2020s→1920s 的缩略图隐式回落：键帽预览改显式 per-value 映射（2020s 当时借 1960s 方帽图；
+ *    2026-12-02 素材补齐批已换为 2020s 独立预览 keygrid-rounded-rect-2020s.jpg）。
  *  - unlockedMachine 改 PART_MACHINES 显式判定（五机 true，未知 false），不再恒 true。
  */
 
@@ -59,17 +60,16 @@ const KEYGRID_VALUE_LABEL: Record<string, string> = {
 };
 
 /**
- * 键帽原生 cap3d 值 → 主题页既有缩略图。
- * 2020s 没有独立 keygrid 预览素材（批 74 定 2020s 几何/色板同 1920s，历史从未出图）：
- * Kit 2026-12-02 审阅纠正——**显式映射 1960s 的 rounded-rect 预览**（同为方帽、色接近），
- * 不再走 partPreviewSlug 的隐式回落，也不借 1920s 圆帽图；色差待后续补独立素材。
+ * 键帽原生 cap3d 值 → 主题页缩略图。
+ * 2026-12-02 2020s 素材补齐批：2020s 有了独立 preview——由真实运行图 cap3d-2020s-matte.png
+ * 按同一 fit_center＋flatten 管线生成 keygrid-rounded-rect-2020s.jpg；不再借 1960s 方帽图。
  */
 const KEYGRID_PREVIEW: Record<string, string> = {
   'cap3d-1920s': 'theme-preview/keygrid-round-1920s.jpg',
   'cap3d-1930s': 'theme-preview/keygrid-round-1930s.jpg',
   'cap3d-1950s': 'theme-preview/keygrid-round-1950s.jpg',
   'cap3d-1960s': 'theme-preview/keygrid-rounded-rect-1960s.jpg',
-  'cap3d-2020s': 'theme-preview/keygrid-rounded-rect-1960s.jpg',
+  'cap3d-2020s': 'theme-preview/keygrid-rounded-rect-2020s.jpg',
 };
 
 /** 第 23 批（19 号稿 §4-7）：机型页动画模式四行。 */

@@ -1,0 +1,487 @@
+{
+  "device": "phone",
+  "threshold": 30,
+  "status_bar_excluded_h": 140,
+  "typing": {
+    "1920s": {
+      "A": "4775_2020s_gap_phone_typing_A_1920s.png",
+      "B": "4786_2020s_gap_phone_typing_B_1920s.png",
+      "regions": {
+        "keyboard": {
+          "box_px": [
+            0,
+            1721,
+            1224,
+            2720
+          ],
+          "pixels": 1222776,
+          "over_threshold": 0,
+          "percent": 0.0,
+          "max_channel_diff": 0,
+          "passed": true
+        },
+        "frame_left": {
+          "box_px": [
+            0,
+            1110,
+            404,
+            1721
+          ],
+          "pixels": 246844,
+          "over_threshold": 0,
+          "percent": 0.0,
+          "max_channel_diff": 0,
+          "passed": true
+        },
+        "frame_mid": {
+          "box_px": [
+            404,
+            1110,
+            820,
+            1721
+          ],
+          "pixels": 254176,
+          "over_threshold": 158,
+          "percent": 0.06,
+          "max_channel_diff": 171,
+          "passed": false
+        },
+        "frame_right": {
+          "box_px": [
+            820,
+            1110,
+            1224,
+            1721
+          ],
+          "pixels": 246844,
+          "over_threshold": 0,
+          "percent": 0.0,
+          "max_channel_diff": 0,
+          "passed": true
+        }
+      },
+      "changed_pixels_outside_status": 925,
+      "over30_pixels_outside_status": 158,
+      "diff_bbox_outside_status": [
+        608,
+        1419,
+        632,
+        1440
+      ],
+      "max_diff_outside_status": 171,
+      "outside_nameplate_over30": 0,
+      "outside_nameplate_changed": 377,
+      "outside_nameplate_max": 26
+    },
+    "1930s": {
+      "A": "4776_2020s_gap_phone_typing_A_1930s.png",
+      "B": "4787_2020s_gap_phone_typing_B_1930s.png",
+      "regions": {
+        "keyboard": {
+          "box_px": [
+            0,
+            1721,
+            1224,
+            2720
+          ],
+          "pixels": 1222776,
+          "over_threshold": 0,
+          "percent": 0.0,
+          "max_channel_diff": 0,
+          "passed": true
+        },
+        "frame_left": {
+          "box_px": [
+            0,
+            1110,
+            404,
+            1721
+          ],
+          "pixels": 246844,
+          "over_threshold": 0,
+          "percent": 0.0,
+          "max_channel_diff": 0,
+          "passed": true
+        },
+        "frame_mid": {
+          "box_px": [
+            404,
+            1110,
+            820,
+            1721
+          ],
+          "pixels": 254176,
+          "over_threshold": 75,
+          "percent": 0.03,
+          "max_channel_diff": 195,
+          "passed": false
+        },
+        "frame_right": {
+          "box_px": [
+            820,
+            1110,
+            1224,
+            1721
+          ],
+          "pixels": 246844,
+          "over_threshold": 0,
+          "percent": 0.0,
+          "max_channel_diff": 0,
+          "passed": true
+        }
+      },
+      "changed_pixels_outside_status": 562,
+      "over30_pixels_outside_status": 75,
+      "diff_bbox_outside_status": [
+        615,
+        1419,
+        630,
+        1439
+      ],
+      "max_diff_outside_status": 195,
+      "outside_nameplate_over30": 0,
+      "outside_nameplate_changed": 45,
+      "outside_nameplate_max": 21
+    },
+    "1950s": {
+      "A": "4777_2020s_gap_phone_typing_A_1950s.png",
+      "B": "4788_2020s_gap_phone_typing_B_1950s.png",
+      "regions": {
+        "keyboard": {
+          "box_px": [
+            0,
+            1721,
+            1224,
+            2720
+          ],
+          "pixels": 1222776,
+          "over_threshold": 0,
+          "percent": 0.0,
+          "max_channel_diff": 0,
+          "passed": true
+        },
+        "frame_left": {
+          "box_px": [
+            0,
+            1110,
+            404,
+            1721
+          ],
+          "pixels": 246844,
+          "over_threshold": 0,
+          "percent": 0.0,
+          "max_channel_diff": 0,
+          "passed": true
+        },
+        "frame_mid": {
+          "box_px": [
+            404,
+            1110,
+            820,
+            1721
+          ],
+          "pixels": 254176,
+          "over_threshold": 116,
+          "percent": 0.05,
+          "max_channel_diff": 177,
+          "passed": false
+        },
+        "frame_right": {
+          "box_px": [
+            820,
+            1110,
+            1224,
+            1721
+          ],
+          "pixels": 246844,
+          "over_threshold": 0,
+          "percent": 0.0,
+          "max_channel_diff": 0,
+          "passed": true
+        }
+      },
+      "changed_pixels_outside_status": 785,
+      "over30_pixels_outside_status": 116,
+      "diff_bbox_outside_status": [
+        614,
+        1418,
+        632,
+        1439
+      ],
+      "max_diff_outside_status": 177,
+      "outside_nameplate_over30": 0,
+      "outside_nameplate_changed": 303,
+      "outside_nameplate_max": 20
+    },
+    "1960s": {
+      "A": "4778_2020s_gap_phone_typing_A_1960s.png",
+      "B": "4789_2020s_gap_phone_typing_B_1960s.png",
+      "regions": {
+        "keyboard": {
+          "box_px": [
+            0,
+            1721,
+            1224,
+            2720
+          ],
+          "pixels": 1222776,
+          "over_threshold": 0,
+          "percent": 0.0,
+          "max_channel_diff": 0,
+          "passed": true
+        },
+        "frame_left": {
+          "box_px": [
+            0,
+            1110,
+            404,
+            1721
+          ],
+          "pixels": 246844,
+          "over_threshold": 0,
+          "percent": 0.0,
+          "max_channel_diff": 0,
+          "passed": true
+        },
+        "frame_mid": {
+          "box_px": [
+            404,
+            1110,
+            820,
+            1721
+          ],
+          "pixels": 254176,
+          "over_threshold": 125,
+          "percent": 0.05,
+          "max_channel_diff": 186,
+          "passed": false
+        },
+        "frame_right": {
+          "box_px": [
+            820,
+            1110,
+            1224,
+            1721
+          ],
+          "pixels": 246844,
+          "over_threshold": 0,
+          "percent": 0.0,
+          "max_channel_diff": 0,
+          "passed": true
+        }
+      },
+      "changed_pixels_outside_status": 565,
+      "over30_pixels_outside_status": 125,
+      "diff_bbox_outside_status": [
+        615,
+        1418,
+        630,
+        1440
+      ],
+      "max_diff_outside_status": 186,
+      "outside_nameplate_over30": 0,
+      "outside_nameplate_changed": 49,
+      "outside_nameplate_max": 25
+    },
+    "2020s": {
+      "A": "4779_2020s_gap_phone_typing_A_2020s.png",
+      "B": "4790_2020s_gap_phone_typing_B_2020s.png",
+      "regions": {
+        "keyboard": {
+          "box_px": [
+            0,
+            1721,
+            1224,
+            2720
+          ],
+          "pixels": 1222776,
+          "over_threshold": 0,
+          "percent": 0.0,
+          "max_channel_diff": 0,
+          "passed": true
+        },
+        "frame_left": {
+          "box_px": [
+            0,
+            1110,
+            404,
+            1721
+          ],
+          "pixels": 246844,
+          "over_threshold": 0,
+          "percent": 0.0,
+          "max_channel_diff": 0,
+          "passed": true
+        },
+        "frame_mid": {
+          "box_px": [
+            404,
+            1110,
+            820,
+            1721
+          ],
+          "pixels": 254176,
+          "over_threshold": 424,
+          "percent": 0.17,
+          "max_channel_diff": 185,
+          "passed": false
+        },
+        "frame_right": {
+          "box_px": [
+            820,
+            1110,
+            1224,
+            1721
+          ],
+          "pixels": 246844,
+          "over_threshold": 0,
+          "percent": 0.0,
+          "max_channel_diff": 0,
+          "passed": true
+        }
+      },
+      "changed_pixels_outside_status": 1627,
+      "over30_pixels_outside_status": 424,
+      "diff_bbox_outside_status": [
+        573,
+        1418,
+        630,
+        1440
+      ],
+      "max_diff_outside_status": 185,
+      "outside_nameplate_over30": 0,
+      "outside_nameplate_changed": 359,
+      "outside_nameplate_max": 24
+    }
+  },
+  "theme": {
+    "1920s": {
+      "A": "4781_2020s_gap_phone_theme_parts_1920s.png",
+      "B": "4792_2020s_gap_phone_theme_parts_1920s.png",
+      "over30_pixels": 0,
+      "changed_pixels": 0,
+      "diff_bbox_over30": null,
+      "diff_bbox_any": null,
+      "max_channel_diff": 0,
+      "verdict": "unchanged"
+    },
+    "1930s": {
+      "A": "4782_2020s_gap_phone_theme_parts_1930s.png",
+      "B": "4793_2020s_gap_phone_theme_parts_1930s.png",
+      "over30_pixels": 0,
+      "changed_pixels": 307,
+      "diff_bbox_over30": null,
+      "diff_bbox_any": [
+        80,
+        216,
+        104,
+        256
+      ],
+      "max_channel_diff": 4,
+      "verdict": "CHANGED"
+    },
+    "1950s": {
+      "A": "4783_2020s_gap_phone_theme_parts_1950s.png",
+      "B": "4794_2020s_gap_phone_theme_parts_1950s.png",
+      "over30_pixels": 0,
+      "changed_pixels": 564,
+      "diff_bbox_over30": null,
+      "diff_bbox_any": [
+        80,
+        216,
+        112,
+        273
+      ],
+      "max_channel_diff": 7,
+      "verdict": "CHANGED"
+    },
+    "1960s": {
+      "A": "4784_2020s_gap_phone_theme_parts_1960s.png",
+      "B": "4795_2020s_gap_phone_theme_parts_1960s.png",
+      "over30_pixels": 0,
+      "changed_pixels": 307,
+      "diff_bbox_over30": null,
+      "diff_bbox_any": [
+        80,
+        216,
+        104,
+        256
+      ],
+      "max_channel_diff": 4,
+      "verdict": "CHANGED"
+    },
+    "2020s": {
+      "A": "4785_2020s_gap_phone_theme_parts_2020s.png",
+      "B": "4796_2020s_gap_phone_theme_parts_2020s.png",
+      "over30_pixels": 23619,
+      "changed_pixels": 96422,
+      "diff_bbox_over30": [
+        86,
+        1008,
+        398,
+        1611
+      ],
+      "diff_bbox_any": [
+        79,
+        216,
+        401,
+        1617
+      ],
+      "max_channel_diff": 232,
+      "clusters_over30": [
+        [
+          145,
+          1008,
+          338,
+          1201
+        ],
+        [
+          86,
+          1454,
+          398,
+          1611
+        ]
+      ],
+      "clusters_changed": [
+        [
+          80,
+          216,
+          112,
+          273
+        ],
+        [
+          143,
+          1000,
+          353,
+          1217
+        ],
+        [
+          79,
+          1439,
+          401,
+          1617
+        ]
+      ],
+      "verdict": "cards_changed"
+    }
+  },
+  "typing_nameplate_union_bbox": [
+    573,
+    1418,
+    632,
+    1440
+  ],
+  "theme_default": {
+    "A": "4780_2020s_gap_phone_theme_machine_default_A.png",
+    "B": "4791_2020s_gap_phone_theme_machine_default_B.png",
+    "over30_pixels": 0,
+    "changed_pixels": 1295,
+    "max_channel_diff": 7,
+    "diff_bbox": [
+      80,
+      216,
+      1105,
+      1025
+    ]
+  }
+}

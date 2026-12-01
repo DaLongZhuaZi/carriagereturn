@@ -1,0 +1,106 @@
+{
+  "device": "phone",
+  "preHap": "pre-4d79dfe.hap",
+  "base": 4775,
+  "aTyping": {
+    "1920s": {
+      "shot": "4775_2020s_gap_phone_typing_A_1920s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 07:28:32.746  2161  2161 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1930s": {
+      "shot": "4776_2020s_gap_phone_typing_A_1930s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 07:29:11.977  2161  2161 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 07:29:11.977  2161  2161 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1950s": {
+      "shot": "4777_2020s_gap_phone_typing_A_1950s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 07:29:47.757  2161  2161 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 07:29:47.757  2161  2161 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1960s": {
+      "shot": "4778_2020s_gap_phone_typing_A_1960s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 07:30:23.826  2161  2161 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 07:30:23.827  2161  2161 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "2020s": {
+      "shot": "4779_2020s_gap_phone_typing_A_2020s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 07:30:59.367  2161  2161 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 07:30:59.368  2161  2161 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    }
+  },
+  "aTheme": "4780_2020s_gap_phone_theme_machine_default_A.png",
+  "aThemeParts": {
+    "1920s": "4781_2020s_gap_phone_theme_parts_1920s.png",
+    "1930s": "4782_2020s_gap_phone_theme_parts_1930s.png",
+    "1950s": "4783_2020s_gap_phone_theme_parts_1950s.png",
+    "1960s": "4784_2020s_gap_phone_theme_parts_1960s.png",
+    "2020s": "4785_2020s_gap_phone_theme_parts_2020s.png"
+  },
+  "bTyping": {
+    "1920s": {
+      "shot": "4786_2020s_gap_phone_typing_B_1920s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 07:36:06.446  6140  6140 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 07:36:06.446  6140  6140 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1930s": {
+      "shot": "4787_2020s_gap_phone_typing_B_1930s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 07:36:45.479  6140  6140 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 07:36:45.479  6140  6140 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1950s": {
+      "shot": "4788_2020s_gap_phone_typing_B_1950s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 07:37:20.984  6140  6140 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 07:37:20.984  6140  6140 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1960s": {
+      "shot": "4789_2020s_gap_phone_typing_B_1960s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 07:37:56.877  6140  6140 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 07:37:56.878  6140  6140 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "2020s": {
+      "shot": "4790_2020s_gap_phone_typing_B_2020s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 07:38:32.720  6140  6140 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 07:38:32.720  6140  6140 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    }
+  },
+  "bTheme": "4791_2020s_gap_phone_theme_machine_default_B.png",
+  "bThemeParts": {
+    "1920s": "4792_2020s_gap_phone_theme_parts_1920s.png",
+    "1930s": "4793_2020s_gap_phone_theme_parts_1930s.png",
+    "1950s": "4794_2020s_gap_phone_theme_parts_1950s.png",
+    "1960s": "4795_2020s_gap_phone_theme_parts_1960s.png",
+    "2020s": "4796_2020s_gap_phone_theme_parts_2020s.png"
+  },
+  "next": 4797
+}

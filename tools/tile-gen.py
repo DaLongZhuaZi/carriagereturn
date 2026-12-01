@@ -5,11 +5,16 @@
 口径：
   - 每档一张 256×256 贴片；底色＝本档 token 色值；亮度调制 ±15%（单值），灰度噪声（RGB 同乘），
     「与色值解耦」：噪声是标量场，乘到 token 上，不携带任何几何。
-  - **周期性**：噪声由整数格点频率的正弦叠加而成（fx/fy 为整数 → 在 256 上严格周期），
+  - **周期性**：噪声由 FFT 频域低通白噪声生成（频域滤波后反变换，256 边界天然连续），
     因此平铺时不会在 256px 接缝出现 1px 不连续；「不含任何几何」成立。
-  - 输出：entry/src/main/resources/rawfile/ui-parts/tile-<machine>-<tier>.png（4×3＝12 张）。
+  - 输出：entry/src/main/resources/rawfile/ui-parts/tile-<machine>-<tier>.png。
+    2026-12-02：TOKENS 增 2020s 三档（取 MachineCatalog.TIER_TOKENS['2020s-modern'] 前三项），
+    默认脚本仍按 TOKENS 全部机型出图；可用 --machines 限定，本批只生成 2020s：
+      python tools/tile-gen.py --machines 2020s
+    四台老机的既有贴片文件不重生成、不改动（其 TOKENS 仍是批 28 口径；批 75 只改了
+    MachineCatalog 的 base token，未重生成贴片，因运行期零引用）。
 
-用法：python tools/tile-gen.py [--check]
+用法：python tools/tile-gen.py [--check] [--machines 2020s[,1920s...]]
 """
 from __future__ import annotations
 import os
@@ -23,11 +28,14 @@ SIZE = 256
 MOD = 0.15  # 亮度调制 ±15%（单值）
 
 # 24 号稿 §2.1 三档 token（顺序 paperwell / base / keybed）
+# 2020s 行为 2026-12-02 补：与 MachineCatalog.TIER_TOKENS['2020s-modern'] 前三项一致
+# （paperwell #25201b／base #adc4b8 薄荷绿／keybed #3b342b；base 与 PartVariants 2020s-mint 同源）。
 TOKENS = {
     "1920s": ["#25201b", "#312b24", "#3b342b"],
     "1930s": ["#342f2b", "#3d3732", "#453e38"],
     "1950s": ["#c6b7a4", "#c8b9a6", "#cabba7"],
     "1960s": ["#8e8880", "#928b82", "#96908a"],
+    "2020s": ["#25201b", "#adc4b8", "#3b342b"],
 }
 TIERS = ["paperwell", "base", "keybed"]
 # 第 32 批（25 号稿 §2.1）：钢板 token（4 张，暖灰 1950s/1960s）
@@ -98,28 +106,43 @@ def wrap_residual(arr: np.ndarray) -> float:
 
 
 def main() -> int:
-    check = "--check" in sys.argv
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true", help="只校验噪声与接缝，不写文件")
+    ap.add_argument("--machines", default="", help="逗号分隔机型（默认全部；本批用 2020s）")
+    args = ap.parse_args()
+    check = args.check
     os.makedirs(OUT, exist_ok=True)
-    seed = 2800
-    for machine, toks in TOKENS.items():
+    machines = [m.strip() for m in args.machines.split(",") if m.strip()]
+    targets = machines if machines else list(TOKENS.keys())
+    unknown = [m for m in targets if m not in TOKENS]
+    if unknown:
+        print("[FAIL] 未知机型: " + ",".join(unknown))
+        return 1
+    # 种子按机器在 TOKENS 中的固定序号计算，--machines 过滤不改变每台机的种子（2020s 为 2812–2814）。
+    for machine in targets:
+        toks = TOKENS[machine]
+        base_seed = 2800 + list(TOKENS.keys()).index(machine) * len(TIERS)
         for ti, tier in enumerate(TIERS):
-            arr = make_tile(toks[ti], seed)
-            seed += 1
+            arr = make_tile(toks[ti], base_seed + ti)
             path = os.path.join(OUT, f"tile-{machine}-{tier}.png")
             if not check:
                 Image.fromarray(arr, "RGB").save(path)
             r = wrap_residual(arr)
             ok = r <= 1.35  # 接缝差与内部差同量级（周期噪声理论值≈1.0）
             print(f"{os.path.basename(path):<28} token={toks[ti]} wrap={r:.3f} {'PASS' if ok else 'FAIL'}")
-    # 第 32 批：钢板拉丝贴片（不进 TIERS 主循环，避免产出 12 张闲置 tile-*-steel.png）
-    for machine, tok in STEEL_TOKENS.items():
-        arr = make_plate(tok, seed)
-        seed += 1
-        path = os.path.join(OUT, f"plate-{machine}.png")
-        if not check:
-            Image.fromarray(arr, "RGB").save(path)
-        r = wrap_residual(arr)
-        print(f"{os.path.basename(path):<28} token={tok} wrap={r:.3f} {'PASS' if r <= 1.35 else 'FAIL'}")
+    # 第 32 批：钢板拉丝贴片（不进 TIERS 主循环，避免产出闲置 tile-*-steel.png）。
+    # 钢板种子钉死从 2812 起（批 32 的四机连续种子），新增 2020s 贴片不影响既有钢板输出。
+    if not machines:
+        seed = 2812
+        for machine, tok in STEEL_TOKENS.items():
+            arr = make_plate(tok, seed)
+            seed += 1
+            path = os.path.join(OUT, f"plate-{machine}.png")
+            if not check:
+                Image.fromarray(arr, "RGB").save(path)
+            r = wrap_residual(arr)
+            print(f"{os.path.basename(path):<28} token={tok} wrap={r:.3f} {'PASS' if r <= 1.35 else 'FAIL'}")
     return 0
 
 

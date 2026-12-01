@@ -6,23 +6,24 @@
 输出到 entry/src/main/resources/rawfile/theme-preview/（全部 JPEG，深底 #241c16，
 与换装页卡片底色一致，方形圆角由 ArkUI 裁剪）。
 
-产物（18 张）：
+产物（19 张）：
   topcover-<slug>.jpg              5 张  机器标签「顶盖小样」
       源：rawfile/ui-parts/topcover-{panel,dial,odometer,nameplate}-<slug>-v1.png
       叠序：panel → dial → odometer → nameplate（与 TopCover26 运行期同素材、同槽位）
-  keygrid-<variant>-<slug>.jpg     8 张  键盘帽形（rounded-rect / round × 4 机）
-      源：tools/contract-assets/ui-parts/keycap-face[-round]-<slug>.png
+  keygrid-<variant>-<slug>.jpg     9 张  键盘帽形（rounded-rect / round × 4 机 + 2020s 方帽）
+      四机源：tools/contract-assets/ui-parts/keycap-face[-round]-<slug>.png
+      2020s 源：rawfile/ui-parts/cap3d-2020s-matte.png（真实运行期帽图，无 keycap-face 素材）
   body-<slug>.jpg                  5 张  机身配色（1920s-black / 1930s-grey / 1950s-cream / 1960s-lightgrey / 2020s-mint）
-      四台老机源：rawfile/ui-parts/tile-<slug>-base.png（当前构建的机身颗粒贴片，真实材质），
+      五机源：rawfile/ui-parts/tile-<slug>-base.png（当前构建的机身颗粒贴片，真实材质），
       叠左上高光/右下压暗的机身边缘光，避免看起来像纯色块。
-      2020s 无 tile 贴片，源改用 rawfile/ui-parts/topcover-panel-2020s-v1.png（顶盖真实烘焙面板）
-      左下干净区块裁切（避开中上黑弧与两侧螺钉），保留其真实拉丝纹理，不另叠渐变。
 
 口径：
   - 所有源都是仓内真实渲染素材，不是程序画的纯色占位；本脚本只做缩放/合成/压缩。
-  - 2020s 没有 key-grid 变体素材（历史上从未出图），预览回落 1920s 同型件并在
-    REPORT 的已知限制里写明；top cover 有 2020s 素材，不回落。
-  - 2026-12-01 清理批：旧「标准件」里的两件连同其缩略图与生成段一起删除（产物由 28 张减为 18 张）。
+  - 2020s 没有 keycap-face 画稿契约素材（历史上从未出图），键帽缩略图改用真实运行图
+    cap3d-2020s-matte.png（KeyGrid 2020s 分支同一张），不伪造 2020s keycap-face。
+  - 2026-12-01 清理批：旧「标准件」里的两件连同其缩略图与生成段一起删除。
+  - 2026-12-02 2020s 素材补齐批：新增 tile-2020s-base/keybed/paperwell；键帽 2020s 缩略图
+    改由 cap3d-2020s-matte 生成；body-2020s 改为与四机同法用 tile-2020s-base＋渐变重生。
   - 确定性：同输入同输出（无随机数）。
 
 用法：
@@ -45,8 +46,7 @@ OUT = RAW / "theme-preview"
 BG = (36, 28, 22)  # #241c16，与 CustomizePage 卡片底色一致
 MACHINES = ["1920s", "1930s", "1950s", "1960s"]
 FOUR = ["1920s", "1930s", "1950s", "1960s"]
-# 2020s 的键帽没有独立变体素材：按机型目录注释（批 74：2020s 几何与色板同 1920s）回落。
-SLUG_FALLBACK = {"2020s": "1920s"}
+ALL = MACHINES + ["2020s"]
 
 TOPCOVER_PARTS = ["panel", "dial", "odometer", "nameplate"]
 
@@ -108,6 +108,11 @@ def make_keygrid() -> None:
             src = load_rgba(CONTRACT / fname)
             thumb = fit_center(src, 264, 264)
             flatten_jpeg(thumb, OUT / ("keygrid-%s-%s.jpg" % (variant, slug)))
+    # 2020s 没有 keycap-face 画稿契约素材：用真实运行图 cap3d-2020s-matte.png（KeyGrid 同图），
+    # 同一 fit_center＋flatten_jpeg 管线，输出方帽档名。
+    src = load_rgba(UI / "cap3d-2020s-matte.png")
+    thumb = fit_center(src, 264, 264)
+    flatten_jpeg(thumb, OUT / "keygrid-rounded-rect-2020s.jpg")
 
 
 # ---------------------------------------------------------------- 机身配色
@@ -125,19 +130,11 @@ def make_body() -> None:
         out.paste(img, (0, 0), mask)
         flatten_jpeg(out, OUT / name, quality=90)
 
-    for slug in FOUR:
+    for slug in ALL:
         src = Image.open(UI / ("tile-%s-base.png" % slug)).convert("RGB")
         tile = np.asarray(src.resize((W, H), Image.LANCZOS)).astype(np.float32)
         lit = np.clip(tile + grad[:, :, None], 0, 255).astype(np.uint8)
         rounded_flatten(Image.fromarray(lit, "RGB").convert("RGBA"), "body-%s.jpg" % slug)
-
-    # 2020s-mint：无 tile 贴片，取顶盖真实面板左下干净区块（避开中上黑弧与螺钉）裁切。
-    # 源区块 800×400（2:1），已含真实拉丝纹理与明暗，不再叠渐变。
-    panel = load_rgba(UI / "topcover-panel-2020s-v1.png")
-    if panel.size[0] < 1100 or panel.size[1] < 800:
-        fail("2020s 顶盖面板尺寸不足: %s" % (panel.size,))
-    crop = panel.crop((300, 370, 1100, 770)).resize((W, H), Image.LANCZOS)
-    rounded_flatten(crop, "body-2020s.jpg")
 
 
 def check_sources() -> None:
@@ -151,15 +148,16 @@ def check_sources() -> None:
         for f in ["keycap-face-%s.png" % slug, "keycap-face-round-%s.png" % slug]:
             if not (CONTRACT / f).exists():
                 missing.append(str(CONTRACT / f))
+    for slug in ALL:
         p = UI / ("tile-%s-base.png" % slug)
         if not p.exists():
             missing.append(str(p))
-    for f in ["topcover-panel-2020s-v1.png"]:
-        if not (UI / f).exists():
-            missing.append(str(UI / f))
+    p = UI / "cap3d-2020s-matte.png"
+    if not p.exists():
+        missing.append(str(p))
     if missing:
         fail("源素材缺失 %d 项：\n  %s" % (len(missing), "\n  ".join(missing)))
-    info("源素材齐全（顶盖 20、键帽 8、机身贴片 4＋2020s 顶盖面板 1）")
+    info("源素材齐全（顶盖 20、键帽契约 8、2020s 帽图 1、机身贴片 5）")
 
 
 def main() -> None:

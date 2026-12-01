@@ -34,9 +34,25 @@ import { MachineKind } from '../../model/DocModel';
 const DOMAIN: number = 0x0100;
 const TAG: string = 'TopCover26';
 
-/** 铭牌文字（可配置常量；Q2 默认 REGEN / 1980 /）。 */
-const TOP_COVER_NAMEPLATE: string = 'REGEN';
-const TOP_COVER_NAMEPLATE_YEAR: string = '/ 1980 /';
+/**
+ * 铭牌文字（2026-12-02 铭牌分机型批）：
+ *  - 品牌行五机共用 REGEN（同一虚构厂牌；理由见 2020s-gap-nameplate-proposal.md §3.2）；
+ *  - 年份行与机型年代一致：1920/1930/1950/1960/2020；
+ *  - 未知机型不回落 1920s（与零件机型对应批未知不回落口径一致），年份行返回空串。
+ */
+const NAMEPLATE_BRAND: string = 'REGEN';
+const NAMEPLATE_YEAR_BY_MACHINE: Record<string, string> = {
+  '1920s-upright': '/ 1920 /',
+  '1930s-portable': '/ 1930 /',
+  '1950s-streamlined': '/ 1950 /',
+  '1960s-electric': '/ 1960 /',
+  '2020s-modern': '/ 2020 /',
+};
+
+function nameplateYear(m: MachineKind): string {
+  const v: string | undefined = NAMEPLATE_YEAR_BY_MACHINE[m as string];
+  return v !== undefined ? v : '';
+}
 
 /** 槽位画布宽高比（与生成脚本 FORMATS 同源：2448×813 / 3200×692）。 */
 const CANVAS_ASPECT_PHONE: number = 2448 / 813;
@@ -633,7 +649,7 @@ export struct Odometer26 {
   }
 }
 
-/** 下方居中拉丝铭牌（静态）：PNG 底 + 代码刻字（两行，常量可配置）。 */
+/** 下方居中拉丝铭牌（静态）：PNG 底 + 代码刻字（品牌行共用 REGEN；年份行按机型）。 */
 @Component
 export struct Nameplate26 {
   @Prop machine: MachineKind = MachineKind.UPRIGHT_1920S;
@@ -658,14 +674,14 @@ export struct Nameplate26 {
         .width(this.widthVp).height(this.heightVp).objectFit(ImageFit.Fill)
         .hitTestBehavior(HitTestMode.None)
       Column() {
-        Text(TOP_COVER_NAMEPLATE)
+        Text(NAMEPLATE_BRAND)
           .fontSize(this.heightVp * 0.13)
           .fontWeight(FontWeight.Bold)
           .fontStyle(FontStyle.Italic)
           .fontColor(metalStyle(this.machine).nameplateText)
           .fontFamily('CourierPrime')
           .maxLines(1)
-        Text(TOP_COVER_NAMEPLATE_YEAR)
+        Text(nameplateYear(this.machine))
           .fontSize(this.heightVp * 0.085)
           .fontColor(metalStyle(this.machine).nameplateText)
           .fontFamily('CourierPrime')

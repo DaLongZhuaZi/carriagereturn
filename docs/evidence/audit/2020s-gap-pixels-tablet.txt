@@ -1,0 +1,74 @@
+# tablet 2020s缺口批像素分析（A=改动前4d79dfe / B=本批）
+状态栏排除：y<0.05H（140px）；阈值 30（max 通道差）。
+
+## 打字页 1920s
+A=4753_2020s_gap_tablet_typing_A_1920s.png  B=4764_2020s_gap_tablet_typing_B_1920s.png
+  keyboard    over30=0        0.00% max=0   PASS
+  frame_left  over30=0        0.00% max=0   PASS
+  frame_mid   over30=121      0.04% max=145 CHANGED
+  frame_right over30=0        0.00% max=0   PASS
+  状态栏外 >30 像素=121，diff bbox=[800, 1181, 816, 1200]，max=145
+
+## 打字页 1930s
+A=4754_2020s_gap_tablet_typing_A_1930s.png  B=4765_2020s_gap_tablet_typing_B_1930s.png
+  keyboard    over30=0        0.00% max=0   PASS
+  frame_left  over30=0        0.00% max=0   PASS
+  frame_mid   over30=60       0.02% max=206 CHANGED
+  frame_right over30=0        0.00% max=0   PASS
+  状态栏外 >30 像素=60，diff bbox=[801, 1181, 814, 1198]，max=206
+
+## 打字页 1950s
+A=4755_2020s_gap_tablet_typing_A_1950s.png  B=4766_2020s_gap_tablet_typing_B_1950s.png
+  keyboard    over30=0        0.00% max=0   PASS
+  frame_left  over30=0        0.00% max=0   PASS
+  frame_mid   over30=93       0.03% max=181 CHANGED
+  frame_right over30=0        0.00% max=0   PASS
+  状态栏外 >30 像素=93，diff bbox=[802, 1180, 814, 1198]，max=181
+
+## 打字页 1960s
+A=4756_2020s_gap_tablet_typing_A_1960s.png  B=4767_2020s_gap_tablet_typing_B_1960s.png
+  keyboard    over30=0        0.00% max=0   PASS
+  frame_left  over30=0        0.00% max=0   PASS
+  frame_mid   over30=84       0.03% max=169 CHANGED
+  frame_right over30=0        0.00% max=0   PASS
+  状态栏外 >30 像素=84，diff bbox=[802, 1180, 815, 1197]，max=169
+
+## 打字页 2020s
+A=4757_2020s_gap_tablet_typing_A_2020s.png  B=4768_2020s_gap_tablet_typing_B_2020s.png
+  keyboard    over30=0        0.00% max=0   PASS
+  frame_left  over30=0        0.00% max=0   PASS
+  frame_mid   over30=307      0.10% max=212 CHANGED
+  frame_right over30=0        0.00% max=0   PASS
+  状态栏外 >30 像素=307，diff bbox=[767, 1180, 816, 1199]，max=212
+
+五机 A/B 差异并集 bbox（铭牌文字区）：[767, 1180, 816, 1200]
+  1920s 铭牌区外 >30=0, >0=262, max=27
+  1930s 铭牌区外 >30=0, >0=58, max=23
+  1950s 铭牌区外 >30=0, >0=85, max=24
+  1960s 铭牌区外 >30=0, >0=63, max=17
+  2020s 铭牌区外 >30=0, >0=347, max=22
+
+## 主题页标准件 1920s
+A=4759_2020s_gap_tablet_theme_parts_1920s.png  B=4770_2020s_gap_tablet_theme_parts_1920s.png
+  状态栏外 >30=0，>0=112，max=5，>30 bbox=None，>0 bbox=[56, 160, 72, 176]
+
+## 主题页标准件 1930s
+A=4760_2020s_gap_tablet_theme_parts_1930s.png  B=4771_2020s_gap_tablet_theme_parts_1930s.png
+  状态栏外 >30=0，>0=112，max=5，>30 bbox=None，>0 bbox=[56, 160, 72, 176]
+
+## 主题页标准件 1950s
+A=4761_2020s_gap_tablet_theme_parts_1950s.png  B=4772_2020s_gap_tablet_theme_parts_1950s.png
+  状态栏外 >30=0，>0=0，max=0，>30 bbox=None，>0 bbox=None
+
+## 主题页标准件 1960s
+A=4762_2020s_gap_tablet_theme_parts_1960s.png  B=4773_2020s_gap_tablet_theme_parts_1960s.png
+  状态栏外 >30=0，>0=0，max=0，>30 bbox=None，>0 bbox=None
+
+## 主题页标准件 2020s
+A=4763_2020s_gap_tablet_theme_parts_2020s.png  B=4774_2020s_gap_tablet_theme_parts_2020s.png
+  状态栏外 >30=11879，>0=49272，max=237，>30 bbox=[60, 673, 278, 1098]，>0 bbox=[47, 160, 289, 1105]
+  >30 变化簇（应为两张卡）：[[97, 673, 238, 815], [60, 988, 278, 1098]]
+  >0 变化簇（含 JPEG 微噪）：[[56, 160, 72, 176], [95, 671, 241, 817], [47, 975, 289, 1105]]
+
+## 主题页机器标签默认图
+  状态栏外 >30=0，>0=0，max=0，bbox=None
