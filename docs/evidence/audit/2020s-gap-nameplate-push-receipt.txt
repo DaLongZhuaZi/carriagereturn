@@ -1,0 +1,16 @@
+2020s 素材缺口与铭牌分机型批（theme/2020s-gap-nameplate）· 远端推送回执
+日期：2026-12-02
+分支：theme/2020s-gap-nameplate
+基底：origin/main 4d79dfe
+
+代码批次 HEAD：f9090feafa8bfa5904efe333ad583af8cf17c836
+  提交：2020s 素材缺口与铭牌分机型批：三张贴片＋键帽预览＋body-2020s 重生＋铭牌五机年份（4753–4796 双机实拍）
+
+首次核对：
+  git ls-remote origin refs/heads/theme/2020s-gap-nameplate
+  f9090feafa8bfa5904efe333ad583af8cf17c836	refs/heads/theme/2020s-gap-nameplate
+  gh api repos/DaLongZhuaZi/carriagereturn/git/ref/heads/theme/2020s-gap-nameplate
+  f9090feafa8bfa5904efe333ad583af8cf17c836
+
+结论：远端分支 theme/2020s-gap-nameplate 与本地一致；未合 main，等 Kit 复核。
+后续追加提交（推送回执）会再次核对并更新本文件；最终 HEAD 以分支当前 ref（git rev-parse HEAD / git ls-remote）为准。
