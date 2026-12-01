@@ -1,0 +1,116 @@
+# 成就弹窗统一批 · 最终构建双机完整序列（2026-12-01）
+
+构建：`entry-default-signed.hap` 140,754,406 B（本批最终源码，BUILD SUCCESSFUL）。
+前置：`bm clean -d` → 冷启 → 跳过启动引导 → 打字机页空纸（默认 1920s／Courier Prime／灯开）。
+驱动：`python .tmp-ach/run_final_sequence.py <tablet|phone> <起始号>`（临时脚本，工作树外不提交；
+底层工具 `tools/_ach_popup.py`）。每步除截图外均 `uitest dumpLayout` 断言"有/无 成就达成＋知道了"。
+
+## 平板 MLR-AL10（截图 4587–4598）
+
+```
+ASSERT no_popup start -> PASS
+clickid p26_font_plate -> (800, 1474) [35,1441][1565,1508]
+ASSERT popup font_1 first -> PASS ['换过字体 1 次', '换过字体 1 次']
+shot docs/shots/4587_achpopup_tablet_final_font1_popup.png
+clicktext 知道了 -> (800, 1381) [467,1338][1133,1424]
+ASSERT no_popup after close -> PASS
+shot docs/shots/4588_achpopup_tablet_final_after_close.png
+clickid p26_font_plate -> (800, 1474) [35,1441][1565,1508]
+ASSERT no_popup font repeat -> PASS
+shot docs/shots/4589_achpopup_tablet_final_font_repeat_no_popup.png
+HILOG repeat: ''
+ASSERT no_popup unrelated tap -> PASS
+shot docs/shots/4590_achpopup_tablet_final_unrelated_tap_no_popup.png
+clicktext 主题 -> (800, 2428) [671,2407][929,2449]
+clicktext 纸张 -> (491, 343) [343,298][639,388]
+clicktext 稿纸 -> (601, 996) [572,980][630,1013]
+ASSERT no_popup customize paper deferred -> PASS
+shot docs/shots/4591_achpopup_tablet_final_customize_paper_deferred.png
+clicktext 色带 -> (800, 343) [652,298][948,388]
+clicktext 蓝 -> (789, 683) [771,662][807,704]
+ASSERT no_popup customize ribbon deferred -> PASS
+HILOG defer:
+12-01 18:06:42.186  AchievementService: achieve paper_2 reached
+12-01 18:06:42.186  AchievementService: achieve queue + id=paper_2 depth=1
+12-01 18:06:42.186  MainScreen: achieve popup defer kind=item id=paper_2 top=customize
+12-01 18:06:54.357  AchievementService: achieve ribbon_1 reached
+12-01 18:06:54.357  AchievementService: achieve queue + id=ribbon_1 depth=2
+12-01 18:06:54.357  MainScreen: achieve popup defer kind=item id=paper_2 top=customize
+clicktext 继续写作 -> (800, 1641) [301,1575][1299,1708]
+ASSERT popup paper_2 after return -> PASS ['纸尽其用', '用过 2 种纸']
+shot docs/shots/4592_achpopup_tablet_final_paper2_popup.png
+clicktext 知道了 -> (800, 1381) [467,1338][1133,1424]
+ASSERT popup ribbon_1 replay -> PASS ['色带一新', '换过色带 1 次']
+shot docs/shots/4593_achpopup_tablet_final_ribbon1_replay.png
+clicktext 知道了 -> (800, 1381) [467,1338][1133,1424]
+ASSERT no_popup all closed -> PASS
+shot docs/shots/4594_achpopup_tablet_final_all_closed.png
+ASSERT no_popup coldstart home 3s -> PASS
+shot docs/shots/4595_achpopup_tablet_final_coldstart_home_3s.png
+ASSERT no_popup coldstart home 8s -> PASS
+shot docs/shots/4596_achpopup_tablet_final_coldstart_home_8s.png
+HILOG coldstart: ''
+clicktext 继续写作 -> (800, 1641) [301,1575][1299,1708]
+ASSERT no_popup coldstart typewriter -> PASS
+shot docs/shots/4597_achpopup_tablet_final_coldstart_typewriter_no_popup.png
+clicktext 收藏 -> (541, 2428) [412,2407][671,2449]
+ASSERT collection 3/14 -> PASS ['3/14']
+shot docs/shots/4598_achpopup_tablet_final_collection_3of14.png
+```
+
+## 手机 ADA-AL00U（截图 4599–4610）
+
+```
+ASSERT no_popup start -> PASS
+clickid p26_font_plate -> (612, 1812) [27,1765][1197,1859]
+ASSERT popup font_1 first -> PASS ['换过字体 1 次', '换过字体 1 次']
+shot docs/shots/4599_achpopup_phone_final_font1_popup.png
+clicktext 知道了 -> (612, 1532) [139,1471][1085,1593]
+ASSERT no_popup after close -> PASS
+shot docs/shots/4600_achpopup_phone_final_after_close.png
+clickid p26_font_plate -> (612, 1812) [27,1765][1197,1859]
+ASSERT no_popup font repeat -> PASS
+shot docs/shots/4601_achpopup_phone_final_font_repeat_no_popup.png
+HILOG repeat: ''
+ASSERT no_popup unrelated tap -> PASS
+shot docs/shots/4602_achpopup_phone_final_unrelated_tap_no_popup.png
+clicktext 主题 -> (612, 2587) [495,2558][729,2617]
+clicktext 纸张 -> (382, 535) [277,471][487,599]
+clicktext 稿纸 -> (459, 1521) [419,1498][500,1545]
+ASSERT no_popup customize paper deferred -> PASS
+shot docs/shots/4603_achpopup_phone_final_customize_paper_deferred.png
+clicktext 色带 -> (612, 535) [507,471][717,599]
+clicktext 蓝 -> (595, 1019) [570,990][621,1049]
+ASSERT no_popup customize ribbon deferred -> PASS
+HILOG defer:
+12-01 18:09:17.421  AchievementService: achieve paper_2 reached
+12-01 18:09:17.421  AchievementService: achieve queue + id=paper_2 depth=1
+12-01 18:09:17.421  MainScreen: achieve popup defer kind=item id=paper_2 top=customize
+12-01 18:09:28.154  AchievementService: achieve ribbon_1 reached
+12-01 18:09:28.154  AchievementService: achieve queue + id=ribbon_1 depth=2
+12-01 18:09:28.154  MainScreen: achieve popup defer kind=item id=paper_2 top=customize
+clicktext 继续写作 -> (612, 1901) [0,1807][1224,1996]
+ASSERT popup paper_2 after return -> PASS ['纸尽其用', '用过 2 种纸']
+shot docs/shots/4604_achpopup_phone_final_paper2_popup.png
+clicktext 知道了 -> (612, 1532) [139,1471][1085,1593]
+ASSERT popup ribbon_1 replay -> PASS ['色带一新', '换过色带 1 次']
+shot docs/shots/4605_achpopup_phone_final_ribbon1_replay.png
+clicktext 知道了 -> (612, 1532) [139,1471][1085,1593]
+ASSERT no_popup all closed -> PASS
+shot docs/shots/4606_achpopup_phone_final_all_closed.png
+ASSERT no_popup coldstart home 3s -> PASS
+shot docs/shots/4607_achpopup_phone_final_coldstart_home_3s.png
+ASSERT no_popup coldstart home 8s -> PASS
+shot docs/shots/4608_achpopup_phone_final_coldstart_home_8s.png
+HILOG coldstart: ''
+clicktext 继续写作 -> (612, 1901) [0,1807][1224,1996]
+ASSERT no_popup coldstart typewriter -> PASS
+shot docs/shots/4609_achpopup_phone_final_coldstart_typewriter_no_popup.png
+clicktext 收藏 -> (378, 2587) [261,2558][495,2617]
+ASSERT collection 3/14 -> PASS ['3/14']
+shot docs/shots/4610_achpopup_phone_final_collection_3of14.png
+```
+
+> 说明：`HILOG repeat: ''` 与 `HILOG coldstart: ''` 是清空日志后 `hilog -x | grep` 的空输出，
+> 证明重复触发与冷启动没有任何成就判定/弹窗日志。最终构建的 paper_4 完整 show/dismiss 日志
+> 见 `achievement-popup-hilog.txt`「最终构建复验」两节。
