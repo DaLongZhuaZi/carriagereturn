@@ -212,4 +212,6 @@ node --experimental-strip-types --test tools/tests/*.mjs
 
 ## 8. 远端回执
 
-- `git push origin cleanup/remove-basket-knob-typebar` → 见 §8 补记（推送后回填）。
+- `git push origin cleanup/remove-basket-knob-typebar` → `* [new branch] cleanup/remove-basket-knob-typebar -> cleanup/remove-basket-knob-typebar`。
+- 远端 HEAD（`gh api repos/DaLongZhuaZi/carriagereturn/git/ref/heads/cleanup/remove-basket-knob-typebar --jq .object.sha`）：`d4e35e6283fceac8f8b3569bcb7014b66a1ac3a6`，与本地 `git rev-parse HEAD` 完全一致。
+- 未合 main，等 Kit 复核。
