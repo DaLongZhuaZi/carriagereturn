@@ -26,6 +26,12 @@
  *  - 标准件只渲染**当前机型可用**的变体（CustomizeStore.partAvailableValues）；本机之外的专属涂装隐藏。
  *  - 切机后可用列表与选中态一起跟当前机走（machineSel 变化即重算 ForEach key 与 partSel）。
  *  - 缺省值由 PartVariants 显式登记五台机，2020s 不再回落到 1920s-black／1920s 件。
+ *
+ * 2026-12-02 零件机型严格对应批（parts/model-map）：
+ *  - 标准件行的可用集改由 PartVariants 八件×五机显式表唯一决定（partAvailableValues 唯一入口）；
+ *    key-grid 每机只列本机 cap3d 原生帽形，body-panel 每机只列本机原生涂装。
+ *  - 删除 2020s→1920s 的缩略图隐式回落：键帽预览改显式 per-value 映射（2020s 借 1960s 方帽图，已知限制）。
+ *  - unlockedMachine 改 PART_MACHINES 显式判定（五机 true，未知 false），不再恒 true。
  */
 
 import { MachineKind, PaperKind, RibbonKind, PaperFont } from '../model/DocModel';
@@ -38,10 +44,33 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { SpotlightStep } from './SpotlightOverlay';
 // 第 27 批（批 4）：标准件变体读写与登记
 import { CustomizeStore } from '../services/CustomizeStore';
-import { bodySlugOfVariant } from '../model/PartVariants';
+import { bodySlugOfVariant, PART_MACHINES } from '../model/PartVariants';
 
 /** 换装页「标准件」分区只展示可切的两件（其余件本批无变体或由既有入口驱动）。 */
 const PART_ROWS: string[] = ['key-grid', 'body-panel'];
+
+/** 键帽原生变体显示名（值仍是 PartVariants 的 cap3d-<slug> 原始 id，仅卡片文字用中文短名）。 */
+const KEYGRID_VALUE_LABEL: Record<string, string> = {
+  'cap3d-1920s': '1920s 圆柱帽',
+  'cap3d-1930s': '1930s 圆柱帽',
+  'cap3d-1950s': '1950s 圆盘帽',
+  'cap3d-1960s': '1960s 方碟帽',
+  'cap3d-2020s': '2020s 方帽',
+};
+
+/**
+ * 键帽原生 cap3d 值 → 主题页既有缩略图。
+ * 2020s 没有独立 keygrid 预览素材（批 74 定 2020s 几何/色板同 1920s，历史从未出图）：
+ * Kit 2026-12-02 审阅纠正——**显式映射 1960s 的 rounded-rect 预览**（同为方帽、色接近），
+ * 不再走 partPreviewSlug 的隐式回落，也不借 1920s 圆帽图；色差待后续补独立素材。
+ */
+const KEYGRID_PREVIEW: Record<string, string> = {
+  'cap3d-1920s': 'theme-preview/keygrid-round-1920s.jpg',
+  'cap3d-1930s': 'theme-preview/keygrid-round-1930s.jpg',
+  'cap3d-1950s': 'theme-preview/keygrid-round-1950s.jpg',
+  'cap3d-1960s': 'theme-preview/keygrid-rounded-rect-1960s.jpg',
+  'cap3d-2020s': 'theme-preview/keygrid-rounded-rect-1960s.jpg',
+};
 
 /** 第 23 批（19 号稿 §4-7）：机型页动画模式四行。 */
 interface AnimModeRow {
@@ -107,15 +136,6 @@ const CUSTOMIZE_TABS: CustomizeTabDef[] = [
 /** 机器 kind → 预览素材 slug（顶盖素材五机齐全：1920s/1930s/1950s/1960s/2020s）。 */
 function previewSlug(kind: string): string {
   return kind.length >= 5 ? kind.substring(0, 5) : kind;
-}
-
-/**
- * 键帽缩略图用的机型 slug：这件 2020s 从未出过独立变体素材
- * （批 74 定 2020s 几何与色板同 1920s），回落 1920s 并在 REPORT 已知限制中写明。
- */
-function partPreviewSlug(kind: string): string {
-  const s: string = previewSlug(kind);
-  return s === '2020s' ? '1920s' : s;
 }
 
 @Component
@@ -215,9 +235,12 @@ export struct CustomizePage {
     this.partSel = next;
   }
 
-  /** 机器永不锁定：第 9 批 F5 起**永久全开**（成就只奖行为、不再开机器；旧「改回按条件判定」的临时口径已作废）。 */
+  /**
+   * 机器永不锁定：第 9 批 F5 起**永久全开**（成就只奖行为、不再开机器）。
+   * 严格口径：只认 PartVariants 的五机登记表——五台机全部 true，未知机型 false，不再恒 true。
+   */
   private unlockedMachine(kind: string): boolean {
-    return true;
+    return PART_MACHINES.indexOf(kind) >= 0;
   }
 
   private groups(): string[] { return ['english', 'chinese', 'handwriting']; }
@@ -262,12 +285,20 @@ export struct CustomizePage {
     return 'theme-preview/topcover-' + previewSlug(kind) + '.jpg';
   }
 
-  /** 标准件变体缩略图：两件各自的真实渲染（键帽面／机身颗粒）。 */
+  /** 标准件变体缩略图：两件各自的真实渲染（键帽面／机身颗粒），值映射全显式。 */
   private partPreviewPath(part: string, value: string): string {
     if (part === 'key-grid') {
-      return 'theme-preview/keygrid-' + value + '-' + partPreviewSlug(this.machineSel) + '.jpg';
+      const p: string | undefined = KEYGRID_PREVIEW[value];
+      return p !== undefined ? p : '';
     }
-    return 'theme-preview/body-' + bodySlugOfVariant(value) + '.jpg';
+    const slug: string = bodySlugOfVariant(value);
+    return slug.length > 0 ? 'theme-preview/body-' + slug + '.jpg' : '';
+  }
+
+  /** 标准件卡片文字：键帽原生值用中文短名，其余直接显示 token。 */
+  private partValueLabel(value: string): string {
+    const label: string | undefined = KEYGRID_VALUE_LABEL[value];
+    return label !== undefined ? label : value;
   }
 
   /** 当前选中字体的 FontSpec（未设置／找不到回落 Courier Prime，与纸面缺省一致）。 */
@@ -674,7 +705,7 @@ export struct CustomizePage {
         .objectFit(ImageFit.Contain)
         .borderRadius(6)
         .hitTestBehavior(HitTestMode.None)
-      Text(v)
+      Text(this.partValueLabel(v))
         .fontSize(10)
         .fontColor(this.partSel[idx] === v ? '#1a1a1a' : '#4a4036')
         .maxLines(1)

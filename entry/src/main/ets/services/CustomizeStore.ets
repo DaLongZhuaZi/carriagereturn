@@ -45,7 +45,7 @@ const FIELD_TEXTURE: string = 'texture';
 
 /** 自定义值的唯一读写入口（全静态，无状态）。 */
 export class CustomizeStore {
-  // ---- 第 27 批（批 4）：标准件变体（10 件 × 4 机型 = 40 键）----
+  // ---- 第 27 批（批 4）：标准件变体（8 件 × 5 机型 = 40 键；2026-12-02 严格对应批）----
 
   /** 某件在某机的变体值；未设／非法一律回落该机缺省（不抛）。 */
   static partVariant(part: string, machine: string): string {
@@ -73,8 +73,9 @@ export class CustomizeStore {
   }
 
   /**
-   * 该件在某机的**可用**变体（换装页只列这些）。
-   * 2026-12-01：可用权按机型定——本机之外的专属涂装不返回，页面因此隐藏之（不显示锁态）。
+   * 该件在某机的**可用**变体（全 App 唯一可用集入口；换装页只列这些）。
+   * 2026-12-02 严格对应批：PartVariants 八件均已逐机显式登记 available，本方法原样转发；
+   * 未登记机器返回空集，不存在「未登记＝五机全开」的隐式放行。
    */
   static partAvailableValues(part: string, machine: string): string[] {
     return availableVariants(part, machine);

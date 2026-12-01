@@ -1,0 +1,9 @@
+零件机型严格对应批 打字页五机 A/B 逐像素（tablet；去顶部 5% 状态栏）
+
+1920s: size=1600x2560 diff_px=0 gt30=0 max=0
+1930s: size=1600x2560 diff_px=0 gt30=0 max=0
+1950s: size=1600x2560 diff_px=0 gt30=0 max=0
+1960s: size=1600x2560 diff_px=0 gt30=0 max=0
+2020s: size=1600x2560 diff_px=0 gt30=0 max=0
+
+结论：五机全部 0 差异像素（状态栏以外逐像素一致）。

@@ -1,0 +1,19 @@
+PASS phone aState 空纸 parts paperTop=124.9 paperBox=87.0
+PASS phone bState 空纸 parts paperTop=124.9 paperBox=87.0
+PASS phone 主题页 1920s 键盘帽形仅 1920s 圆柱帽
+PASS phone 主题页 1920s 机身配色仅 1920s-black
+PASS phone 打字页 1920s A/B 超阈=0
+PASS phone 主题页 1930s 键盘帽形仅 1930s 圆柱帽
+PASS phone 主题页 1930s 机身配色仅 1930s-grey
+PASS phone 打字页 1930s A/B 超阈=0
+PASS phone 主题页 1950s 键盘帽形仅 1950s 圆盘帽
+PASS phone 主题页 1950s 机身配色仅 1950s-cream
+PASS phone 打字页 1950s A/B 超阈=0
+PASS phone 主题页 1960s 键盘帽形仅 1960s 方碟帽
+PASS phone 主题页 1960s 机身配色仅 1960s-lightgrey
+PASS phone 打字页 1960s A/B 超阈=0
+PASS phone 主题页 2020s 键盘帽形仅 2020s 方帽
+PASS phone 主题页 2020s 机身配色仅 2020s-mint
+PASS phone 打字页 2020s A/B 超阈=0
+
+PASS all 

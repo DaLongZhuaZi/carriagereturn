@@ -1,0 +1,306 @@
+{
+  "device": "phone",
+  "preHap": "parts-model-map-pre.hap",
+  "base": 4688,
+  "a1": "4688_parts_model_map_phone_gate_A1.png",
+  "a2": "4689_parts_model_map_phone_gate_A2.png",
+  "aState": {
+    "stage": true,
+    "partsLog": "12-02 04:08:25.564 27148 27148 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 04:08:25.564 27148 27148 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+    "stageLog": ""
+  },
+  "aTheme": "4690_parts_model_map_phone_theme_machine_default.png",
+  "aMachines": {
+    "1920s": {
+      "shot": "4691_parts_model_map_phone_typing_A_1920s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 04:09:54.932 27148 27148 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 04:09:54.932 27148 27148 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1930s": {
+      "shot": "4692_parts_model_map_phone_typing_A_1930s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 04:10:44.154 27148 27148 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 04:10:44.155 27148 27148 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1950s": {
+      "shot": "4693_parts_model_map_phone_typing_A_1950s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 04:11:33.831 27148 27148 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 04:11:33.831 27148 27148 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1960s": {
+      "shot": "4694_parts_model_map_phone_typing_A_1960s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 04:12:22.953 27148 27148 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 04:12:22.954 27148 27148 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "2020s": {
+      "shot": "4695_parts_model_map_phone_typing_A_2020s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 04:13:12.460 27148 27148 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 04:13:12.461 27148 27148 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    }
+  },
+  "b1": "4696_parts_model_map_phone_gate_B1.png",
+  "b2": "4697_parts_model_map_phone_gate_B2.png",
+  "bState": {
+    "stage": true,
+    "partsLog": "12-02 04:14:49.934 30022 30022 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 04:14:49.934 30022 30022 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+    "stageLog": ""
+  },
+  "bTheme": "4698_parts_model_map_phone_theme_machine_default.png",
+  "bMachines": {
+    "1920s": {
+      "shot": "4699_parts_model_map_phone_typing_B_1920s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 04:16:19.155 30022 30022 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 04:16:19.155 30022 30022 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1930s": {
+      "shot": "4700_parts_model_map_phone_typing_B_1930s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 04:17:08.833 30022 30022 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 04:17:08.833 30022 30022 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1950s": {
+      "shot": "4701_parts_model_map_phone_typing_B_1950s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 04:17:58.528 30022 30022 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 04:17:58.528 30022 30022 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1960s": {
+      "shot": "4702_parts_model_map_phone_typing_B_1960s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 04:18:48.293 30022 30022 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 04:18:48.293 30022 30022 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "2020s": {
+      "shot": "4703_parts_model_map_phone_typing_B_2020s.png",
+      "state": {
+        "stage": true,
+        "partsLog": "12-02 04:19:38.021 30022 30022 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 04:19:38.021 30022 30022 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    }
+  },
+  "bThemeParts": {
+    "1920s": {
+      "shot": "4704_parts_model_map_phone_theme_parts_1920s.png",
+      "texts": [
+        " ",
+        "回车",
+        "这是一台打字机。敲下去，字就落在纸上。",
+        "继续写作",
+        "今日",
+        "0",
+        "/",
+        "目标",
+        "500",
+        "字",
+        "0.000000",
+        "卷宗",
+        "收藏",
+        "主题",
+        "设置",
+        "导出",
+        "五个标签分管机器、纸张、色带、字体与标准件；点按即时生效。",
+        "机器",
+        "纸张",
+        "色带",
+        "字体",
+        "标准件",
+        "按当前机型调整键盘帽形与机身配色。",
+        "键盘帽形",
+        "1920s 圆柱帽",
+        "机身配色",
+        "1920s-black",
+        "无 SIM 卡 | 仅限紧急呼叫",
+        "04, :, 20",
+        "04",
+        ":",
+        "20",
+        "B/s",
+        "78"
+      ]
+    },
+    "1930s": {
+      "shot": "4705_parts_model_map_phone_theme_parts_1930s.png",
+      "texts": [
+        " ",
+        "回车",
+        "这是一台打字机。敲下去，字就落在纸上。",
+        "继续写作",
+        "今日",
+        "0",
+        "/",
+        "目标",
+        "500",
+        "字",
+        "0.000000",
+        "卷宗",
+        "收藏",
+        "主题",
+        "设置",
+        "导出",
+        "五个标签分管机器、纸张、色带、字体与标准件；点按即时生效。",
+        "机器",
+        "纸张",
+        "色带",
+        "字体",
+        "标准件",
+        "按当前机型调整键盘帽形与机身配色。",
+        "键盘帽形",
+        "1930s 圆柱帽",
+        "机身配色",
+        "1930s-grey",
+        "无 SIM 卡 | 仅限紧急呼叫",
+        "04, :, 20",
+        "04",
+        ":",
+        "20",
+        "B/s",
+        "78"
+      ]
+    },
+    "1950s": {
+      "shot": "4706_parts_model_map_phone_theme_parts_1950s.png",
+      "texts": [
+        " ",
+        "回车",
+        "这是一台打字机。敲下去，字就落在纸上。",
+        "继续写作",
+        "今日",
+        "0",
+        "/",
+        "目标",
+        "500",
+        "字",
+        "0.000000",
+        "卷宗",
+        "收藏",
+        "主题",
+        "设置",
+        "导出",
+        "五个标签分管机器、纸张、色带、字体与标准件；点按即时生效。",
+        "机器",
+        "纸张",
+        "色带",
+        "字体",
+        "标准件",
+        "按当前机型调整键盘帽形与机身配色。",
+        "键盘帽形",
+        "1950s 圆盘帽",
+        "机身配色",
+        "1950s-cream",
+        "无 SIM 卡 | 仅限紧急呼叫",
+        "04, :, 20",
+        "04",
+        ":",
+        "20",
+        "260",
+        "B/s",
+        "78"
+      ]
+    },
+    "1960s": {
+      "shot": "4707_parts_model_map_phone_theme_parts_1960s.png",
+      "texts": [
+        " ",
+        "回车",
+        "这是一台打字机。敲下去，字就落在纸上。",
+        "继续写作",
+        "今日",
+        "0",
+        "/",
+        "目标",
+        "500",
+        "字",
+        "0.000000",
+        "卷宗",
+        "收藏",
+        "主题",
+        "设置",
+        "导出",
+        "五个标签分管机器、纸张、色带、字体与标准件；点按即时生效。",
+        "机器",
+        "纸张",
+        "色带",
+        "字体",
+        "标准件",
+        "按当前机型调整键盘帽形与机身配色。",
+        "键盘帽形",
+        "1960s 方碟帽",
+        "机身配色",
+        "1960s-lightgrey",
+        "无 SIM 卡 | 仅限紧急呼叫",
+        "04, :, 21",
+        "04",
+        ":",
+        "21",
+        "28",
+        "B/s",
+        "78"
+      ]
+    },
+    "2020s": {
+      "shot": "4708_parts_model_map_phone_theme_parts_2020s.png",
+      "texts": [
+        " ",
+        "回车",
+        "这是一台打字机。敲下去，字就落在纸上。",
+        "继续写作",
+        "今日",
+        "0",
+        "/",
+        "目标",
+        "500",
+        "字",
+        "0.000000",
+        "卷宗",
+        "收藏",
+        "主题",
+        "设置",
+        "导出",
+        "五个标签分管机器、纸张、色带、字体与标准件；点按即时生效。",
+        "机器",
+        "纸张",
+        "色带",
+        "字体",
+        "标准件",
+        "按当前机型调整键盘帽形与机身配色。",
+        "键盘帽形",
+        "2020s 方帽",
+        "机身配色",
+        "2020s-mint",
+        "无 SIM 卡 | 仅限紧急呼叫",
+        "04, :, 21",
+        "04",
+        ":",
+        "21",
+        "2.5",
+        "K/s",
+        "78"
+      ]
+    }
+  },
+  "next": 4709
+}

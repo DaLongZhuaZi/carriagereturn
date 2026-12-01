@@ -31,6 +31,13 @@ export interface PartContract {
   finish: number;
   /** ③ 变体维度与可选值。 */
   variants: string[];
+  /**
+   * 机型绑定范围（2026-12-02 零件机型严格对应批）：
+   *  - 'native'＝每机原生件：key-grid（五机 cap3d）／body-panel（五机原生涂装），每机仅本机值可用；
+   *  - 'universal'＝五机通用件：同一组 values 对五台机显式全开。
+   * 严格可用表（每机 values 明细）的唯一真源是 model/PartVariants.ets。
+   */
+  machineScope: 'native' | 'universal';
   /** ④ 替换规则（五条硬线，见设计稿 §3.3 第 4 项）。 */
   replaceRules: string[];
   /** ⑤ 动画行为（动什么量、跟谁走）。 */
@@ -130,7 +137,7 @@ export const REPLACE_RULES: string[] = [
  * 故本家族声明保留、不删、不改素材；改动需同时对齐画稿与本表。
  */
 
-/** 9 件契约（1920s 试点三件已填满，其余六件登记公式与路径）。 */
+/** 7 件契约（各件实测状态见 status 字段；2026-12-02 严格对应批补 machineScope）。 */
 export const PARTS: PartContract[] = [
   {
     id: 'paper-panel',
@@ -143,6 +150,7 @@ export const PARTS: PartContract[] = [
     color: '#eee4ce',
     finish: 0,
     variants: ['texture: letter★/manuscript/postcard/memo', 'inkColor: black★/red/blue'],
+    machineScope: 'universal',
     replaceRules: REPLACE_RULES,
     anim: '换行＝上滑一行高（D18）；整纸跟 V 平移（D3/D4），行末左缘被屏边裁剪（D8）',
     affordance: '不接受手势（纸只由键盘／拨杆驱动）——理由：纸面文字是选择/编辑目标，加手势会与候选栏、滚动冲突',
@@ -160,7 +168,8 @@ export const PARTS: PartContract[] = [
     material: 'keycap-ivory',
     color: '#f2ead6',
     finish: 0,
-    variants: ['capShape: rounded-rect★/round', 'capColor: ivory★/dark/cream/lightgrey'],
+    variants: ['cap3d: cap3d-1920s★(1920s) / cap3d-1930s(1930s) / cap3d-1950s(1950s) / cap3d-1960s(1960s) / cap3d-2020s(2020s)'],
+    machineScope: 'native',
     replaceRules: REPLACE_RULES,
     anim: '按下＝命中帽下沉 2vp 并换按下态图（§2.3 第 4 条）',
     affordance: '点按＝打一个字（hitAt 判定，PhotoKeybed L181 逻辑原样迁入）',
@@ -179,6 +188,7 @@ export const PARTS: PartContract[] = [
     color: '#c9a45c',
     finish: 0,
     variants: ['iconStyle: gold-line★/gold-fill'],
+    machineScope: 'universal',
     replaceRules: REPLACE_RULES,
     anim: '不参与动画（功能行是 HUD，不随纸走）',
     affordance: '六个文字按钮：EN／删除／换行／换纸／退行／字符（真文字，不用图标）',
@@ -197,6 +207,7 @@ export const PARTS: PartContract[] = [
     color: '#beb4a8',
     finish: 0,
     variants: ['—（颜色由机身壳变体定）'],
+    machineScope: 'universal',
     replaceRules: REPLACE_RULES,
     anim: '与纸面板同视觉位移 V（D11）',
     affordance: '不接受手势（刻度是标尺，不是控件）',
@@ -215,6 +226,7 @@ export const PARTS: PartContract[] = [
     color: '',
     finish: 0,
     variants: ['—（形态固定：倒三角＋虚线）'],
+    machineScope: 'universal',
     replaceRules: REPLACE_RULES,
     anim: '写实固定 archFixX；模拟跟落字点（D10）',
     affordance: '不接受手势（指示件）',
@@ -233,6 +245,7 @@ export const PARTS: PartContract[] = [
     color: '#beb4a8',
     finish: 0,
     variants: ['leverShape: vertical-handle★'],
+    machineScope: 'universal',
     replaceRules: REPLACE_RULES,
     anim: '被拖拽时按 dragRatio 摆动（D16）；过一次换行',
     affordance: '竖向拖拽：dragRatio＝clamp(dy/leverH,0,1)，过半触发换行',
@@ -250,7 +263,8 @@ export const PARTS: PartContract[] = [
     material: 'black-metal-matte',
     color: '',
     finish: 0,
-    variants: ['colorway: 1920s-black★/1930s-grey/1950s-cream/1960s-lightgrey'],
+    variants: ['colorway: 1920s-black★(1920s) / 1930s-grey(1930s) / 1950s-cream(1950s) / 1960s-lightgrey(1960s) / 2020s-mint(2020s)'],
+    machineScope: 'native',
     replaceRules: REPLACE_RULES,
     anim: '不动（底色层）',
     affordance: '不接受手势（背景）',

@@ -1,0 +1,12 @@
+PASS 五机登记顺序与数量
+PASS 八件登记
+PASS partRegistryIssues 为空（五机 defaults/available 全显式、default ∈ available、available ⊆ values）
+PASS scope：key-grid/body-panel = native，其余六件 = universal
+PASS key-grid：五机各仅本机 cap3d 值、缺省同值
+PASS body-panel：五机各仅本机原生涂装
+PASS 六件通用件：五机逐机显式 = 全值域
+PASS 无隐式回落：未知机型/未知件返回空
+PASS partSetOf/partSetProgress：五机均 8/8，未知机 0
+PASS body 显式映射：五机 slug/color 正确
+
+PASS total=10

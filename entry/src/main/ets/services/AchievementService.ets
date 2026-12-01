@@ -20,6 +20,7 @@ import { appPreferences, PrefKeys } from './AppPreferences';
 import { statsService, StatsEvents } from './StatsService';
 import { ACHIEVEMENTS, achievementById } from '../model/AchievementDefs';
 import { AchievementInputs, evaluateAchieved, achievementProgress } from '../model/AchievementCore';
+import { partSetProgress } from '../model/PartVariants';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'AchievementService';
@@ -100,6 +101,15 @@ export class AchievementService {
       return 0;
     }
     return achievementProgress(def, inputs);
+  }
+
+  /**
+   * 本机标准件套件收集进度 0..1（成就/图鉴侧唯一读取入口；2026-12-02 零件机型严格对应批）。
+   * 只转发 PartVariants.partSetProgress（8 件中已登记且有显式可用缺省的件数 / 8）；
+   * **不新增成就、不写 prefs、不入队弹窗**——零件不参与成就解锁与弹窗条件。
+   */
+  static partCollectionProgress(machine: string): number {
+    return partSetProgress(machine);
   }
 
   /**

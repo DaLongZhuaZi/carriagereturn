@@ -1,0 +1,16 @@
+零件机型严格对应批（parts/model-map）门图 A/B 汇总 — 2026-12-02
+
+口径：同会话改动前构建 A → install -r 本批构建 B；1920s 空纸、Courier Prime、灯开暖光；四区 legacy（keyboard x0–1,y0.62–0.98；frame_left/mid/right y0.40–0.62）；阈值 30；判据四区均 0.00%。基线未替换。
+
+== 平板 MLR-AL10 ==
+打字页 A1 vs A2 | keyboard=0.00%/max 0 | frame_left=0.00%/max 0 | frame_mid=0.00%/max 0 | frame_right=0.00%/max 0 | PASS
+打字页 A1 vs B1 | keyboard=0.00%/max 0 | frame_left=0.00%/max 0 | frame_mid=0.00%/max 0 | frame_right=0.00%/max 0 | PASS
+打字页 B1 vs B2 | keyboard=0.00%/max 0 | frame_left=0.00%/max 0 | frame_mid=0.00%/max 0 | frame_right=0.00%/max 0 | PASS
+主题页 A vs B | keyboard=0.00%/max 0 | frame_left=0.00%/max 0 | frame_mid=0.00%/max 0 | frame_right=0.00%/max 0 | PASS
+
+== 手机 ADA-AL00U ==
+打字页 A1 vs A2 | keyboard=0.00%/max 0 | frame_left=0.00%/max 0 | frame_mid=0.00%/max 0 | frame_right=0.00%/max 0 | PASS
+打字页 A1 vs B1 | keyboard=0.00%/max 0 | frame_left=0.00%/max 0 | frame_mid=0.00%/max 0 | frame_right=0.00%/max 0 | PASS
+打字页 B1 vs B2 | keyboard=0.00%/max 0 | frame_left=0.00%/max 0 | frame_mid=0.00%/max 0 | frame_right=0.00%/max 0 | PASS
+主题页 A vs B | keyboard=0.00%/max 0 | frame_left=0.00%/max 0 | frame_mid=0.00%/max 0 | frame_right=0.00%/max 0 | PASS
+

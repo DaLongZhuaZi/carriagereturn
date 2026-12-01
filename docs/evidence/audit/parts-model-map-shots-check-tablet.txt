@@ -1,0 +1,19 @@
+PASS tablet aState 空纸 parts paperTop=295.6 paperBox=109.6
+PASS tablet bState 空纸 parts paperTop=295.6 paperBox=109.6
+PASS tablet 主题页 1920s 键盘帽形仅 1920s 圆柱帽
+PASS tablet 主题页 1920s 机身配色仅 1920s-black
+PASS tablet 打字页 1920s A/B 超阈=0
+PASS tablet 主题页 1930s 键盘帽形仅 1930s 圆柱帽
+PASS tablet 主题页 1930s 机身配色仅 1930s-grey
+PASS tablet 打字页 1930s A/B 超阈=0
+PASS tablet 主题页 1950s 键盘帽形仅 1950s 圆盘帽
+PASS tablet 主题页 1950s 机身配色仅 1950s-cream
+PASS tablet 打字页 1950s A/B 超阈=0
+PASS tablet 主题页 1960s 键盘帽形仅 1960s 方碟帽
+PASS tablet 主题页 1960s 机身配色仅 1960s-lightgrey
+PASS tablet 打字页 1960s A/B 超阈=0
+PASS tablet 主题页 2020s 键盘帽形仅 2020s 方帽
+PASS tablet 主题页 2020s 机身配色仅 2020s-mint
+PASS tablet 打字页 2020s A/B 超阈=0
+
+PASS all 
