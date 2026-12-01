@@ -383,38 +383,38 @@ def render_cap(machine):
 # ---------------------------------------------------------------- space bars
 SPACE_SPECS = {
     "1920s": dict(shape="pill", top=58.0, bottom=210.0, hw=486.0,
-                  albedo=(222, 211, 189), side=(194, 182, 157), dish=0.05,
+                  albedo=(222, 211, 189), side=(206, 194, 170), dish=0.05,
                   face_opts=dict(ambient=1.0, diffuse=0.05, rim=0.05, rim_width=0.14,
                                  spec=0.04, shininess=28, grain=1.0, front_fall=0.0,
                                  v_bias=-0.08, lip_dark=0.0, lip_light=0.0),
-                  side_opts=dict(side_ambient=0.96, side_gain=0.06, side_fall=0.03),
+                  side_opts=dict(side_ambient=0.97, side_gain=0.04, side_fall=0.02),
                   gloss=True),
     "1930s": dict(shape="pill", top=76.0, bottom=196.0, hw=486.0,
-                  albedo=(232, 226, 212), side=(197, 189, 173), dish=0.09,
-                  face_opts=dict(ambient=0.95, diffuse=0.10, rim=0.0, rim_width=0.10,
-                                 spec=0.01, shininess=14, grain=1.4, front_fall=0.03,
-                                 v_bias=0.05, lip_dark=0.04, lip_light=0.02),
-                  side_opts=dict(side_ambient=0.88, side_gain=0.12, side_fall=0.07)),
+                  albedo=(232, 226, 212), side=(214, 207, 192), dish=0.09,
+                  face_opts=dict(ambient=0.99, diffuse=0.07, rim=0.0, rim_width=0.10,
+                                 spec=0.01, shininess=14, grain=1.4, front_fall=0.02,
+                                 v_bias=0.03, lip_dark=0.01, lip_light=0.0),
+                  side_opts=dict(side_ambient=0.95, side_gain=0.06, side_fall=0.03)),
     "1950s": dict(shape="pill", top=76.0, bottom=196.0, hw=486.0,
-                  albedo=(238, 224, 193), side=(192, 174, 144), dish=0.08,
-                  face_opts=dict(ambient=0.95, diffuse=0.10, rim=0.0, rim_width=0.10,
-                                 spec=0.01, shininess=18, grain=1.2, front_fall=0.03,
-                                 v_bias=0.04, lip_dark=0.03, lip_light=0.02),
-                  side_opts=dict(side_ambient=0.88, side_gain=0.11, side_fall=0.06),
+                  albedo=(238, 224, 193), side=(215, 197, 167), dish=0.08,
+                  face_opts=dict(ambient=1.0, diffuse=0.05, rim=0.0, rim_width=0.10,
+                                 spec=0.01, shininess=18, grain=1.2, front_fall=0.02,
+                                 v_bias=0.02, lip_dark=0.0, lip_light=0.0),
+                  side_opts=dict(side_ambient=0.95, side_gain=0.05, side_fall=0.03),
                   two_tone=(172, 148, 112)),
     "1960s": dict(shape="square", top=106.0, bottom=210.0, hw=486.0,
-                  albedo=(202, 201, 196), side=(146, 146, 143), dish=0.12,
+                  albedo=(202, 201, 196), side=(170, 170, 166), dish=0.12,
                   face_opts=dict(ambient=0.91, diffuse=0.16, rim=0.0, rim_width=0.08,
                                  spec=0.01, shininess=20, grain=1.6, front_fall=0.04,
                                  n=3.4, v_bias=0.05, lip_dark=0.03, lip_light=0.0),
-                  side_opts=dict(side_ambient=0.84, side_gain=0.16, side_fall=0.12),
+                  side_opts=dict(side_ambient=0.92, side_gain=0.08, side_fall=0.05),
                   square_r=0.28),
     "2020s": dict(shape="square", top=90.0, bottom=182.0, hw=486.0,
-                  albedo=(178, 190, 199), side=(126, 138, 147), dish=0.10,
+                  albedo=(178, 190, 199), side=(150, 161, 169), dish=0.10,
                   face_opts=dict(ambient=0.91, diffuse=0.15, rim=0.05, rim_width=0.05,
                                  spec=0.02, shininess=26, grain=1.0, front_fall=0.04,
                                  n=4.2, v_bias=0.05, lip_dark=0.03, lip_light=0.0),
-                  side_opts=dict(side_ambient=0.84, side_gain=0.15, side_fall=0.10),
+                  side_opts=dict(side_ambient=0.92, side_gain=0.08, side_fall=0.05),
                   square_r=0.24),
 }
 
@@ -434,15 +434,15 @@ def render_space(machine):
 
     if spec["shape"] == "pill":
         sil = rounded_mask(xx, yy, cx, cy, hw, bar_h / 2.0, bar_h / 2.0)
-        face_h = bar_h * 0.56
-        face_cy = cy - bar_h * 0.06
-        face = rounded_mask(xx, yy, cx, face_cy, hw - 12, face_h / 2.0, face_h / 2.0)
+        face_h = bar_h * 0.90
+        face_cy = cy - bar_h * 0.02
+        face = rounded_mask(xx, yy, cx, face_cy, hw - 8, face_h / 2.0, face_h / 2.0)
     else:
         r = spec.get("square_r", 0.25) * bar_h
         sil = rounded_mask(xx, yy, cx, cy, hw, bar_h / 2.0, r)
-        face_h = bar_h * 0.54
-        face_cy = cy - bar_h * 0.07
-        face = rounded_mask(xx, yy, cx, face_cy, hw - 14, face_h / 2.0, r * 0.7)
+        face_h = bar_h * 0.88
+        face_cy = cy - bar_h * 0.03
+        face = rounded_mask(xx, yy, cx, face_cy, hw - 10, face_h / 2.0, r * 0.7)
 
     fo = dict(spec["face_opts"])
     fo.setdefault("n", 4.0)
@@ -462,7 +462,7 @@ def render_space(machine):
     side_col = shade_side_square(xx, yy, sil & ~face, cx, cy, hw, bar_h / 2.0,
                                  rgb(spec["side"]), spec["side_opts"])
     fs = np.asarray(Image.fromarray((face * 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(4 * SS)), dtype=np.float32) / 255.0
-    side_col *= (1.0 - 0.16 * fs)[..., None]
+    side_col *= (1.0 - 0.05 * fs)[..., None]
 
     if spec.get("gloss"):
         gy = np.exp(-(((yy - (face_cy - face_h * 0.28)) / (face_h * 0.18)) ** 2) * 0.5)
@@ -470,7 +470,7 @@ def render_space(machine):
 
     color = np.where(face[..., None], face_col, side_col)
     alpha = sil.astype(np.float32)
-    alpha = add_shadow(alpha, xx, yy, cx, bottom + 4, hw * 0.98, 8, 8 * SS, 0.30)
+    alpha = add_shadow(alpha, xx, yy, cx, bottom + 2, hw * 0.98, 8, 6 * SS, 0.20)
 
     out_rgb, out_a = premul_downsample(color, alpha, w, h)
     rgba = np.dstack([np.clip(out_rgb, 0, 255), np.clip(out_a * 255, 0, 255)]).astype(np.uint8)
