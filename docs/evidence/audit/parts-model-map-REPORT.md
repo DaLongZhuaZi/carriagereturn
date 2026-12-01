@@ -224,6 +224,5 @@
 
 - 本批代码/证据/截图提交：`6a34975`（分支 `parts/model-map`），未合 main。
 - 推送：`git push origin parts/model-map` 成功（新建远端分支；首次 HTTP 408 后加 `http.postBuffer=524288000`／`http.version=HTTP/1.1` 重试成功）。
-- 回执：本地 HEAD `6a349757d0605b6c3fdfc58c3e260203da1fff73`；`git ls-remote origin refs/heads/parts/model-map` 与 `gh api repos/DaLongZhuaZi/carriagereturn/git/ref/heads/parts/model-map` 均返回 `6a349757d0605b6c3fdfc58c3e260203da1fff73`，远端 HEAD 与本地一致。详见 `parts-model-map-push-receipt.txt`。
-- 本 REPORT 的回执补记随后作为单独提交追加；追加后仍保持本地与远端一致。
+- 回执：代码提交 `6a34975` 推送后 `git ls-remote origin refs/heads/parts/model-map` 与 `gh api repos/DaLongZhuaZi/carriagereturn/git/ref/heads/parts/model-map` 均返回 `6a349757d0605b6c3fdfc58c3e260203da1fff73`；随后回执/补记提交（`e4b4fd3`、`1f8420b`）每次推送后均核对远端与本地 HEAD 一致。最终 HEAD 以分支当前 ref 为准，详见 `parts-model-map-push-receipt.txt`。
 - 等 Kit 复核；不自行替换基线、不合 main。
