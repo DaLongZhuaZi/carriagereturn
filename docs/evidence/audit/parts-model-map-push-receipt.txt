@@ -1,0 +1,11 @@
+零件机型严格对应批（parts/model-map）· 远端推送回执
+日期：2026-12-02
+分支：parts/model-map
+
+本地 HEAD：6a349757d0605b6c3fdfc58c3e260203da1fff73
+git ls-remote origin refs/heads/parts/model-map：
+6a349757d0605b6c3fdfc58c3e260203da1fff73	refs/heads/parts/model-map
+gh api repos/DaLongZhuaZi/carriagereturn/git/ref/heads/parts/model-map：
+6a349757d0605b6c3fdfc58c3e260203da1fff73
+
+结论：远端 HEAD 与本地一致；未合 main，等 Kit 复核。
