@@ -145,7 +145,7 @@ export class AchievementService {
       if (fresh.length > 0) {
         for (let i = 0; i < fresh.length; i++) {
           hilog.info(DOMAIN, TAG, 'achieve %{public}s reached', fresh[i]);
-          AchievementService.queue.push(fresh[i]);
+          AchievementService.enqueue(fresh[i]);
         }
         AchievementService.notify();
       }
@@ -175,12 +175,32 @@ export class AchievementService {
     return null;
   }
 
+  /**
+   * 入队（2026-12-01 成就弹窗统一批）：
+   * 同一成就同一时刻只允许在队列里出现一次——即便调用方判定出现重复，
+   * 也不会同一条弹两次。跨会话的重复由 `achieve.<id>` 持久化位拦住。
+   */
+  private static enqueue(id: string): void {
+    if (AchievementService.queue.indexOf(id) >= 0) {
+      hilog.info(DOMAIN, TAG, 'achieve queue skip duplicate id=%{public}s', id);
+      return;
+    }
+    AchievementService.queue.push(id);
+    hilog.info(DOMAIN, TAG, 'achieve queue + id=%{public}s depth=%{public}s',
+      id, AchievementService.queue.length.toString());
+  }
+
   /** 用户关掉当前那条：消费掉它，并把下一条通知给 UI（一次只弹一个）。 */
   static dismiss(): void {
     if (AchievementService.summaryCount > 0) {
+      hilog.info(DOMAIN, TAG, 'achieve popup dismiss kind=summary count=%{public}s',
+        AchievementService.summaryCount.toString());
       AchievementService.summaryCount = 0;
     } else if (AchievementService.queue.length > 0) {
+      const id: string = AchievementService.queue[0];
       AchievementService.queue.shift();
+      hilog.info(DOMAIN, TAG, 'achieve popup dismiss id=%{public}s remaining=%{public}s',
+        id, AchievementService.queue.length.toString());
     }
     AchievementService.notify();
   }

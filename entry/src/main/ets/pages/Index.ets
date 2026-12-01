@@ -939,6 +939,10 @@ struct Index {
   @State achNoticeKind: string = '';
   @State achNoticeId: string = '';
   @State achNoticeCount: number = 0;
+  /** 2026-12-01 成就弹窗统一批：同一可见期内换下一条时自增，重放同一条入场动画。 */
+  @State achNoticeSeq: number = 0;
+  /** 2026-12-01：延迟呈现检查定时器（进打字机页后等装纸动画结束再弹）。 */
+  private achievePresentTimer: number = -1;
   /** 成就/事件变化计数（传给收藏页，触发重读进度）。 */
   @State achieveRev: number = 0;
   /** 换装页（§4）开合。 */
@@ -1028,6 +1032,38 @@ struct Index {
     }
     // 第 2 批 F3：从纸张自定义页返回时刷新自定义值缓存（系统返回也覆盖）
     this.refreshPaperCustom();
+    // 2026-12-01 成就弹窗统一批：成就弹窗只在打字机页呈现。进入打字机页后等
+    // 装纸动画（600ms）结束再检查队列，避免弹窗盖住装纸；离开则取消待检查。
+    if (this.navStack[this.navStack.length - 1] === 'typewriter') {
+      this.scheduleAchieveNoticeCheck();
+    } else {
+      this.cancelAchieveNoticeCheck();
+    }
+  }
+
+  /** 成就弹窗呈现场景闸门（2026-12-01 定）：非打字机页／引导中一律不弹，只排队。 */
+  private achieveSceneAllowed(): boolean {
+    if (this.onboardingVisible || this.guideVisible) {
+      return false;
+    }
+    const top: string = this.navStack.length > 0 ? this.navStack[this.navStack.length - 1] : 'home';
+    return top === 'typewriter';
+  }
+
+  /** 进入打字机页后延迟检查一次队列（700ms＝装纸 600ms＋首帧余量）。 */
+  private scheduleAchieveNoticeCheck(): void {
+    this.cancelAchieveNoticeCheck();
+    this.achievePresentTimer = setTimeout(() => {
+      this.achievePresentTimer = -1;
+      this.refreshAchieveNotice();
+    }, 700);
+  }
+
+  private cancelAchieveNoticeCheck(): void {
+    if (this.achievePresentTimer !== -1) {
+      clearTimeout(this.achievePresentTimer);
+      this.achievePresentTimer = -1;
+    }
   }
 
   // ---- 第 1 批：引导（Index 单挂载点）----
@@ -1142,6 +1178,8 @@ struct Index {
       GuideService.markSeen(this.guidePage);
     }
     this.guideVisible = false;
+    // 2026-12-01：引导期间成就只排队不弹；引导关闭后按场景闸门补一次。
+    this.refreshAchieveNotice();
   }
 
   private closeOnboarding(): void {
@@ -1150,6 +1188,8 @@ struct Index {
     GuideService.markSeen(GUIDE_PAGE_HOME);
     this.onboardingVisible = false;
     this.onboardingPage = 0;
+    // 2026-12-01：启动引导期间成就只排队不弹；关闭后补一次（非打字机页会继续延后）。
+    this.refreshAchieveNotice();
   }
 
   private replayPageGuide(): void {
@@ -1491,6 +1531,7 @@ struct Index {
 
   aboutToDisappear(): void {
     AchievementService.setListener(null);
+    this.cancelAchieveNoticeCheck();
     statsService.flushPending();
     statsService.flushFoldTyped();
     this.audioService.release();
@@ -4505,19 +4546,26 @@ struct Index {
     }
   }
 
-  /** 第 9 批 F5：把成就服务当前该弹的那条同步到 UI（一次只弹一个）。 */
+  /**
+   * 第 9 批 F5：把成就服务当前该弹的那条同步到 UI（一次只弹一个）。
+   *
+   * 2026-12-01 成就弹窗统一批（三条规则）：
+   *  ① 场景闸门：非打字机页／启动引导／页面引导中一律不弹，只留在队列里；
+   *     回到打字机页（装纸动画结束后）或引导关闭后再按队首补弹。
+   *  ② 同一套动画：单项与汇总都走同一个 AppDialog；同一条只播一次入场，
+   *     队列换下一条时用 achNoticeSeq 重放同一条 D6 入场动画。
+   *  ③ 只弹一次：跨会话去重靠 AchievementService 的 `achieve.<id>` 持久位，
+   *     会话内去重靠队列 dedup；这里只负责呈现，不再重复入队。
+   */
   private refreshAchieveNotice(): void {
     const n: AchieveNotice | null = AchievementService.pending();
-    // 第 10 批 §4.5：成就弹窗要出现时，引导先关（记 seen），不许被引导盖住
-    if (n !== null && this.guideVisible) {
-      this.closePageGuide();
-    }
+    // 收藏页进度也要跟着刷新——即使弹窗被场景闸门延后，成就状态已经落盘。
     this.achieveRev = this.achieveRev + 1;
-    if (n !== null) {
-      // 批 36：成就解锁时铭牌亮起 600ms
-      this.plateGlow = true;
-      setTimeout(() => { this.plateGlow = false; }, 600);
-      hilog.info(DOMAIN, TAG, 'plate glow on achievement=%{public}s', n.id);
+    // ① 场景闸门：还没弹过、且当前不是可呈现场景 → 保留队列，等场景解锁再 check。
+    if (n !== null && this.achNoticeKind.length === 0 && !this.achieveSceneAllowed()) {
+      hilog.info(DOMAIN, TAG, 'achieve popup defer kind=%{public}s id=%{public}s top=%{public}s',
+        n.kind, n.id, this.navStack.length > 0 ? this.navStack[this.navStack.length - 1] : 'home');
+      return;
     }
     if (n === null) {
       this.achNoticeKind = '';
@@ -4525,9 +4573,23 @@ struct Index {
       this.achNoticeCount = 0;
       return;
     }
+    // 内容真的换了一条才重放入场动画＋亮铭牌；同一通知的重复刷新不重播。
+    const changed: boolean = n.kind !== this.achNoticeKind || n.id !== this.achNoticeId ||
+      n.count !== this.achNoticeCount;
     this.achNoticeKind = n.kind;
     this.achNoticeId = n.id;
     this.achNoticeCount = n.count;
+    if (changed) {
+      this.achNoticeSeq = this.achNoticeSeq + 1;
+      // 批 36：成就解锁时铭牌亮起 600ms
+      this.plateGlow = true;
+      setTimeout(() => { this.plateGlow = false; }, 600);
+      hilog.info(DOMAIN, TAG, 'achieve popup show kind=%{public}s id=%{public}s count=%{public}s seq=%{public}s',
+        n.kind, n.id, n.count.toString(), this.achNoticeSeq.toString());
+    } else {
+      hilog.info(DOMAIN, TAG, 'achieve popup refresh kind=%{public}s id=%{public}s (no replay)',
+        n.kind, n.id);
+    }
   }
 
   /** 第 9 批 F5：成就弹窗内容（单项：名＋说明；汇总：已达成 N 项＋去收藏页）。 */
@@ -5812,8 +5874,10 @@ struct Index {
         onStepChange: (i: number): void => { this.guideStepIndex = i; },
       })
       // 第 9 批 F5：成就达成弹窗（挂在最上层；一次只弹一条，关掉再弹下一条）
+      // 2026-12-01 统一批：presentKey 让队列换下一条时重放同一条 D6 入场动画。
       AppDialog({
         visible: this.achNoticeKind.length > 0,
+        presentKey: 'ach-' + this.achNoticeSeq.toString(),
         widthVp: this.overlayWidthVp(),
         heightVp: this.winHeightVp > 0 ? this.winHeightVp : 720,
         onClose: (): void => {

@@ -1,0 +1,26 @@
+PASS  Index 只有一处成就弹窗（achDialogBody 只被 AppDialog content 引用一次）
+PASS  成就弹窗内容由 AppDialog 承载（且在本仓唯一成就弹窗调用点）
+PASS  成就弹窗内容自身不带独立动画（动画统一由 AppDialog 播）
+PASS  AppDialog 只有一个入场动画参数（200ms / EaseOut，D6 口径）
+PASS  AppDialog 不再使用隐式 .animation()（重放会互相打断）
+PASS  AppDialog 支持 presentKey 重放入场动画
+PASS  Index 成就弹窗传入 presentKey
+PASS  Index 只在内容真的换一条时自增 achNoticeSeq
+PASS  Index 有呈现场景闸门（非打字机页不弹）
+PASS  Index 在引导中延后呈现
+PASS  延时呈现只在进入打字机页后安排（等装纸动画）
+PASS  呈现被延后时保留队列（不 dismiss、不清 queue）
+PASS  AchievementService 队列入队有去重守卫
+PASS  evaluate 只通过 enqueue 入队（无直接 queue.push）
+PASS  达成状态先持久化再入队（achieve.<id> 只在未达成时写）
+PASS  全仓只有 AchievementService 写 achieve 持久位
+PASS  全仓只有 AchievementService 提供弹窗队列（pending/dismiss）
+
+--- AchievementService.evaluate() 调用点（自动盘点）---
+entry/src/main/ets/pages/Index.ets:3624  in directExport  | AchievementService.evaluate();
+entry/src/main/ets/pages/Index.ets:4669  in flushSave  | AchievementService.evaluate();
+entry/src/main/ets/pages/Index.ets:4682  in flushSave  | AchievementService.evaluate();
+entry/src/main/ets/pages/Index.ets:5781  in onSaved  | AchievementService.evaluate();
+entry/src/main/ets/pages/Index.ets:5788  in onShared  | AchievementService.evaluate();
+
+ALL PASS

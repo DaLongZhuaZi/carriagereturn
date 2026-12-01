@@ -1,0 +1,132 @@
+# 成就弹窗统一批 · hilog 证据摘录（2026-12-01）
+
+命令：`hdc shell 'hilog -x | grep -E "AchievementService|achieve" | tail -n N'`
+（每次操作前 `hilog -r` 清空；下列为清空后实际抓到的行。）
+
+## 平板 MLR-AL10（192.168.5.133:42355）
+
+### 首次点字体条（打字机页，font_1）
+
+```
+12-01 17:41:22.603  A00000/AchievementService: achieve font_1 reached
+12-01 17:41:22.603  A00000/AchievementService: achieve queue + id=font_1 depth=1
+12-01 17:41:22.603  A00100/MainScreen: achieve popup show kind=item id=font_1 count=0 seq=1
+```
+
+### 再次点字体条（同一成就重复触发；先清空日志）
+
+```
+（无 AchievementService / achieve 行）
+```
+
+### 主题页换纸（paper_2，非打字机页）
+
+```
+12-01 17:44:24.030  A00000/AchievementService: achieve paper_2 reached
+12-01 17:44:24.030  A00000/AchievementService: achieve queue + id=paper_2 depth=1
+12-01 17:44:24.031  A00100/MainScreen: achieve popup defer kind=item id=paper_2 top=customize
+```
+
+### 主题页换色带（ribbon_1，队列第 2 条）
+
+```
+12-01 17:44:52.062  A00000/AchievementService: achieve ribbon_1 reached
+12-01 17:44:52.062  A00000/AchievementService: achieve queue + id=ribbon_1 depth=2
+12-01 17:44:52.062  A00100/MainScreen: achieve popup defer kind=item id=paper_2 top=customize
+```
+
+### 回到打字机页（队列依次弹，一次一条）
+
+```
+12-01 17:45:08.232  A00100/MainScreen: achieve popup show kind=item id=paper_2 count=0 seq=2
+12-01 17:45:24.348  A00000/AchievementService: achieve popup dismiss id=paper_2 remaining=1
+12-01 17:45:24.349  A00100/MainScreen: achieve popup show kind=item id=ribbon_1 count=0 seq=3
+12-01 17:45:24.349  A00100/MainScreen: achieve popup refresh kind=item id=ribbon_1 (no replay)
+12-01 17:45:44.717  A00000/AchievementService: achieve popup dismiss id=ribbon_1 remaining=0
+```
+
+`seq` 2→3＝同一可见期内换下一条时重放入场动画；随后一次 `refresh (no replay)` 是关闭按钮
+在 `dismiss()` 已 notify 之后的显式刷新，内容未变，故不重播。
+
+### 冷启动（force-stop → start；先清空日志）
+
+```
+（无 AchievementService / achieve 行；首页与打字机页均无弹窗）
+```
+
+### 最终构建复验（paper_4）
+
+```
+12-01 17:54:03.247  A00000/AchievementService: achieve paper_4 reached
+12-01 17:54:03.247  A00000/AchievementService: achieve queue + id=paper_4 depth=1
+12-01 17:54:03.247  A00100/MainScreen: achieve popup defer kind=item id=paper_4 top=customize
+12-01 17:54:20.593  A00100/MainScreen: achieve popup show kind=item id=paper_4 count=0 seq=1
+12-01 17:54:37.455  A00000/AchievementService: achieve popup dismiss id=paper_4 remaining=0
+```
+
+### 最终构建 bm clean 后首次评估
+
+```
+12-01 17:56:07.208  A00000/AchievementService: first evaluation (migration) seeded=false totalWords=0
+12-01 17:56:07.209  A00000/AchievementService: achievements migrated: none achieved yet
+```
+
+## 手机 ADA-AL00U（2UCUT24724009680）
+
+### 首次点字体条（font_1）
+
+```
+12-01 17:48:31.315  A00000/AchievementService: achieve font_1 reached
+12-01 17:48:31.315  A00000/AchievementService: achieve queue + id=font_1 depth=1
+12-01 17:48:31.316  A00100/MainScreen: achieve popup show kind=item id=font_1 count=0 seq=1
+```
+
+### 再次点字体条 / 点纸面（无关操作；先清空日志）
+
+```
+（无 AchievementService / achieve 行）
+```
+
+### 主题页换纸（paper_2）
+
+```
+12-01 17:49:46.343  A00000/AchievementService: achieve paper_2 reached
+12-01 17:49:46.343  A00000/AchievementService: achieve queue + id=paper_2 depth=1
+12-01 17:49:46.343  A00100/MainScreen: achieve popup defer kind=item id=paper_2 top=customize
+```
+
+### 主题页换色带（ribbon_1）
+
+```
+12-01 17:50:11.285  A00000/AchievementService: achieve ribbon_1 reached
+12-01 17:50:11.285  A00000/AchievementService: achieve queue + id=ribbon_1 depth=2
+12-01 17:50:11.286  A00100/MainScreen: achieve popup defer kind=item id=paper_2 top=customize
+```
+
+### 回到打字机页
+
+```
+12-01 17:50:28.666  A00100/MainScreen: achieve popup show kind=item id=paper_2 count=0 seq=2
+12-01 17:50:44.411  A00000/AchievementService: achieve popup dismiss id=paper_2 remaining=1
+12-01 17:50:44.411  A00100/MainScreen: achieve popup show kind=item id=ribbon_1 count=0 seq=3
+12-01 17:50:44.412  A00100/MainScreen: achieve popup refresh kind=item id=ribbon_1 (no replay)
+```
+
+### 最终构建复验（paper_4）
+
+```
+12-01 17:55:30.974  A00000/AchievementService: achieve paper_4 reached
+12-01 17:55:30.974  A00000/AchievementService: achieve queue + id=paper_4 depth=1
+12-01 17:55:30.974  A00100/MainScreen: achieve popup defer kind=item id=paper_4 top=customize
+12-01 17:55:43.287  A00100/MainScreen: achieve popup show kind=item id=paper_4 count=0 seq=1
+```
+
+### 最终构建 bm clean 后首次评估
+
+```
+12-01 17:56:39.598  A00000/AchievementService: first evaluation (migration) seeded=false totalWords=0
+12-01 17:56:39.603  A00000/AchievementService: achievements migrated: none achieved yet
+```
+
+> 说明：手机最终构建复验后按门图仪式执行了 bm clean，故 17:55 之前的 paper_2／ribbon_1 行已随
+> `hilog -r` 清空，本文件按当次命令输出原样转录；截图与 dump 证据见 `docs/shots/4565–4576`。

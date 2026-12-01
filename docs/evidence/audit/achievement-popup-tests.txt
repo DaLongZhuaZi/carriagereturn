@@ -1,0 +1,22 @@
+# 成就弹窗统一批 · 单测（node --experimental-strip-types --test tools/tests/*.mjs）
+# 运行时间：2026-12-01
+
+ℹ tests 179
+ℹ pass 170
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2732.0931
+
+## 失败项（9 项，与基底 70f4238 逐名相同）
+✖ CustomizePage：两个入口行 + 字号滑杆 + 每机字体（不破坏旧回调）
+✖ SettingsPage / SettingsRow：每日目标行
+✖ anchorId 全仓唯一且每页按 §6 配对表挂到目标组件
+✖ failing tests:
+✖ tools\tests\arch-single-drive-p20.test.mjs
+✖ tools\tests\frame-clock-p17.test.mjs
+✖ tools\tests\gpu-crash-fix.test.mjs
+✖ tools\tests\knob-static.test.mjs
+✖ 字号：范围 12–26，坏输入回落 17（不套 17 下限）
+✖ 生效字号：userSize<=0／NaN → computed 现算值
