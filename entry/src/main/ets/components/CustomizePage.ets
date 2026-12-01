@@ -21,6 +21,11 @@
  *    键帽与字篮缩略图跟当前机走（2020s 无独立变体素材，回落 1920s，见 REPORT 已知限制）。
  *  - 字体标签：字号滑杆下方固定一张纸色整句样例卡，字体与字号随选中当帧变化（onSlideLive 同帧）。
  *  - 纸张与色带保留原预览形式，只补本地选中态（金框＋勾选当帧移动）。
+ *
+ * 2026-12-01 零件可用权与机型解锁对应批（customize/parts-unlock-map）：
+ *  - 标准件只渲染**当前机型可用**的变体（CustomizeStore.partAvailableValues）；本机之外的专属涂装隐藏。
+ *  - 切机后可用列表与选中态一起跟当前机走（machineSel 变化即重算 ForEach key 与 partSel）。
+ *  - 缺省值由 PartVariants 显式登记五台机，2020s 不再回落到 1920s-black／1920s 件。
  */
 
 import { MachineKind, PaperKind, RibbonKind, PaperFont } from '../model/DocModel';
@@ -33,7 +38,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { SpotlightStep } from './SpotlightOverlay';
 // 第 27 批（批 4）：标准件变体读写与登记
 import { CustomizeStore } from '../services/CustomizeStore';
-import { PART_VARIANTS, PartVariantSpec, bodySlugOfVariant } from '../model/PartVariants';
+import { bodySlugOfVariant } from '../model/PartVariants';
 
 /** 换装页「标准件」分区只展示可切的四件（其余六件本批无变体或由既有入口驱动）。 */
 const PART_ROWS: string[] = ['key-grid', 'basket', 'knob', 'body-panel'];
@@ -712,10 +717,11 @@ export struct CustomizePage {
               .fontSize(13).fontColor('rgba(232,221,201,0.65)').width('100%')
               .hitTestBehavior(HitTestMode.None)
             Flex({ wrap: FlexWrap.Wrap }) {
-              ForEach(PART_VARIANTS.filter((s: PartVariantSpec) => s.part === part)[0].values,
+              // 2026-12-01 可用权批：只列**当前机型可用**的变体；不可用变体隐藏（不显示锁态）。
+              ForEach(CustomizeStore.partAvailableValues(part, this.machineSel),
                 (v: string) => {
                   this.variantCard(part, idx, v)
-                }, (v: string) => part + ':' + v + ':' + partPreviewSlug(this.machineSel))
+                }, (v: string) => part + ':' + v + ':' + this.machineSel)
             }.width('100%').margin({ top: 6 })
           }.width('100%').margin({ top: 10 })
         }, (part: string) => part)

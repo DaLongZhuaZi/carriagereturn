@@ -19,7 +19,9 @@ import {
   CANDIDATE_COUNT_DEFAULT, CANDIDATE_SIZE_DEFAULT, clampCandidateCount, clampCandidateSize,
 } from '../model/CandidateCore';
 // 第 27 批（批 4／R-m24）：标准件变体值域与缺省
-import { defaultVariant, PartVariantSpec, PART_VARIANTS, sanitizeVariant } from '../model/PartVariants';
+import {
+  availableVariants, defaultVariant, PartVariantSpec, PART_VARIANTS, sanitizeVariant,
+} from '../model/PartVariants';
 
 /** 某张纸当前生效的自定义值（未设置的字段已回落 catalog 默认值）。 */
 export interface PaperValues {
@@ -60,7 +62,7 @@ export class CustomizeStore {
     appPreferences.setString(PrefKeys.uiPartKey(part, machine), ok);
   }
 
-  /** 该件的可选值列表（换装页渲染用）。 */
+  /** 该件的全部可选值（不含可用权过滤；保留给静态检查／管理用）。 */
   static partValues(part: string): string[] {
     for (const s of PART_VARIANTS) {
       if (s.part === part) {
@@ -68,6 +70,14 @@ export class CustomizeStore {
       }
     }
     return [];
+  }
+
+  /**
+   * 该件在某机的**可用**变体（换装页只列这些）。
+   * 2026-12-01：可用权按机型定——本机之外的专属涂装不返回，页面因此隐藏之（不显示锁态）。
+   */
+  static partAvailableValues(part: string, machine: string): string[] {
+    return availableVariants(part, machine);
   }
 
   // ---- 每机字体（M-1：渲染唯一来源）----

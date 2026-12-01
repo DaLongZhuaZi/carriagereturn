@@ -1,0 +1,26 @@
+回车 · 零件可用权与机型解锁对应批（customize/parts-unlock-map）单测记录
+======================================================================
+
+命令：node --experimental-strip-types --test tools/tests/*.mjs
+基底：origin/main a7b21df（基线 = 改动前，在同一 worktree 先跑一次）
+改动后：本批工作树
+
+基线（a7b21df）
+  tests 179 / pass 170 / fail 9
+
+改动后
+  tests 179 / pass 170 / fail 9
+
+失败名逐条比对：完全一致，零新增、零修复（沿用既有失败集）
+  1. CustomizePage：两个入口行 + 字号滑杆 + 每机字体（不破坏旧回调）
+     —— 断言 /@Prop fontSize: number = 0/，当前源码为 @Prop @Watch('onFontSizeProp') fontSize（旧批已存在）
+  2. SettingsPage / SettingsRow：每日目标行
+  3. anchorId 全仓唯一且每页按 §6 配对表挂到目标组件
+  4. tools/tests/arch-single-drive-p20.test.mjs
+  5. tools/tests/frame-clock-p17.test.mjs
+  6. tools/tests/gpu-crash-fix.test.mjs
+  7. tools/tests/knob-static.test.mjs
+  8. 字号：范围 12–26，坏输入回落 17（不套 17 下限）
+  9. 生效字号：userSize<=0／NaN → computed 现算值
+
+结论：本批未新增失败，失败数与基线一致（9），符合任务书「179 项，失败数与基线一致、零新增」。

@@ -17,9 +17,11 @@
           （W4 清零引用时移出 HAP 的变体图；png 太大不入 HAP，这里压成缩略图）
   knob-<variant>.jpg               2 张  旋钮面（metal-knurl / matte-black）
       源：rawfile/ui-parts/knob-metal.png / knob-matteblack.png
-  body-<slug>.jpg                  4 张  机身配色（1920s-black / 1930s-grey / 1950s-cream / 1960s-lightgrey）
-      源：rawfile/ui-parts/tile-<slug>-base.png（当前构建的机身颗粒贴片，真实材质）
+  body-<slug>.jpg                  5 张  机身配色（1920s-black / 1930s-grey / 1950s-cream / 1960s-lightgrey / 2020s-mint）
+      四台老机源：rawfile/ui-parts/tile-<slug>-base.png（当前构建的机身颗粒贴片，真实材质），
       叠左上高光/右下压暗的机身边缘光，避免看起来像纯色块。
+      2020s 无 tile 贴片，源改用 rawfile/ui-parts/topcover-panel-2020s-v1.png（顶盖真实烘焙面板）
+      左下干净区块裁切（避开中上黑弧与两侧螺钉），保留其真实拉丝纹理，不另叠渐变。
 
 口径：
   - 所有源都是仓内真实渲染素材，不是程序画的纯色占位；本脚本只做缩放/合成/压缩。
@@ -162,17 +164,28 @@ def make_body() -> None:
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     # 左上顶光 → 右下压暗（与全 App「左上顶光 5500K」同向），幅度 ±14 色阶
     grad = 14.0 - 28.0 * ((xx / (W - 1)) * 0.45 + (yy / (H - 1)) * 0.55)
-    for slug in FOUR:
-        src = Image.open(UI / ("tile-%s-base.png" % slug)).convert("RGB")
-        tile = np.asarray(src.resize((W, H), Image.LANCZOS)).astype(np.float32)
-        lit = np.clip(tile + grad[:, :, None], 0, 255).astype(np.uint8)
-        img = Image.fromarray(lit, "RGB").convert("RGBA")
+
+    def rounded_flatten(img: Image.Image, name: str) -> None:
         # 圆角（18px）烘焙到深底上，避免卡片里露出直角
         mask = Image.new("L", (W, H), 0)
         ImageDraw.Draw(mask).rounded_rectangle([0, 0, W - 1, H - 1], radius=18, fill=255)
         out = Image.new("RGBA", (W, H), BG + (255,))
         out.paste(img, (0, 0), mask)
-        flatten_jpeg(out, OUT / ("body-%s.jpg" % slug), quality=90)
+        flatten_jpeg(out, OUT / name, quality=90)
+
+    for slug in FOUR:
+        src = Image.open(UI / ("tile-%s-base.png" % slug)).convert("RGB")
+        tile = np.asarray(src.resize((W, H), Image.LANCZOS)).astype(np.float32)
+        lit = np.clip(tile + grad[:, :, None], 0, 255).astype(np.uint8)
+        rounded_flatten(Image.fromarray(lit, "RGB").convert("RGBA"), "body-%s.jpg" % slug)
+
+    # 2020s-mint：无 tile 贴片，取顶盖真实面板左下干净区块（避开中上黑弧与螺钉）裁切。
+    # 源区块 800×400（2:1），已含真实拉丝纹理与明暗，不再叠渐变。
+    panel = load_rgba(UI / "topcover-panel-2020s-v1.png")
+    if panel.size[0] < 1100 or panel.size[1] < 800:
+        fail("2020s 顶盖面板尺寸不足: %s" % (panel.size,))
+    crop = panel.crop((300, 370, 1100, 770)).resize((W, H), Image.LANCZOS)
+    rounded_flatten(crop, "body-2020s.jpg")
 
 
 def check_sources() -> None:
@@ -199,12 +212,12 @@ def check_sources() -> None:
         p = UI / ("tile-%s-base.png" % slug)
         if not p.exists():
             missing.append(str(p))
-    for f in ["knob-metal.png", "knob-matteblack.png"]:
+    for f in ["knob-metal.png", "knob-matteblack.png", "topcover-panel-2020s-v1.png"]:
         if not (UI / f).exists():
             missing.append(str(UI / f))
     if missing:
         fail("源素材缺失 %d 项：\n  %s" % (len(missing), "\n  ".join(missing)))
-    info("源素材齐全（顶盖 20、键帽 8、字篮 8、旋钮 2、机身贴片 4）")
+    info("源素材齐全（顶盖 20、键帽 8、字篮 8、旋钮 2、机身贴片 4＋2020s 顶盖面板 1）")
 
 
 def main() -> None:

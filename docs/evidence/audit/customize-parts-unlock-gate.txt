@@ -1,0 +1,36 @@
+回车 · 零件可用权与机型解锁对应批（customize/parts-unlock-map）门图 A/B
+======================================================================
+
+口径：tools/gate-compare.py，阈值 30（max 通道差），四区（keyboard / frame_left /
+frame_mid / frame_right），四区超阈像素占比全部 0.00% 才算过。
+设备状态：1920s、空纸、Courier Prime、拉链灯开暖光、App 前台停在打字机页。
+基线未替换：平板 docs/shots/3578_1920s_gate_tablet.png；手机 docs/shots/3579_1920s_gate_phone.png。
+
+拍摄：
+  4545_gate_1920s_tablet_A.png / 4546_gate_1920s_tablet_B.png（间隔 2s 连拍）
+  4547_gate_1920s_phone_A.png  / 4548_gate_1920s_phone_B.png （间隔 2s 连拍）
+
+平板（1600x2560）
+  3578 基线 vs A：
+    keyboard   1475200 px 超阈 0  0.00%  PASS
+    frame_left  297264 px 超阈 0  0.00%  PASS
+    frame_mid   306272 px 超阈 0  0.00%  PASS
+    frame_right 297264 px 超阈 0  0.00%  PASS
+  3578 基线 vs B：同上，四区 0 超阈 / 0.00% PASS
+  A vs B：四区 0 超阈 / 0.00% PASS（静止）
+
+手机（1224x2776）
+  3579 基线 vs A：
+    keyboard   1222776 px 超阈 0  0.00%  PASS
+    frame_left  246844 px 超阈 0  0.00%  PASS
+    frame_mid   254176 px 超阈 0  0.00%  PASS
+    frame_right 246844 px 超阈 0  0.00%  PASS
+  3579 基线 vs B：同上，四区 0 超阈 / 0.00% PASS
+  A vs B：四区 0 超阈 / 0.00% PASS（静止）
+
+整图（去掉顶部 5% 状态栏）补充比对：
+  平板 max 0 / 超阈 0 像素（0.0000%，3,891,200 px）
+  手机 max 0 / 超阈 0 像素（0.0000%，3,228,912 px）
+说明：打字页整图与基线逐像素一致，本批增量全部落在主题页（门图四区之外）。
+
+结论：门图 A/B 静止，四区 0.00%；打字页零增量，无需更新基线。
