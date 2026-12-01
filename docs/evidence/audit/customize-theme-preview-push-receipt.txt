@@ -1,0 +1,14 @@
+主题设置即时预览批 · 推送回执（2026-12-01）
+
+分支: customize/theme-preview（不合 main）
+
+## git push origin customize/theme-preview
+To https://github.com/DaLongZhuaZi/carriagereturn.git
+ * [new branch]      customize/theme-preview -> customize/theme-preview
+
+## 本地 HEAD
+b6d2ebfd0f577eac2b325096e051c893f7441bb9
+
+## 远端 HEAD（gh api repos/{owner}/{repo}/git/ref/heads/customize/theme-preview --jq .object.sha）
+b6d2ebfd0f577eac2b325096e051c893f7441bb9
+
