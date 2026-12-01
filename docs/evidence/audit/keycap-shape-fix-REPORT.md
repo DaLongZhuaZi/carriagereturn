@@ -182,4 +182,7 @@
 
 ## 10. 交付与推送回执
 
-（推送后补记）
+- 本批提交：`96aad5bf0e8397ece9abbb9df21e626bcc3c90d6`（102 files changed，含十张帽图、KeyGrid 改动、样品/量测/门图/单测/实拍证据与本 REPORT）。
+- 推送：`git push origin keycap/shape-fix` 成功（新建远端分支）。
+- 推送回执：推送时本地 HEAD `96aad5bf0e8397ece9abbb9df21e626bcc3c90d6`；`gh api repos/DaLongZhuaZi/carriagereturn/git/refs/heads/keycap/shape-fix --jq .object.sha` 返回 `96aad5bf0e8397ece9abbb9df21e626bcc3c90d6`，远端 HEAD 与本地一致。
+- 随后仅追加本回执提交（不合 main，等待 Kit 复核）。
