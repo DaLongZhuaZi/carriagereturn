@@ -30,16 +30,19 @@ const KB_HGAP: number = 3;
 /**
  * 批 76：图例上移**比例**（按机型查表）——×帽盒高（KB_CAP_H × kx()）＝实际上移量。
  * 原来是一个常量 5.0vp 管五种帽形，1920s 高圆帽的图例实际落到顶面下缘、贴到侧壁。
- * 比例＝0.5 − 该机帽形「顶面中心 y 占图高的比例」（设计稿 §0.2 实测表）：
- * 1920s 0.215→0.285／1930s 0.254→0.246／1950s 0.352→0.148／1960s 0.313→0.187／2020s 0.371→0.129。
+ * 比例＝0.5 − 该机帽形「顶面中心 y 占图高的比例」（设计稿 §0.2 实测表）。
  * 用比例而非 vp：换分辨率时帽盒高自动缩放，一次适配全分辨率。
+ *
+ * 2026-12-02 键帽形体修正批：顶面放大、柱体缩短后顶面中心随之下移，本表按新帽图重算：
+ *   1920s/1930s tcy=233/512→0.0449；1950s tcy=232/512→0.0469；
+ *   1960s tcy=196/512→0.1172；2020s tcy=205/512→0.0996。
  */
 function legendUpRatio(machine: MachineKind): number {
-  if (machine === MachineKind.PORTABLE_1930S) { return 0.246; }
-  if (machine === MachineKind.STREAMLINED_1950S) { return 0.148; }
-  if (machine === MachineKind.ELECTRIC_1960S) { return 0.187; }
-  if (machine === MachineKind.MODERN_2020S) { return 0.129; }
-  return 0.285;
+  if (machine === MachineKind.PORTABLE_1930S) { return 0.0449; }
+  if (machine === MachineKind.STREAMLINED_1950S) { return 0.0469; }
+  if (machine === MachineKind.ELECTRIC_1960S) { return 0.1172; }
+  if (machine === MachineKind.MODERN_2020S) { return 0.0996; }
+  return 0.0449;
 }
 
 const KB_LEGEND_UP: number = 5.0;  // 批 76 废弃：改用 legendUpRatio(machine) × KB_CAP_H × kx()
@@ -167,14 +170,19 @@ export struct KeyGrid {
       K('-', '-', '', 21.6, 'k', '_', '-'), K('=', '=', '', 21.6, 'k', '+', '='),
       K('Backspace', 'BACK SPACE', '', 43.2, 'back', '', ''),
     ];
+    /**
+     * 2026-12-02 键帽形体修正批：Q 行键槽加宽，缩小行内间隙——
+     * 35.0＋11×23.3＝291.3，gap＝(338.7−291.3)/11≈4.31vp；原 33.6＋11×22.4 时 gap≈5.34vp。
+     * 配合帽图亮面加宽（1960s 66%→86%／2020s 65%→85%），方键两机间隙占键距压到三成以下。
+     */
     const q: K33Key[] = [
-      K('Tab', 'TAB', '', 33.6, 'tab', '', ''),
-      K('q', 'Q', '', 22.4, 'k', '', ''), K('w', 'W', '', 22.4, 'k', '', ''),
-      K('e', 'E', '', 22.4, 'k', '', ''), K('r', 'R', '', 22.4, 'k', '', ''),
-      K('t', 'T', '', 22.4, 'k', '', ''), K('y', 'Y', '', 22.4, 'k', '', ''),
-      K('u', 'U', '', 22.4, 'k', '', ''), K('i', 'I', '', 22.4, 'k', '', ''),
-      K('o', 'O', '', 22.4, 'k', '', ''), K('p', 'P', '', 22.4, 'k', '', ''),
-      K('[', '[', '', 22.4, 'k', '{', '['), K(']', ']', '', 22.4, 'k', '}', ']'),
+      K('Tab', 'TAB', '', 35.0, 'tab', '', ''),
+      K('q', 'Q', '', 23.3, 'k', '', ''), K('w', 'W', '', 23.3, 'k', '', ''),
+      K('e', 'E', '', 23.3, 'k', '', ''), K('r', 'R', '', 23.3, 'k', '', ''),
+      K('t', 'T', '', 23.3, 'k', '', ''), K('y', 'Y', '', 23.3, 'k', '', ''),
+      K('u', 'U', '', 23.3, 'k', '', ''), K('i', 'I', '', 23.3, 'k', '', ''),
+      K('o', 'O', '', 23.3, 'k', '', ''), K('p', 'P', '', 23.3, 'k', '', ''),
+      K('[', '[', '', 23.3, 'k', '{', '['), K(']', ']', '', 23.3, 'k', '}', ']'),
     ];
     const a: K33Key[] = [
       K('Caps Lock', 'SHIFT LOCK', '', 31, 'caps', '', ''),
@@ -309,10 +317,17 @@ export struct KeyGrid {
     };
   }
 
+  /**
+   * 2026-12-02 键帽形体修正批：字母字号随键帽等比缩放（×kx）。
+   * 旧版写死 12，键帽按 kx 放大后平板字母相对变小（平板字占帽宽仅 31%）；
+   * 改为 13×kx 后，手机/平板字占帽宽均回到四成以上。
+   * 特殊键（BACK SPACE 等）保持 7fp 不随 kx 放大——43.2vp 键槽在平板上放不下 7×kx 的
+   * 10 字符标签（实测截断），数字键双行图例（11/8）与 SHIFT LOCK（6.5）同理保持原字号。
+   */
   private labelSize(p: K33Placed): number {
     if (p.kind === 'space') { return 0; }
     if (p.kind === 'back' || p.kind === 'caps' || p.kind === 'return' || p.kind === 'tab' || p.kind === 'shift') { return 7; }
-    return 12;
+    return 13 * this.kx();
   }
 
   /** 帽身图（$rawfile 只吃编译期常量，故按机／按键静态分支）。 */

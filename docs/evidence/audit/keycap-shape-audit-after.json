@@ -1,0 +1,207 @@
+{
+  "dir": "entry\\src\\main\\resources\\rawfile\\ui-parts",
+  "machines": {
+    "1920s": {
+      "file": "cap3d-1920s-matte.png",
+      "canvas": [
+        503,
+        512
+      ],
+      "silW": 445,
+      "silH": 416,
+      "silWPctCanvas": 88.5,
+      "silHPctCanvas": 81.2,
+      "topAreaPct": 40.7,
+      "bodyAreaPct": 59.3,
+      "topHeightPct": 42.5,
+      "splitY": 221,
+      "capW": 445,
+      "capH": 416,
+      "faceLumMax": 255.0
+    },
+    "1930s": {
+      "file": "cap3d-1930s-matte.png",
+      "canvas": [
+        503,
+        512
+      ],
+      "silW": 417,
+      "silH": 386,
+      "silWPctCanvas": 82.9,
+      "silHPctCanvas": 75.4,
+      "topAreaPct": 40.3,
+      "bodyAreaPct": 59.7,
+      "topHeightPct": 42.2,
+      "splitY": 222,
+      "capW": 417,
+      "capH": 386,
+      "faceLumMax": 254.0
+    },
+    "1950s": {
+      "file": "cap3d-1950s-matte.png",
+      "canvas": [
+        503,
+        512
+      ],
+      "silW": 461,
+      "silH": 416,
+      "silWPctCanvas": 91.7,
+      "silHPctCanvas": 81.2,
+      "topAreaPct": 40.7,
+      "bodyAreaPct": 59.3,
+      "topHeightPct": 42.5,
+      "splitY": 220,
+      "capW": 461,
+      "capH": 416,
+      "faceLumMax": 243.4
+    },
+    "1960s": {
+      "file": "cap3d-1960s-matte.png",
+      "canvas": [
+        503,
+        512
+      ],
+      "silW": 448,
+      "silH": 421,
+      "silWPctCanvas": 89.1,
+      "silHPctCanvas": 82.2,
+      "faceW": 432,
+      "faceH": 243,
+      "facePctCanvas": 85.9,
+      "gapBefore": {
+        "digit": {
+          "sumW": 302.4,
+          "gapVp": 3.03,
+          "pitchVp": 24.63,
+          "capPctPitch": 75.3,
+          "gapPctPitch": 24.7
+        },
+        "q": {
+          "sumW": 280.0,
+          "gapVp": 5.34,
+          "pitchVp": 27.74,
+          "capPctPitch": 69.4,
+          "gapPctPitch": 30.6
+        },
+        "a": {
+          "sumW": 296.65,
+          "gapVp": 3.0,
+          "pitchVp": 20.25,
+          "capPctPitch": 73.2,
+          "gapPctPitch": 26.8
+        },
+        "z": {
+          "sumW": 305.7,
+          "gapVp": 3.0,
+          "pitchVp": 24.17,
+          "capPctPitch": 75.2,
+          "gapPctPitch": 24.8
+        }
+      },
+      "gapAfter": {
+        "digit": {
+          "sumW": 302.4,
+          "gapVp": 3.03,
+          "pitchVp": 24.63,
+          "capPctPitch": 75.3,
+          "gapPctPitch": 24.7
+        },
+        "q": {
+          "sumW": 291.3,
+          "gapVp": 4.31,
+          "pitchVp": 27.61,
+          "capPctPitch": 72.5,
+          "gapPctPitch": 27.5
+        },
+        "a": {
+          "sumW": 296.65,
+          "gapVp": 3.0,
+          "pitchVp": 20.25,
+          "capPctPitch": 73.2,
+          "gapPctPitch": 26.8
+        },
+        "z": {
+          "sumW": 305.7,
+          "gapVp": 3.0,
+          "pitchVp": 24.17,
+          "capPctPitch": 75.2,
+          "gapPctPitch": 24.8
+        }
+      }
+    },
+    "2020s": {
+      "file": "cap3d-2020s-matte.png",
+      "canvas": [
+        503,
+        512
+      ],
+      "silW": 439,
+      "silH": 409,
+      "silWPctCanvas": 87.3,
+      "silHPctCanvas": 79.9,
+      "faceW": 426,
+      "faceH": 237,
+      "facePctCanvas": 84.7,
+      "gapBefore": {
+        "digit": {
+          "sumW": 302.4,
+          "gapVp": 3.03,
+          "pitchVp": 24.63,
+          "capPctPitch": 74.3,
+          "gapPctPitch": 25.7
+        },
+        "q": {
+          "sumW": 280.0,
+          "gapVp": 5.34,
+          "pitchVp": 27.74,
+          "capPctPitch": 68.4,
+          "gapPctPitch": 31.6
+        },
+        "a": {
+          "sumW": 296.65,
+          "gapVp": 3.0,
+          "pitchVp": 20.25,
+          "capPctPitch": 72.1,
+          "gapPctPitch": 27.9
+        },
+        "z": {
+          "sumW": 305.7,
+          "gapVp": 3.0,
+          "pitchVp": 24.17,
+          "capPctPitch": 74.2,
+          "gapPctPitch": 25.8
+        }
+      },
+      "gapAfter": {
+        "digit": {
+          "sumW": 302.4,
+          "gapVp": 3.03,
+          "pitchVp": 24.63,
+          "capPctPitch": 74.3,
+          "gapPctPitch": 25.7
+        },
+        "q": {
+          "sumW": 291.3,
+          "gapVp": 4.31,
+          "pitchVp": 27.61,
+          "capPctPitch": 71.5,
+          "gapPctPitch": 28.5
+        },
+        "a": {
+          "sumW": 296.65,
+          "gapVp": 3.0,
+          "pitchVp": 20.25,
+          "capPctPitch": 72.1,
+          "gapPctPitch": 27.9
+        },
+        "z": {
+          "sumW": 305.7,
+          "gapVp": 3.0,
+          "pitchVp": 24.17,
+          "capPctPitch": 74.2,
+          "gapPctPitch": 25.8
+        }
+      }
+    }
+  }
+}

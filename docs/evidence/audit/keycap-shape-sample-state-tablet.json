@@ -1,0 +1,9 @@
+{
+  "device": "tablet",
+  "shots": {
+    "1930s": "4709_keycap_shape_tablet_typing_1930s.png",
+    "1960s": "4710_keycap_shape_tablet_typing_1960s.png"
+  },
+  "state_1930s": "12-02 05:21:51.320 57048 57048 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4\n12-02 05:21:51.320 57048 57048 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4",
+  "state_1960s": "12-02 05:22:18.116 57048 57048 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4\n12-02 05:22:18.117 57048 57048 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4"
+}

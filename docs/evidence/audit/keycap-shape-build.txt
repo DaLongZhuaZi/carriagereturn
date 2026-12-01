@@ -1,0 +1,418 @@
+> hvigor [32mUP-TO-DATE :entry:default@PreBuild...  [39m
+> hvigor [33mWARN: ngf_framework: HAR modules cannot be installed independently. As a result, the "applyToProducts" configuration will not take effect. See more details.[39m
+> hvigor [32mUP-TO-DATE :ngf_framework:default@PreBuild...  [39m
+> hvigor [32mFinished :entry:default@CreateModuleInfo... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@GenerateMetadata...  [39m
+> hvigor [32mFinished :entry:default@PreCheckSyscap... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@GeneratePkgContextInfo...  [39m
+> hvigor [32mFinished :entry:default@GeneratePkgSdkInfo... after 4 ms [39m
+> hvigor [32mFinished :entry:default@ProcessIntegratedHsp... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :ngf_framework:default@CreateHarBuildProfile...  [39m
+> hvigor [32mFinished :ngf_framework:default@ConfigureCmake... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :ngf_framework:default@MergeProfile...  [39m
+> hvigor [32mFinished :entry:default@SyscapTransform... after 10 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessRouterMap...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessShareConfig...  [39m
+> hvigor [32mFinished :entry:default@ProcessStartupConfig... after 3 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@CreateBuildProfile...  [39m
+> hvigor [32mFinished :ngf_framework:default@BuildNativeWithCmake... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@MergeProfile...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@GenerateLoaderJson...  [39m
+> hvigor [32mFinished :entry:default@ConfigureCmake... after 1 ms [39m
+> hvigor [32mFinished :ngf_framework:default@BuildNativeWithNinja... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@MakePackInfo...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessProfile...  [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithCmake... after 1 ms [39m
+> hvigor [32mUP-TO-DATE :ngf_framework:default@ProcessLibs...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessResource...  [39m
+> hvigor [32mUP-TO-DATE :ngf_framework:default@DoNativeStrip...  [39m
+> hvigor [32mFinished :entry:default@CompileResource... after 749 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithNinja... after 1 ms [39m
+> hvigor [32mFinished :entry:default@BuildJS... after 5 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessLibs...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@DoNativeStrip...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CacheNativeLibs...  [39m
+> hvigor [33mWARN: [33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/contentSource/facades/HttpClientFacade.ets:29:44
+ To use this API, you need to apply for the permissions: ohos.permission.INTERNET
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:56:34
+ The system capacity of this api 'createMd' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:58:16
+ The system capacity of this api 'update' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:59:31
+ The system capacity of this api 'digest' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:92:38
+ The system capacity of this api 'createCipher' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:93:44
+ The system capacity of this api 'createSymKeyGenerator' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:94:38
+ The system capacity of this api 'convertKey' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:95:20
+ The system capacity of this api 'init' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:95:41
+ The system capacity of this api 'CryptoMode' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:95:52
+ The system capacity of this api 'ENCRYPT_MODE' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:97:64
+ The system capacity of this api 'update' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:98:64
+ The system capacity of this api 'doFinal' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:100:19
+ The system capacity of this api 'authTag' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:108:49
+ The system capacity of this api 'authTag' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:145:40
+ The system capacity of this api 'createCipher' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:146:44
+ The system capacity of this api 'createSymKeyGenerator' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:147:38
+ The system capacity of this api 'convertKey' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:148:22
+ The system capacity of this api 'init' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:148:43
+ The system capacity of this api 'CryptoMode' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:148:54
+ The system capacity of this api 'DECRYPT_MODE' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:150:66
+ The system capacity of this api 'update' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:151:22
+ The system capacity of this api 'doFinal' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:170:36
+ The system capacity of this api 'createRandom' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:171:25
+ The system capacity of this api 'generateRandomSync' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:182:36
+ The system capacity of this api 'createRandom' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/utils/SecurityToolkit.ets:183:25
+ The system capacity of this api 'generateRandomSync' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/platformOhos/facades/PlatformWindowManagerFacade.ets:376:30
+ This API is unavailable to 2in1.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/platformOhos/facades/PlatformWindowManagerFacade.ets:383:30
+ This API is unavailable to 2in1.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/platformOhos/facades/PlatformWindowManagerFacade.ets:390:30
+ This API is unavailable to 2in1.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/platformOhos/facades/PlatformWindowManagerFacade.ets:398:32
+ This API is unavailable to 2in1.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/platformOhos/facades/PlatformWindowManagerFacade.ets:404:30
+ This API is unavailable to 2in1.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:84:59
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:84:66
+ The system capacity of this api 'HoldingHandStatus' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:84:84
+ The system capacity of this api 'UNKNOWN_STATUS' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:85:63
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:85:70
+ The system capacity of this api 'OperatingHandStatus' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:85:90
+ The system capacity of this api 'UNKNOWN_STATUS' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:269:7
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:269:14
+ The system capacity of this api 'on' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:269:14
+ To use this API, you need to apply for the permissions: ohos.permission.DETECT_GESTURE
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:294:7
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:294:14
+ The system capacity of this api 'on' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:294:14
+ To use this API, you need to apply for the permissions: ohos.permission.ACTIVITY_MOTION or ohos.permission.DETECT_GESTURE [since 20]
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:320:36
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:320:43
+ The system capacity of this api 'getRecentOperatingHandStatus' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:320:43
+ To use this API, you need to apply for the permissions: ohos.permission.ACTIVITY_MOTION or ohos.permission.DETECT_GESTURE [since 20]
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:340:9
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:340:16
+ The system capacity of this api 'off' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:340:16
+ To use this API, you need to apply for the permissions: ohos.permission.DETECT_GESTURE
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:347:9
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:347:16
+ The system capacity of this api 'off' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:347:16
+ To use this API, you need to apply for the permissions: ohos.permission.ACTIVITY_MOTION or ohos.permission.DETECT_GESTURE [since 20]
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:361:12
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:361:19
+ The system capacity of this api 'HoldingHandStatus' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:361:37
+ The system capacity of this api 'LEFT_HAND_HELD' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:367:12
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:367:19
+ The system capacity of this api 'HoldingHandStatus' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:367:37
+ The system capacity of this api 'RIGHT_HAND_HELD' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:373:12
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:373:19
+ The system capacity of this api 'HoldingHandStatus' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:373:37
+ The system capacity of this api 'BOTH_HANDS_HELD' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:378:12
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:378:19
+ The system capacity of this api 'HoldingHandStatus' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:378:37
+ The system capacity of this api 'NOT_HELD' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:385:40
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:385:47
+ The system capacity of this api 'OperatingHandStatus' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:385:67
+ The system capacity of this api 'LEFT_HAND_OPERATED' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:396:47
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:396:54
+ The system capacity of this api 'OperatingHandStatus' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:396:74
+ The system capacity of this api 'RIGHT_HAND_OPERATED' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:544:12
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:544:19
+ The system capacity of this api 'HoldingHandStatus' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:544:37
+ The system capacity of this api 'NOT_HELD' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:546:12
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:546:19
+ The system capacity of this api 'HoldingHandStatus' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:546:37
+ The system capacity of this api 'LEFT_HAND_HELD' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:548:12
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:548:19
+ The system capacity of this api 'HoldingHandStatus' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:548:37
+ The system capacity of this api 'RIGHT_HAND_HELD' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:550:12
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:550:19
+ The system capacity of this api 'HoldingHandStatus' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:550:37
+ The system capacity of this api 'BOTH_HANDS_HELD' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:559:12
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:559:19
+ The system capacity of this api 'OperatingHandStatus' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:559:39
+ The system capacity of this api 'LEFT_HAND_OPERATED' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:561:12
+ The system capacity of this api 'motion' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:561:19
+ The system capacity of this api 'OperatingHandStatus' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/deviceAwareness/facades/HoldingAwarenessFacade.ets:561:39
+ The system capacity of this api 'RIGHT_HAND_OPERATED' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/hardware/facades/LocationManagerFacade.ets:13:14
+ The system capacity of this api 'geoLocationManager' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/hardware/facades/LocationManagerFacade.ets:28:19
+ The system capacity of this api 'geoLocationManager' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/hardware/facades/LocationManagerFacade.ets:29:19
+ The system capacity of this api 'geoLocationManager' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/hardware/facades/LocationManagerFacade.ets:32:30
+ The system capacity of this api 'geoLocationManager' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/hardware/facades/LocationManagerFacade.ets:32:49
+ To use this API, you need to apply for the permissions: ohos.permission.APPROXIMATELY_LOCATION
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/hardware/facades/SensorManagerFacade.ets:15:14
+ To use this API, you need to apply for the permissions: ohos.permission.ACCELEROMETER
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/hardware/facades/SensorManagerFacade.ets:32:14
+ To use this API, you need to apply for the permissions: ohos.permission.ACCELEROMETER
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/network/facades/NetworkManagerFacade.ets:66:41
+ To use this API, you need to apply for the permissions: ohos.permission.INTERNET
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/security/facades/UserAuthenticationFacade.ets:47:28
+ To use this API, you need to apply for the permissions: ohos.permission.ACCESS_BIOMETRIC or ohos.permission.USER_AUTH_FROM_BACKGROUND [since 20]
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/security/facades/UserAuthenticationFacade.ets:65:16
+ To use this API, you need to apply for the permissions: ohos.permission.ACCESS_BIOMETRIC
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/ngf_framework/src/main/ets/systemTasks/facades/BackgroundTaskManagerFacade.ets:79:37
+ To use this API, you need to apply for the permissions: ohos.permission.KEEP_BACKGROUND_RUNNING
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/ExportService.ets:345:27
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/model/KeymapModel.ets:277:32
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/Immersive.ets:29:15
+ This API is unavailable to 2in1.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/Immersive.ets:44:15
+ This API is unavailable to 2in1.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/Immersive.ets:50:15
+ This API is unavailable to 2in1.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/Immersive.ets:51:15
+ This API is unavailable to 2in1.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/components/CollectionPage.ets:258:20
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/FileHelper.ets:78:62
+ 'PhotoViewPicker' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/FileHelper.ets:79:61
+ 'PhotoSelectOptions' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/FileHelper.ets:80:15
+ 'MIMEType' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/FileHelper.ets:80:33
+ 'PhotoViewMIMETypes' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/FileHelper.ets:80:52
+ 'IMAGE_TYPE' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/FileHelper.ets:81:15
+ 'maxSelectNumber' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/FileHelper.ets:82:66
+ 'select' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/FileHelper.ets:83:37
+ 'photoUris' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/AudioService.ets:198:16
+ The system capacity of this api 'audio' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/AudioService.ets:202:22
+ The system capacity of this api 'media' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/AudioService.ets:429:15
+ The system capacity of this api 'audio' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/services/AudioService.ets:437:15
+ The system capacity of this api 'audio' is not supported on all devices
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/pages/Index.ets:1913:11
+ This API is unavailable to 2in1.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/pages/Index.ets:2681:17
+ This API is unavailable to 2in1.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/pages/Index.ets:2687:17
+ This API is unavailable to 2in1.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/pages/Index.ets:2688:17
+ This API is unavailable to 2in1.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/pages/Index.ets:2715:17
+ This API is unavailable to 2in1.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: D:/HarmonyAPP/carriagereturn/.worktrees/keycap-shape-fix/entry/src/main/ets/pages/Index.ets:3740:44
+ 'create' has been deprecated.
+[39m[39m
+[39m
+> hvigor [32mFinished :entry:default@CompileArkTS... after 7 s 493 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgModuleJson... after 4 ms [39m
+> hvigor [32mFinished :entry:default@ProcessCompiledResources... after 1 ms [39m
+> hvigor [32mFinished :entry:default@PackageHap... after 987 ms [39m
+> hvigor [32mFinished :entry:default@PackingCheck... after 13 ms [39m
+> hvigor [32mFinished :entry:default@SignHap... after 3 s 951 ms [39m
+> hvigor [32mFinished :entry:default@CollectDebugSymbol... after 2 ms [39m
+> hvigor [32mFinished :entry:assembleHap... after 1 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 17 s 420 ms [39m
+
+41 tasks in total: 22 executed, 19 up-to-date

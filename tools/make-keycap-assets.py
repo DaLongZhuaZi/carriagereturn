@@ -254,9 +254,17 @@ def add_shadow(alpha, xx, yy, cx, cy, rx, ry, blur_px, strength):
 
 # ---------------------------------------------------------------- keycap specs
 # All measurements in final-canvas pixels (503x512); scaled by SS at render time.
+#
+# 2026-12-02 键帽形体修正批（keycap/shape-fix）：只改形体，材质/颜色/碟深不动。
+#   · 圆柱三机：顶面椭圆放大（ry 增大、rx 同步增大以保持俯视角下接近正圆），
+#     直侧壁（柱体）缩短——顶面（上半椭圆面积）占帽剪影 ≥40%、柱体 <60%。
+#     1920s ry108→188 / rx176.5→222；1930s 115→173 / rx164→208；1950s 174→188 / rx222→230；
+#     直侧壁 1920s 440-2×108=224→40、1930s 356-2×115=126→40、1950s 396-2×174=48→40。
+#   · 方键两机：帽剪影占画布宽 82.1%/75.3%→89.1%/87.3%，顶面亮面占画布宽
+#     66.0%/64.8%→85.9%/84.7%（键帽间隙在 KeyGrid 键距中的占比压到三成以下）。
 CAP_SPECS = {
     "1920s": dict(
-        shape="round", rx=176.5, top=30, bottom=470, tcy=140, ry=108,
+        shape="round", rx=222.0, top=45, bottom=461, tcy=233, ry=188,
         albedo=(222, 211, 189), side=(194, 182, 157),
         dish=0.080, face_opts=dict(ambient=1.00, diffuse=0.06, rim=0.06,
                                    rim_width=0.08, spec=0.25, shininess=30,
@@ -267,7 +275,7 @@ CAP_SPECS = {
                        side_sheen=0.25, side_edge=0.04, bottom_ao=0.04),
     ),
     "1930s": dict(
-        shape="round", rx=164.0, top=81, bottom=437, tcy=197, ry=115,
+        shape="round", rx=208.0, top=60, bottom=446, tcy=233, ry=173,
         albedo=(232, 226, 212), side=(197, 189, 173),
         dish=0.155, face_opts=dict(ambient=0.92, diffuse=0.22, rim=0.0, v_bias=0.05, lip_dark=0.05, lip_light=0.04,
                                    rim_width=0.06, spec=0.02, shininess=16,
@@ -278,7 +286,7 @@ CAP_SPECS = {
         two_tone=None,
     ),
     "1950s": dict(
-        shape="round", rx=222.0, top=57, bottom=453, tcy=232, ry=174,
+        shape="round", rx=230.0, top=44, bottom=460, tcy=232, ry=188,
         albedo=(238, 224, 193), side=(192, 174, 144),
         dish=0.135, face_opts=dict(ambient=0.92, diffuse=0.20, rim=0.0, v_bias=0.05, lip_dark=0.04, lip_light=0.03,
                                    rim_width=0.06, spec=0.0, shininess=20,
@@ -289,8 +297,8 @@ CAP_SPECS = {
         two_tone=dict(color=(172, 148, 112), width=0.030, alpha=0.45),
     ),
     "1960s": dict(
-        shape="square", rx=208.0, top=52, bottom=465, tcy=196, ry=135,
-        corner=0.30, face_corner=0.30, taper=0.06, face_w=0.80, face_h=0.80,
+        shape="square", rx=225.0, top=45, bottom=465, tcy=196, ry=135,
+        corner=0.30, face_corner=0.30, taper=0.04, face_w=0.96, face_h=0.90,
         albedo=(202, 201, 196), side=(146, 146, 143),
         dish=0.200, face_opts=dict(ambient=0.88, diffuse=0.30, rim=0.0,
                                   rim_width=0.05, spec=0.02, shininess=22,
@@ -301,8 +309,8 @@ CAP_SPECS = {
         two_tone=None,
     ),
     "2020s": dict(
-        shape="square", rx=190.0, top=58, bottom=447, tcy=205, ry=132,
-        corner=0.25, face_corner=0.24, taper=0.03, face_w=0.86, face_h=0.84,
+        shape="square", rx=220.0, top=50, bottom=458, tcy=205, ry=135,
+        corner=0.25, face_corner=0.24, taper=0.03, face_w=0.97, face_h=0.88,
         albedo=(178, 190, 199), side=(126, 138, 147),
         dish=0.160, face_opts=dict(ambient=0.88, diffuse=0.26, rim=0.07,
                                   rim_width=0.025, spec=0.04, shininess=30,
