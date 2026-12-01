@@ -5,7 +5,7 @@
 
 流程（每机独立）：bm clean 冷启 → 跳过引导 → 主页开始 → 打字机页（空纸、灯开）
 → 1920s/1930s/1950s/1960s/2020s 各 A/B 两张（间隔 1.5s）。
-每张截图前确认 App 前台、打字机页；dump p26_basket / p26_knurl_wheel 边界，
+每张截图前确认 App 前台、打字机页；dump p26_top_cover / p26_knurl_wheel 边界，
 抓 TopCover26 面板资产 hilog 与 MainScreen parts（空纸校验）写入
 docs/evidence/audit/topcover-knurl-<dev>-state.json。
 """
@@ -109,7 +109,7 @@ def ensure_typing():
 
 def capture_state(machine):
     wins = ensure_typing()
-    b = L.by_id('p26_basket', wins)
+    b = L.by_id('p26_top_cover', wins)
     wheel = L.by_id('p26_knurl_wheel', wins)
     cover_log = ''
     out, _ = L.sh('hilog -x | grep TopCover26 | tail -n 6', timeout=180)
@@ -123,7 +123,7 @@ def capture_state(machine):
         parts_log = rows.splitlines()[-1]
     return {
         'machine': machine,
-        'basket': b[0] if b else None,
+        'topcover': b[0] if b else None,
         'wheel': wheel[0] if wheel else None,
         'coverLog': cover_log,
         'partsLog': parts_log,
@@ -149,7 +149,7 @@ def main():
         st['shot'] = p
         st['shotB'] = p2
         st['size'] = [1600, 2560] if L.T == L.TABLET else [1224, 2776]
-        say('[state] %s basket=%s wheel=%s' % (machine, st['basket'], st['wheel']))
+        say('[state] %s topcover=%s wheel=%s' % (machine, st['topcover'], st['wheel']))
         say('  cover=%s' % st['coverLog'][:140])
         say('  parts=%s' % st['partsLog'][:220])
         states.append(st)

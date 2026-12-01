@@ -219,11 +219,11 @@ def run(dev):
     m = dd > 30
     yy, xx = np.mgrid[0:Hh, 0:Ww]
     status = yy < int(0.06 * Hh)
-    basket = (yy >= sy0 - 20) & (yy <= sy1 + 20)
+    topcover = (yy >= sy0 - 20) & (yy <= sy1 + 20)
     wheel = ((xx >= wl) & (xx <= wr) & (yy >= wy0 - 20) & (yy <= wy1 + 20))
-    rest = m & ~(status | basket | wheel)
+    rest = m & ~(status | topcover | wheel)
     say('  diff>30 总数 %d；状态栏 %d；顶盖带±20px %d；滚花轮带±20px %d；'
-        '未解释 %d' % (int(m.sum()), int((m & status).sum()), int((m & basket).sum()),
+        '未解释 %d' % (int(m.sum()), int((m & status).sum()), int((m & topcover).sum()),
                     int((m & wheel).sum()), int(rest.sum())))
     check('  gate-diff-scope', int(rest.sum()) == 0,
           '差异全部落在状态栏/顶盖/滚花轮（合法范围）')

@@ -5,7 +5,7 @@
 
 流程（每机独立）：bm clean 冷启 → 跳过引导 → 主页开始 → 打字机页（空纸、灯开）
 → 1920s A/B 两张（间隔 1.5s）→ 主题页切 1930s/1950s/1960s/2020s 各一张。
-每张截图前确认 App 前台、打字机页；dump p26_basket / p26_knurl_wheel 边界与
+每张截图前确认 App 前台、打字机页；dump p26_top_cover / p26_knurl_wheel 边界与
 TopCover26 hilog（含面板资产名）写入 docs/evidence/audit/topcover-recolor-<dev>-state.json。
 """
 import json
@@ -110,7 +110,7 @@ def ensure_typing():
 
 def capture_state(machine):
     wins = ensure_typing()
-    b = L.by_id('p26_basket', wins)
+    b = L.by_id('p26_top_cover', wins)
     wheel = L.by_id('p26_knurl_wheel', wins)
     cover_log = ''
     out, _ = L.sh('hilog -x | grep TopCover26 | tail -n 6', timeout=120)
@@ -119,7 +119,7 @@ def capture_state(machine):
         cover_log = rows.splitlines()[-1]
     return {
         'machine': machine,
-        'basket': b[0] if b else None,
+        'topcover': b[0] if b else None,
         'wheel': wheel[0] if wheel else None,
         'coverLog': cover_log,
     }
@@ -149,8 +149,8 @@ def main():
             n += 1
             st['shot'] = p
         st['size'] = [1600, 2560] if L.T == L.TABLET else [1224, 2776]
-        say('[state] %s basket=%s wheel=%s log=%s' %
-            (machine, st['basket'], st['wheel'], st['coverLog'][:120]))
+        say('[state] %s topcover=%s wheel=%s log=%s' %
+            (machine, st['topcover'], st['wheel'], st['coverLog'][:120]))
         states.append(st)
     out = os.path.join(EVID, 'topcover-recolor-%s-state.json' % DEV)
     with open(out, 'w', encoding='utf-8') as f:

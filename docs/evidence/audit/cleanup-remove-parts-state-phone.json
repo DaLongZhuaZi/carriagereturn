@@ -1,0 +1,62 @@
+{
+  "device": "phone",
+  "a1": "4634_cleanup_parts_phone_gate_A1.png",
+  "a2": "4635_cleanup_parts_phone_gate_A2.png",
+  "aState": {
+    "stage": true,
+    "partsLog": "12-01 23:32:11.322 51292 51292 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 knobD=34.4 leverH=93.4 typebarH=93.4 keybedH=37.4",
+    "stageLog": ""
+  },
+  "b1": "4636_cleanup_parts_phone_gate_B1.png",
+  "b2": "4637_cleanup_parts_phone_gate_B2.png",
+  "bState": {
+    "stage": true,
+    "partsLog": "12-01 23:32:48.509 52096 52096 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-01 23:32:48.509 52096 52096 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+    "stageLog": ""
+  },
+  "machines": {
+    "1920s": {
+      "shot": "4638_cleanup_parts_phone_typing_1920s.png",
+      "wins": {
+        "stage": true,
+        "partsLog": "12-01 23:33:18.800 52096 52096 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-01 23:33:18.800 52096 52096 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1930s": {
+      "shot": "4639_cleanup_parts_phone_typing_1930s.png",
+      "wins": {
+        "stage": true,
+        "partsLog": "12-01 23:33:45.104 52096 52096 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-01 23:33:45.104 52096 52096 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1950s": {
+      "shot": "4640_cleanup_parts_phone_typing_1950s.png",
+      "wins": {
+        "stage": true,
+        "partsLog": "12-01 23:34:11.095 52096 52096 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-01 23:34:11.095 52096 52096 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1960s": {
+      "shot": "4641_cleanup_parts_phone_typing_1960s.png",
+      "wins": {
+        "stage": true,
+        "partsLog": "12-01 23:34:36.997 52096 52096 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-01 23:34:36.997 52096 52096 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "2020s": {
+      "shot": "4642_cleanup_parts_phone_typing_2020s.png",
+      "wins": {
+        "stage": true,
+        "partsLog": "12-01 23:35:03.178 52096 52096 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-01 23:35:03.179 52096 52096 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    }
+  },
+  "themeParts": "4643_cleanup_parts_phone_theme_parts.png",
+  "collection": "4644_cleanup_parts_phone_collection.png",
+  "next": 4645
+}

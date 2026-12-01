@@ -1,8 +1,9 @@
 /**
- * 第 27 批（23 号稿批 4／§5.4／R-m24）：标准件变体登记（10 件 × 5 机型的数据源；2020s 批 74 加入）。
+ * 第 27 批（23 号稿批 4／§5.4／R-m24）：标准件变体登记（8 件 × 5 机型的数据源；2020s 批 74 加入）。
  *
- * 口径：变体只换 token 不换几何（§3.1）——换帽形不改帽心、换字篮档不改 Pw、换旋钮面不改任何动画量。
- * 本批登记 10 件（含设计稿 §3.2 第 10 件色带条；与 §3 的 9 件差异按冻结事项第 5 条如实记）。
+ * 口径：变体只换 token 不换几何（§3.1）——换帽形不改帽心，通用 token 不改任何动画量。
+ * 2026-12-01 清理批：旧登记里的两件已随零件本体删除（键名、素材、预览图、生成器、单测一并清掉），
+ * 本表由 10 件减为 8 件；旧预置键（ui.part.<旧件>.*）在设备上可能残留，代码不再读取（见清理批 REPORT「已知限制」）。
  *
  * 2026-12-01 零件可用权与机型解锁对应批（customize/parts-unlock-map）：
  *  - 补齐 2020s-modern 的全部件缺省。此前 defaults 只登记四台老机，defaultVariant 对 2020s
@@ -12,7 +13,7 @@
  *    本机之外的涂装对该机不可用。机器永久全开（第 9 批 F5 起），不再用成就开机器，可用权只跟当前机型走。
  *  - 不可用变体的显示形式取「隐藏」而非锁态：本设计下不存在跨机解锁动作，锁态会暗示一条不存在的解锁路径；
  *    隐藏让本机可用件一眼可辨（理由详见 REPORT）。
- *  - 其余九件为通用 token（帽形／字篮材质／旋钮面／色带墨色／纸张纹理），不登记 available 即五机全开。
+ *  - 其余七件为通用 token（帽形／色带墨色／纸张纹理等），不登记 available 即五机全开。
  */
 import { MachineKind } from './DocModel';
 
@@ -30,7 +31,7 @@ export interface PartVariantSpec {
   available?: Record<string, string[]>;
 }
 
-/** 10 件；环色带条单独一件（§3.2 #10）。 */
+/** 8 件；环色带条单独一件（§3.2 #10）。 */
 export const PART_VARIANTS: PartVariantSpec[] = [
   {
     part: 'paper-panel', values: ['letter', 'manuscript', 'postcard', 'memo'],
@@ -68,24 +69,10 @@ export const PART_VARIANTS: PartVariantSpec[] = [
     },
   },
   {
-    part: 'basket', values: ['flat-line', 'metal-gradient'],
-    defaults: {
-      '1920s-upright': 'flat-line', '1930s-portable': 'flat-line', '1950s-streamlined': 'flat-line',
-      '1960s-electric': 'flat-line', '2020s-modern': 'flat-line',
-    },
-  },
-  {
     part: 'lever', values: ['vertical-handle'],
     defaults: {
       '1920s-upright': 'vertical-handle', '1930s-portable': 'vertical-handle', '1950s-streamlined': 'vertical-handle',
       '1960s-electric': 'vertical-handle', '2020s-modern': 'vertical-handle',
-    },
-  },
-  {
-    part: 'knob', values: ['metal-knurl', 'matte-black'],
-    defaults: {
-      '1920s-upright': 'metal-knurl', '1930s-portable': 'metal-knurl', '1950s-streamlined': 'metal-knurl',
-      '1960s-electric': 'metal-knurl', '2020s-modern': 'metal-knurl',
     },
   },
   {
@@ -178,7 +165,7 @@ export function sanitizeVariant(part: string, machine: string, value: string): s
   return isVariantAvailable(part, machine, value) ? value : defaultVariant(part, machine);
 }
 
-/** 持久化键：ui.part.<part>.<machine>（10 件 × 5 机型；2020s 沿用同键式，旧四机键不变）。 */
+/** 持久化键：ui.part.<part>.<machine>（8 件 × 5 机型；2020s 沿用同键式，旧四机键不变）。 */
 export function partPrefKey(part: string, machine: string): string {
   return 'ui.part.' + part + '.' + machine;
 }

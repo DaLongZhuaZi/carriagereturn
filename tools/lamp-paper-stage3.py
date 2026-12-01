@@ -211,7 +211,7 @@ def main() -> None:
         say(f'  off paper 6x3 luminance blocks: {ub}')
         say(f'  off paper horizontal max spread = {rowmax:.1f}')
         # lid residue: the lamp-off lid must be the flat 1920s base (29,28,26);
-        # sample the open lid area above the paper, away from chain/knobs/paper.
+        # sample the open lid area above the paper, away from chain/paper.
         pts = d['lid_pts']
         samples = [tuple(int(v) for v in off[y, x]) for x, y in pts]
         say(f'  off lid samples: {samples}')

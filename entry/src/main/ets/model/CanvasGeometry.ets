@@ -32,19 +32,6 @@ export function carriageHeightOf(paperWidthVp: number): number {
   return paperWidthVp * 0.17;
 }
 
-export function knobDOf(carriageHeightVp: number): number {
-  return carriageHeightVp * 0.92;
-}
-
-export function baseWOf(paperWidthVp: number, carriageHeightVp: number): number {
-  return paperWidthVp + 2 * knobDOf(carriageHeightVp);
-}
-
-export function baseLeftOf(stageWidthVp: number, paperWidthVp: number, carriageHeightVp: number): number {
-  const x: number = (stageWidthVp - paperWidthVp) / 2 - knobDOf(carriageHeightVp);
-  return x < 0 ? 0 : x;
-}
-
 export function rollWOf(paperWidthVp: number, rollerWidthRatio: number): number {
   return paperWidthVp / rollerWidthRatio;
 }

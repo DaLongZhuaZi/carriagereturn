@@ -9,7 +9,7 @@ H.tap(800, 1610)
 time.sleep(2.4)
 p = H.shot('2285_p64_N2_containers')
 t = H.dump(local=r'D:\HarmonyAPP\carriagereturn\docs\evidence\.d64n2.json')
-want = ('p35_carriage', 'p26_top_zone', 'p25_key_grid', 'p26_lid', 'p33_key_well', 'p26_basket')
+want = ('p35_carriage', 'p26_top_zone', 'p25_key_grid', 'p26_lid', 'p33_key_well', 'p26_top_cover')
 for n in H.walk(t):
     nid = n.get('attributes', {}).get('id') or ''
     if nid in want:

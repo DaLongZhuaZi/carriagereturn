@@ -81,7 +81,7 @@ def main():
             m = st['machine']
             im = Image.open(st['shot']).convert('RGB')
             ref = Image.open(os.path.join(REF, 'effect-%s.webp' % m)).convert('RGB')
-            boxes = app_boxes(st['basket'])
+            boxes = app_boxes(st['topcover'])
             wb = st['wheel']
             boxes['wheel'] = (wb[0] + int(0.25 * (wb[2] - wb[0])), wb[1] + int(0.30 * (wb[3] - wb[1])),
                               wb[0] + int(0.75 * (wb[2] - wb[0])) + 1, wb[1] + int(0.70 * (wb[3] - wb[1])) + 1)

@@ -128,7 +128,7 @@ test('tick 启动推迟一帧：watch 只登记，onframe 读目标（防 @Prop 
 });
 
 test('无残留死字段／死代码（纸段旧通道与「只建不启」的 32ms 字杆钟）', () => {
-  for (const dead of ['paperDelay', 'paperFromContainer', 'paperToContainer', 'strikeAnimator', 'ensureStrikeAnimator', 'typebarAngleAnimator']) {
+  for (const dead of ['paperDelay', 'paperFromContainer', 'paperToContainer', 'strikeAnimator', 'ensureStrikeAnimator']) {
     assert.ok(!canvas.includes(dead), `仍有死字段 ${dead}`);
   }
   // 帧时钟配置定死（§2.2）

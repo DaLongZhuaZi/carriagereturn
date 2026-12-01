@@ -7,8 +7,10 @@
  *
  * 本批（批 1）只把 1920s 试点所需的三件填满实测值：纸面板、键盘网格、功能行；
  * 其余六件先登记几何公式与路径，数值在批 2 随件挂载时填满。
- * **本表登记 9 件**（键帽不是独立件，是键盘网格的 `capShape`／`capColor` 变体维度；
- * 设计稿 §3.2 的第 10 行「色带条」按实施提示词要求不计入本表的 9 件，随批 2 与其余件一并登记）。
+ * **本表登记 7 件**（键帽不是独立件，是键盘网格的 `capShape`／`capColor` 变体维度；
+ * 设计稿 §3.2 的第 10 行「色带条」按实施提示词要求不计入本表，随批 2 与其余件一并登记）。
+ * 2026-12-01 清理批：原表 9 件中的两件（旧登记序号 6／8）随零件本体删除，本表减为 7 件；
+ * 对应几何参数（原第三区高、两端占位尺寸）一并移除。
  */
 
 /** 一件六项契约（23 号稿 §3.3 通式）。 */
@@ -70,15 +72,12 @@ export interface StageMetrics {
   /** 五区高度（批 1 真机 measureStage 实测登记）。 */
   H_topBar: number;
   H_paperZone: number;
-  H_basket: number;
   H_funcRow: number;
   H_keyGrid: number;
   /** 契约参数（设计稿 §3.2.1 缺省值）。 */
   gridMargin: number;
   leverW: number;
   leverMargin: number;
-  knobMargin: number;
-  knobD: number;
 }
 
 /** 实测常量（1920s／手机）。H_* 五区在批 1 真机 measureStage 里登记；此处为公式可算出的确定值。 */
@@ -98,20 +97,17 @@ export const STAGE_1920S_PHONE: StageMetrics = {
   lineWidth: 275.4,
   maxRows: 13,
   // 五区（第 25 批＝批 2 重排后的真机实测，ADA-AL00U 1224×2776，1vp=3.375px）：
-  // 顶栏 149–337px＝55.7vp；纸区 351–1371px＝302.2vp；横尺 8vp；字篮 1398–1837px＝130vp；
+  // 顶栏 149–337px＝55.7vp；纸区 351–1371px＝302.2vp；横尺 8vp；顶盖槽位 1398–1837px＝130vp；
   // 功能行 1837–1972px＝40vp（D22）；字体条 38vp；键盘区 2100–2683px＝172.7vp；底安全区 27.8vp。
   // 五区＋字体条＋底安全区合计＝822.5vp（stageH），闭合成立（批 2 报告 §3）。
   H_topBar: 55.7,
   H_paperZone: 302.2,
-  H_basket: 130,
+  // 2026-12-01 清理批：原第三区高登记随该件删除；顶盖槽位高改由 StageLayout 权重派生（320:138）。
   H_funcRow: 40,
   H_keyGrid: 172.7,
   gridMargin: 12,
   leverW: 10,
   leverMargin: 8,
-  knobMargin: 8,
-  // D14：knobD＝H_paperZone×0.18＝54.4vp（跨骑纸面板下沿两角）
-  knobD: 54.4,
 };
 
 /** 替换规则五条（23 号稿 §3.3 第 4 项，全件共用）。 */
@@ -175,7 +171,7 @@ export const PARTS: PartContract[] = [
   {
     id: 'function-row',
     label: '功能行',
-    anchor: '全宽，顶缘贴字篮区底缘',
+    anchor: '全宽，顶缘贴顶盖槽位底缘',
     align: '底缘贴键盘网格顶缘；圆角为零（UI 三铁律）',
     z: 5,
     geometryFormula: 'w＝stageW；h＝H_funcRow＝40vp（D22）',
@@ -227,24 +223,6 @@ export const PARTS: PartContract[] = [
     colorSamples: [],
   },
   {
-    id: 'basket',
-    label: '字篮图形',
-    anchor: '底缘对齐功能行顶缘',
-    align: '扇形中心对齐 archFixX；底缘与功能行顶缘重合 0vp',
-    z: 4,
-    geometryFormula: 'w＝stageW×0.8；h＝H_basket（扇形几何，高≈宽×0.5）',
-    material: 'basket-metal',
-    color: '#beb4a8',
-    finish: 0,
-    variants: ['basketStyle: flat-line★/metal-gradient'],
-    replaceRules: REPLACE_RULES,
-    anim: '字杆绕左右向水平枢轴旋转、正面看纵向缩短（§4.3）；扇形底图不动',
-    affordance: '不接受手势（机械件）',
-    status: 'filled',
-    rawfile: 'ui-parts/basket-fan-1920s.png',
-    colorSamples: [[0.5, 0.78], [0.45, 0.75], [0.55, 0.75]],
-  },
-  {
     id: 'lever',
     label: '拨杆控件',
     anchor: 'x＝paperRight−leverW−leverMargin（D13）',
@@ -261,24 +239,6 @@ export const PARTS: PartContract[] = [
     status: 'filled',
     rawfile: 'ui-parts/lever.png',
     colorSamples: [[0.5, 0.3], [0.5, 0.5], [0.5, 0.7]],
-  },
-  {
-    id: 'knob',
-    label: '旋钮控件',
-    anchor: '左＝paperLeft＋knobMargin；右＝paperRight−knobD−knobMargin（D14）',
-    align: '底缘贴纸面板底缘下 4vp；跟纸走（D14）',
-    z: 7,
-    geometryFormula: '直径 knobD＝H_paperZone×0.18；每进纸一行转 15°（D17，24 齿）',
-    material: 'metal-knurl',
-    color: '#beb4a8',
-    finish: 0,
-    variants: ['knobFace: metal-knurl★/matte-black'],
-    replaceRules: REPLACE_RULES,
-    anim: '换行时转 15°（D17）',
-    affordance: '点按＝进纸一行（Q15(a)，批 2 挂载）',
-    status: 'filled',
-    rawfile: 'ui-parts/knob-metal.png',
-    colorSamples: [[0.5, 0.5], [0.35, 0.5], [0.65, 0.5]],
   },
   {
     id: 'body-panel',

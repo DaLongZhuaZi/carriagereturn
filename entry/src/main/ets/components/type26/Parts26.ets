@@ -1,15 +1,15 @@
 import { curves } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 /**
- * 26 号稿（打字页面推倒重来）· 零件层：整机一体的盖子／字车／字篮／融盖控件／纸。
+ * 26 号稿（打字页面推倒重来）· 零件层：整机一体的盖子／字车／顶盖／融盖控件／纸。
  *
  * 基准坐标系：手机 stageW=362.7vp、stageH=822.5vp（§6 y-map，绝对屏幕坐标）。
  * 组件一律收 (sx, sy) 两个缩放因子：sx＝stageW/362.7，sy＝stageH/822.5。
  * 所有 y 值以设计稿 §6 的 vp 数为准，乘 sy 使用。
  *
  * 层序（自下而上，由 Index 按挂载顺序实现）：
- *   Lid26 → Roller26 → PaperPanel26 → Curl26 → CarriageFront26（横尺／色带／压纸杆／旋钮／拨杆）
- *   → TopCover26（独立文件，2026-11-30 顶盖重构阶段 1 替换旧 Basket26 扇井）→ 功能行／字体牌／候选条 → KeyWell → KeyGrid
+ *   Lid26 → Roller26 → PaperPanel26 → Curl26 → CarriageFront26（横尺／色带／压纸杆／拨杆）
+ *   → TopCover26（独立文件，2026-11-30 顶盖重构阶段 1 替换旧顶盖井组件）→ 功能行／字体牌／候选条 → KeyWell → KeyGrid
  */
 
 import { MachineKind, RibbonKind } from '../../model/DocModel';
@@ -25,8 +25,6 @@ export const Y_RULER: number = 356;
 export const H_RULER: number = 12;
 export const Y_RIBBON: number = 370;
 export const H_RIBBON: number = 4;
-export const Y_BASKET: number = 376;
-export const H_BASKET: number = 138;
 export const Y_FUNC: number = 514;
 export const H_FUNC: number = 36;
 export const Y_FONT: number = 550;
@@ -242,7 +240,7 @@ export struct TopZone26 {
 }
 
 // ---------------------------------------------------------------------------
-// 盖子（机身）：木纹＋柔光＋字篮区 4 颗螺丝（另 4 颗在钢板四角，由 KeyWell 开孔露出）
+// 盖子（机身）：木纹＋柔光＋顶盖区 4 颗螺丝（另 4 颗在钢板四角，由 KeyWell 开孔露出）
 // ---------------------------------------------------------------------------
 
 /**
@@ -348,7 +346,7 @@ export struct Lid26 {
         .border({ width: 1.5 * this.sx, color: shiftColor(lidColor(this.machine), 26) })
         .hitTestBehavior(HitTestMode.None)
 
-      // 字篮井区左右各两颗螺丝（上沿 y390、腰部 y470）
+      // 顶盖区左右各两颗螺丝（上沿 y390、腰部 y470）
       this.screw(24, 200)
       this.screw(338, 200)
       // 2026-11-30 顶盖重构阶段 1（D5）：y=390 两颗落在新盖板矩形内，由盖板 PNG 自带螺丝取代，
@@ -669,8 +667,6 @@ export struct PaperPanel26 {
   @Prop pageNo: string = '';
   /** 批 43：装纸/出纸时标题与光标淡入淡出（纸纹理不参与）。 */
   @Prop contentOpacity: number = 1;
-  /** 批 39 任务 8：打击相位 0..1（字杆影／色带影同步）。 */
-  @Prop strikePhase: number = 0;
   /**
    * 2026-11-29 光池合一：纸面侧光场（纸局部坐标，由 Carriage26 换算；裁到纸幅，文字在它上面）。
    * 纸面光图与盖面光图同一色温／衰减口径，但光斑放宽（见 tools/make-lamp-field.py）；

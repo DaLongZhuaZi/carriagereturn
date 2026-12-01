@@ -1,7 +1,7 @@
 /**
  * 顶盖 TopCover26（2026-11-30 顶盖重构 阶段 1 建立；顶盖优化批接线拨片/计数器/滚花轮）
  *
- * 字篮井槽位（Stage26.basketZone）的整块替换：与机身同色的圆角微弧金属顶盖 + 5 个子模块。
+ * 顶盖槽位（Stage26.topCoverZone）的整块替换：与机身同色的圆角微弧金属顶盖 + 5 个子模块。
  * 静态视觉层全部是 Kit 生成的 PNG（`entry/src/main/resources/rawfile/ui-parts/topcover-*.png`，
  * 见 docs/evidence/audit/topcover-assets-REPORT.md），动态层（计数器滚动、拨片滑动、滚花轮滚动）
  * 由代码驱动。
@@ -25,7 +25,7 @@
  *  - 滚花轮是**整功能行画布**（手机 2448×452、平板 3200×318），轮在画布左端 0.75%W、
  *    宽 4.5%W；挂在功能行槽位左侧 6%W 轮位。
  *
- * 坐标系：全部用槽位局部 vp（左上为原点），由 Index 传 machineW × basketH。
+ * 坐标系：全部用槽位局部 vp（左上为原点），由 Index 传 machineW × topCoverH。
  */
 import { EllipseShape } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -183,7 +183,7 @@ export struct TopCover26 {
   @Prop machine: MachineKind = MachineKind.UPRIGHT_1920S;
   /** 槽位宽＝machineW。 */
   @Prop widthVp: number = 362.7;
-  /** 槽位高＝basketH（StageLayout 派生）。 */
+  /** 槽位高＝topCoverH（StageLayout 派生）。 */
   @Prop heightVp: number = 120.5;
   @Prop sx: number = 1;
   @Prop sy: number = 1;

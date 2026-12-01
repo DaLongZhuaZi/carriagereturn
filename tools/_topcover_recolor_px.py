@@ -1,6 +1,6 @@
 """顶盖按机型换色批：双机五机型像素验收。
 
-读 docs/shots/4340-4351 与 state JSON，按 p26_basket 槽位分数取样：
+读 docs/shots/4340-4351 与 state JSON，按 p26_top_cover 槽位分数取样：
   拨片框、拨片滑块、计数器框、计数器窗、铭牌底、滚花轮。
 每项与同机型已装 PNG 的同分数点位比对（max 通道差 ≤ 22 判 PASS），
 并检查五机型之间的硬件色差（frame/wheel 至少两项 > 15 才算“确实换色”）。
@@ -109,7 +109,7 @@ def main():
         fails = 0
         for st in states:
             m = st['machine']
-            b = tuple(st['basket'])
+            b = tuple(st['topcover'])
             im = Image.open(shot_path(st)).convert('RGB')
             got = {}
             got['dial_frame'] = med_img(im, region(b, 0.0815, 0.26, 0.0885, 0.44))
@@ -157,7 +157,7 @@ def main():
         cur = states[0]['shot']
         a = np.array(Image.open(os.path.join(SHOTS, old)).convert('RGB')).astype(float)
         c = np.array(Image.open(cur).convert('RGB')).astype(float)
-        b = tuple(states[0]['basket'])
+        b = tuple(states[0]['topcover'])
         y0, y1 = int(b[1]), int(b[1] + 0.13 * (b[3] - b[1]))
         d = np.abs(a[y0:y1, :, :] - c[y0:y1, :, :]).max(axis=2)
         mx = int(d.max())
@@ -172,7 +172,7 @@ def main():
             (old, mx, mean, pct, 'PASS' if ok else 'FAIL'))
         # ② 2020s 计数器下方为平整面板（无暗盘）
         st20 = [s for s in states if s['machine'] == '2020s'][0]
-        b = tuple(st20['basket'])
+        b = tuple(st20['topcover'])
         im20 = Image.open(shot_path(st20)).convert('RGB')
         got_panel = med_img(im20, region(b, 0.78, 0.42, 0.91, 0.55))
         exp_panel = asset_med('2020s', dev, 'panel', 0.78, 0.42, 0.91, 0.55)

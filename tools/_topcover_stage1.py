@@ -218,7 +218,7 @@ def fresh(wait=9.0):
 
 def state():
     wins = dump_all()
-    for i in ('p26_stage', 'p26_basket', 'p26_function_caps', 'p26_knurl_wheel', 'p25_key_grid'):
+    for i in ('p26_stage', 'p26_top_cover', 'p26_function_caps', 'p26_knurl_wheel', 'p25_key_grid'):
         print('[id]', i, by_id(i, wins))
     for t in ('拉链灯开关', 'REGEN', '0000'):
         print('[text]', t, by_text(t, wins))

@@ -3,7 +3,7 @@
  *
  * 唯一全局规则：舞台定宽、高度全屏。
  *   stageWidth = min(屏宽, 屏高 × 390/844)，舞台高 = 屏高，舞台水平居中，两侧是同一深底背景。
- * 顶栏 / 纸面区 / 字车条 / 字体条 / 键区 / 功能行 / 字杆层 全部放进舞台容器，宽一律 = stageWidth。
+ * 顶栏 / 纸面区 / 字车条 / 字体条 / 键区 / 功能行 / 顶盖层 全部放进舞台容器，宽一律 = stageWidth。
  *
  * 只允许两类数值（§2.5）：① 与图片无关的绝对 vp（56 / 38 / 52 / 字号 17 / 行高 28、30 / 边距 28、24、20）；
  * ② 由图片宽高比派生的高度（键区 = stageWidth ÷ 2.101，字车条 = stageWidth ÷ 7.14）。不设 uiScale。
@@ -82,8 +82,8 @@ import { PaperStage, PAPER_INITIAL_HEIGHT_VP } from '../components/PaperStage';
 import { PaperPanel } from '../components/PaperPanel';
 // 第 25 批（批 2／§3.2 #3）：落字导件（矢量例外：1vp 虚线＋倒三角）
 import { StrikeGuide } from '../components/StrikeGuide';
-// 第 27 批（批 4／R-m24）：标准件变体（10 件 × 4 机型 = 40 键）
-import { bodyColorOfVariant, bodySlugOfVariant, PART_VARIANTS } from '../model/PartVariants';
+// 第 27 批（批 4／R-m24）：标准件变体（8 件 × 5 机型）
+import { bodyColorOfVariant } from '../model/PartVariants';
 // 第 28 批（24 号稿 §2.1）：三档 token 与贴片
 import { shiftHexColor, tierTileRawfile, tierToken } from '../model/MachineCatalog';
 import { KeyWell } from '../components/KeyWell';
@@ -139,8 +139,6 @@ const PANEL_MARGIN_VP: number = 16;
 // 第 25 批（23 号稿 §3.2.1 五区分配）：批 2 实测登记（ADA-AL00U 362.7×822.5vp）
 /** 横尺高（§2.5 第 1 条：8vp）。 */
 const H_RULER_VP: number = 8;
-/** 字篮区高（§3.2.1 ④ h≈w×0.5；w＝stageW×0.8＝290.2 → 取 130，实测登记）。 */
-const H_BASKET_VP: number = 130;
 /** 功能行高（§D22：40vp；第 25 批按设计值，旧 52vp 常量留给旧页）。 */
 const H_FUNC_ROW_V2_VP: number = 40;
 /** 第 27 批（Q11a）：候选栏在键盘网格上方 44vp 常驻占位（中文模式显示候选、英文留空）。 */
@@ -189,8 +187,6 @@ struct Index {
   @State joltYVp: number = 0;
   /** 落字计数：驱动 PhotoKeybed 清高亮。 */
   @State commitSeq: number = 0;
-  /** 旋钮累计转角（度，走纸期间线性增加，不回零）。 */
-  @State knobAngle: number = 0;
   /** 总成 Stack 实测高度 Ht（vp）：不用 paperHeightVp 冒充。 */
   @State assemblyHeightVp: number = 0;
   /** 模型 B：纸顶 / 落字行 / 字车条 三处 y（相对总成 Stack 顶，vp）。 */
@@ -231,11 +227,9 @@ struct Index {
   // 的 paperGrowVp 决定；旧容器值只在 parts 日志里按 paperTop 派生。
   /**
    * 第 26 批（批 3／§4.3）：帧时钟驱动的 ArkUI 字段（Canvas 退役后唯一的动画事实源）。
-   * paperOffsetVp＝K×O（纸面板左移）；guideXVp＝落字导件 x；
-   * strikePhase＝打击相位 0..1（字杆/色带）。旋钮改读累积 knobAngle（第 31 批）。
+   * paperOffsetVp＝K×O（纸面板左移）；guideXVp＝落字导件 x。
    */
   @State paperOffsetVp: number = 0;
-  @State strikePhase: number = 0;
   /** 第 27 批：变体变更计数（换装页改一件 → 重建该件，其余不动）。 */
   @State partsRev: number = 0;
   /** 帧时钟本体（Animator，duration 1,000,000ms 线性、iterations −1）。 */
@@ -389,12 +383,11 @@ struct Index {
   private travelPerChar: number = 1.5;
   /** 最大行程（vp）。 */
   private maxTravelVp: number = 64;
-  @State strikeTick: number = 0;
   @State @Watch('onLangZhChanged') langZh: boolean = false;
   /** 中文预编辑串（只显示，不进模型）。 */
   @State cnPreview: string = '';
   /** 中文整词拆单字的 FIFO 队列与出队定时器。 */
-  /** 字杆层是否可见（当前 Index 里该层被 `if (false && …)` 隐藏，拼装期；加回时置 true） */
+  /** 拨杆层是否可见（当前 Index 里该层被 `if (false && …)` 隐藏，拼装期；加回时置 true） */
   private leverEnabled: boolean = true;
   /** 非 1920s 机的落字起搏器（§14.3 第 2 条） */
   private pacerTimer: number = -1;
@@ -806,7 +799,7 @@ struct Index {
 
   /**
    * 中文通道：整词拆单字，**逐字进同一条落字队列**（§14.3 第 1 条）。
-   * 不许再另起定时器直落 commitChar——那会绕过字杆与音效、且每字一个 30ms 字车动画互相打断。
+   * 不许再另起定时器直落 commitChar——那会绕过落字链与音效、且每字一个 30ms 字车动画互相打断。
    */
   private enqueueChinese(text: string): void {
     for (let i = 0; i < text.length; i++) {
@@ -1201,7 +1194,7 @@ struct Index {
   private logRects(): void {
     try {
       const cu = this.getUIContext().getComponentUtils();
-      const ids: string[] = ['p26_lid', 'p26_top_deck', 'p35_carriage', 'p35_paper', 'p26_basket', 'p33_key_well', 'p25_key_grid'];
+      const ids: string[] = ['p26_lid', 'p26_top_deck', 'p35_carriage', 'p35_paper', 'p26_top_cover', 'p33_key_well', 'p25_key_grid'];
       for (let i = 0; i < ids.length; i++) {
         const r = cu.getRectangleById(ids[i]);
         hilog.info(DOMAIN, TAG, 'rect %{public}s x=%{public}s y=%{public}s w=%{public}s h=%{public}s',
@@ -1834,7 +1827,6 @@ struct Index {
   private hPaperZoneVp(): number { return this.t26y(306.4); }
   private paperZoneBottomVp(): number { return this.t26y(362.4); }
   private rulerTopVp(): number { return this.t26y(356); }
-  private basketTopVp(): number { return this.t26y(376); }
   private funcRowTopVp(): number { return this.t26y(514); }
   private fontBarTopVp(): number { return this.t26y(550); }
   private candBarTopVp(): number { return this.t26y(578); }
@@ -1867,8 +1859,6 @@ struct Index {
     return 31 * this.yk() + this.paperTitleExtraVp() + this.docModel.getCursor().line * this.lineHeightVp - this.paperScroll26();
   }
 
-  /** 旋钮直径：46.5vp live（§6.2，沿用现行值）。 */
-  private knobDVp26(): number { return 46.5 * this.xk(); }
   /** 拨杆几何（旧接口保留给引导锚点）。 */
   private leverWidthVp(): number { return 10; }
   private leverMarginVp(): number { return 8; }
@@ -1878,12 +1868,6 @@ struct Index {
   /** 机身材质贴片（§2.5 第 5 条：机身面板；批 2 起取代 KeyGrid 过渡底板）。 */
   // 第 33 批（批 29 并入项）：bodyPanelRawfile 已删——旧 grain 图 4 张同日删除，机身底改 tierTile。
 
-
-  /** 第 27 批：旋钮面变体（metal-knurl★／matte-black，通用图）。 */
-  private knobRawfile(): string {
-    const v: string = CustomizeStore.partVariant('knob', this.machineKind as string);
-    return v === 'matte-black' ? 'ui-parts/knob-matteblack.png' : 'ui-parts/knob-metal.png';
-  }
 
   /** 第 27 批：键盘帽形变体（rounded-rect★／round）。 */
   private capShape(): string {
@@ -2036,7 +2020,7 @@ struct Index {
     const kbVp: number = this.getUIContext().px2vp(hPx);
     const kbTop: number = this.canvasHeightVp() - kbVp;
     const lay: StageLayout = this.stageLayout26();
-    const candBottom: number = lay.topBarH + lay.paperH + lay.basketH + lay.funcRowH + lay.fontBarH + lay.candBarH;
+    const candBottom: number = lay.topBarH + lay.paperH + lay.topCoverH + lay.funcRowH + lay.fontBarH + lay.candBarH;
     const need: number = candBottom + 6 - kbTop;
     this.kbShift = need > 0 ? need : 0;
     hilog.info(DOMAIN, TAG, 'kb height=%{public}s top=%{public}s candBottom=%{public}s shift=%{public}s',
@@ -2298,7 +2282,6 @@ struct Index {
         this.joltYVp = 0;
       });
     }
-    // 第 31 批：旋钮累积已提前到 t=150（advancePaperOneLine），此处不再累加
     void start;
   }
 
@@ -2834,13 +2817,12 @@ struct Index {
     hilog.info(DOMAIN, TAG, 'leverH actual=%{public}s pivotY=%{public}s topY=%{public}s paperTop=%{public}s',
       leverHActual.toFixed(1), leverPivotY.toFixed(1), (leverPivotY - leverHActual).toFixed(1), this.paperTopVp.toFixed(1));
     hilog.info(DOMAIN, TAG,
-      'parts stageW=%{public}s geoW=%{public}s fs=%{public}s lh=%{public}s Pw=%{public}s H=%{public}s carrTop=%{public}s paperTop=%{public}s paperBox=%{public}s Hc=%{public}s Hg=%{public}s knobD=%{public}s leverH=%{public}s typebarH=%{public}s keybedH=%{public}s',
+      'parts stageW=%{public}s geoW=%{public}s fs=%{public}s lh=%{public}s Pw=%{public}s H=%{public}s carrTop=%{public}s paperTop=%{public}s paperBox=%{public}s Hc=%{public}s Hg=%{public}s leverH=%{public}s keybedH=%{public}s',
       this.stageWidth.toFixed(1), this.geoWidthVp().toFixed(1),
       this.fontSizeVp.toFixed(2), this.lineHeightVp.toFixed(1), this.paperWidthVp.toFixed(1), H.toFixed(1),
       this.carriageTopVp.toFixed(1), this.paperTopVp.toFixed(1),
       (this.carriageTopVp - this.paperTopVp + 2).toFixed(1),
       this.carriageHeight.toFixed(1), (this.carriageHeight * 1.5).toFixed(1),
-      (this.carriageHeight * 0.92).toFixed(1), (this.carriageHeight * 2.5).toFixed(1),
       (this.carriageHeight * 2.5).toFixed(1), this.carriageHeight.toFixed(1));
     hilog.info(DOMAIN, TAG,
       'modelB rows=%{public}s top=%{public}s strike=%{public}s carr=%{public}s pw=%{public}s H=%{public}s inset=%{public}s stackTop=%{public}s',
@@ -2920,17 +2902,22 @@ struct Index {
   }
 
   // ---- 字车总成 v8/v9 拼装几何（相对金属件顶）----
-  private knobD(): number {
+  /**
+   * 底座两端余量（vp）：每端 0.92×Hc。
+   * 2026-12-01 清理批：该余量原由两侧已删除的占位件（直径 0.92×Hc）决定；删除后按**等价几何**保留，
+   * 底座宽／左缘／沟槽／铭牌／支架／拨杆位置与清理前逐像素相同（纸区宽度不变）。
+   */
+  private baseEndVp(): number {
     return this.carriageHeight * 0.92;
   }
 
   private baseW(): number {
-    return this.paperWidthVp + 2 * this.knobD();
+    return this.paperWidthVp + 2 * this.baseEndVp();
   }
 
   /** 机身固定件左缘（不含 O）：底座/沟槽/铭牌/支架/拨杆都用它，不跟字车走。 */
   private baseLeftRel(): number {
-    return (this.stageWidth - this.paperWidthVp) / 2 - this.knobD();
+    return (this.stageWidth - this.paperWidthVp) / 2 - this.baseEndVp();
   }
 
   private paperLeftFixed(): number {
@@ -3731,8 +3718,8 @@ struct Index {
   private queueChar(ch: string): void {
     const wasEmpty: boolean = this.pendingChars.length === 0;
     this.pendingChars.push(ch);
-    // 第 26 批（批 3）：唯一打击泵＝Index 帧时钟（85ms；字杆/色带由 strikePhase 驱动）。
-    // 旧三路（Canvas tick／1920s 字杆 onArrive／120ms 起搏器）随 Canvas 退役删除。
+    // 第 26 批（批 3）：唯一打击泵＝Index 帧时钟（85ms，到点落字）。
+    // 旧三路（Canvas tick／旧机件 onArrive／120ms 起搏器）随 Canvas 退役删除。
     if (wasEmpty) {
       this.armStrike();
     }
@@ -3768,14 +3755,10 @@ struct Index {
       const t: number = v - this.strikeAtMs + this.strikeDurMs;
       if (t >= this.strikeDurMs) {
         this.strikeAtMs = -1;
-        this.strikePhase = 0;
         this.onStrikeArrive();
         if (this.pendingChars.length > 0) {
           this.armStrike();
         }
-      } else {
-        // 三角相位：去程 45ms 上升、回落 40ms
-        this.strikePhase = t < 45 ? t / 45.0 : (85.0 - t) / 40.0;
       }
     }
     // ② 模式过渡 200ms（§4.2／D20）
@@ -3802,31 +3785,13 @@ struct Index {
     }
   }
 
-  /** 第 31 批（Q15a）：旋钮点按进纸一行——只动纸与筒面，不动字车、不复位导件、不发叮声。 */
+  /** 进纸一行——只动纸与筒面，不动字车、不复位导件、不发叮声。 */
   private advancePaperOneLine(): void {
     // 批 42（增补-8 §3）：与字车回位同步、同曲线、同时长（250ms FastOutSlowIn）
     this.getUIContext().animateTo({ duration: 250, curve: Curve.FastOutSlowIn }, () => {
       this.animatePaperHeight('newline');
       this.texOffsetVp = this.texOffsetVp - this.lineHeightVp;
-      this.knobAngle = this.knobAngle + this.perLineDeg();
     });
-  }
-
-  /** 一行行高对应的滚筒／旋钮转角（度）：lineHeight ÷ 滚筒周长 × 360。 */
-  private perLineDeg(): number {
-    return this.lineHeightVp / (Math.PI * this.carriageHeight) * 360;
-  }
-
-  /** 第 31 批（Q15a）：点按进纸；newlineBusy 忙时忽略本次点按（不排队、不震动）。 */
-  private onKnobAdvance(): void {
-    if (this.newlineBusy) {
-      hilog.info(DOMAIN, TAG, 'knob advance ignored: newline busy');
-      return;
-    }
-    this.audioService.vibrate();
-    this.advancePaperOneLine();
-    hilog.info(DOMAIN, TAG, 'knob advance line paperTop=%{public}s knob=%{public}s',
-      this.paperTopVp.toFixed(1), this.knobAngle.toFixed(1));
   }
 
   /** 武装一击：85ms 后由帧时钟触发 landHead；队列内连续击打串行。 */
@@ -3836,7 +3801,6 @@ struct Index {
     }
     this.ensureFrameClock();
     this.strikeAtMs = this.frameNowMs + this.strikeDurMs;
-    this.strikePhase = 0.01;
     hilog.info(DOMAIN, TAG, 'strike start t=%{public}s target=%{public}s dur=85',
       Date.now().toString(), (this.stageWidth * 0.5).toFixed(2));
   }
@@ -3879,7 +3843,7 @@ struct Index {
         return;
       }
       this.droppedTicks += 1;
-      hilog.error(DOMAIN, TAG, 'typebar fallback head=%{public}s since=%{public}s',
+      hilog.error(DOMAIN, TAG, 'strike fallback head=%{public}s since=%{public}s',
         this.pendingChars[0], since.toString());
       this.landHead();
       if (this.pendingChars.length > 0) {
@@ -3896,7 +3860,7 @@ struct Index {
       return;
     }
     if (this.canvasDebugOpen) {
-      // 2B-6 调试时钟：跳过音频启动开销，先验字杆/落字时序
+      // 2B-6 调试时钟：跳过音频启动开销，先验落字时序
     } else if (head === ' ') {
       this.audioService.playSpace();
     } else {
@@ -3919,7 +3883,7 @@ struct Index {
     }
     this.arriveCount += 1;
     this.flushPending();
-    // 队列还有字：续踢下一击（字杆串行，每字一摆）
+    // 队列还有字：续踢下一击（落字串行，每字一拍）
     if (this.pendingChars.length > 0) {
       this.armStrike();
     }
@@ -3940,7 +3904,7 @@ struct Index {
   }
 
   private onStrikeArrive(): void {
-    // 字杆到位：音＋落字同帧（音由 landHead 按落地字决定：空格 playSpace，其余主键音）
+    // 落字到位：音＋落字同帧（音由 landHead 按落地字决定：空格 playSpace，其余主键音）
     // 计数与间距统一由 landHead 统计（这里不再重复计，避免 arriveCount 双计）
     this.landHead();
     if (this.arriveCount <= 10 || this.arriveCount % 10 === 0) {
@@ -4239,7 +4203,7 @@ struct Index {
       this.backBusy = false;
       // §18 第 1 件：退行与纸移动同拍（250ms），拱 200ms 平滑滑到新目标
       this.animateGuide();
-      // §14.3 第 4 条：排队字逐字回落字队列（走字杆／起搏），不许循环直落
+      // §14.3 第 4 条：排队字逐字回落字队列（走落字链／起搏），不许循环直落
       // §18 第 4 件：放行前先确认忙窗已清
       if (!this.backBusy) {
         const q: string[] = this.queuedChars.slice(0);
@@ -4315,7 +4279,6 @@ struct Index {
     this.getUIContext().animateTo({ duration: 300, curve: Curve.EaseIn }, () => {
       this.paperFlyVp = outFly;
       this.paperContentOpacity = 0;
-      this.knobAngle = this.knobAngle + 180;
       // 半圈对应的筒面长度 = π×Hc/2，纹理纵向滚同样长度
       this.texOffsetVp = this.texOffsetVp - Math.PI * this.carriageHeight / 2;
     });
@@ -4364,14 +4327,12 @@ struct Index {
         this.recalcPaperHeight('paper2');
         this.paperFlyVp = 0;
         this.paperContentOpacity = 1;
-        this.knobAngle = this.knobAngle + 180;
         this.texOffsetVp = this.texOffsetVp - Math.PI * this.carriageHeight / 2;
       });
       hilog.info(DOMAIN, TAG, 'paperChange step2 fly=%{public}s opacity=%{public}s',
         this.paperFlyVp.toFixed(1), this.paperContentOpacity.toFixed(2));
-      hilog.info(DOMAIN, TAG, 'paperChange done at 600ms knob=%{public}s top=%{public}s',
-        this.knobAngle.toFixed(1), this.paperTopVp.toFixed(1));
-      this.pcTrace('step2-begin', pcT0, 'knob=' + this.knobAngle.toFixed(1));
+      hilog.info(DOMAIN, TAG, 'paperChange done at 600ms top=%{public}s', this.paperTopVp.toFixed(1));
+      this.pcTrace('step2-begin', pcT0, 'top=' + this.paperTopVp.toFixed(1));
       setTimeout(() => {
         this.paperChanging = false;
         this.pcTrace('end', pcT0, 'total=' + (Date.now() - pcT0).toString());
@@ -4445,15 +4406,15 @@ struct Index {
     for (let k = 0; k < marks.length; k++) {
       const ms: number = marks[k];
       setTimeout(() => {
-        hilog.info(DOMAIN, TAG, 'choreoTrace t=%{public}s offset=%{public}s paperTop=%{public}s knob=%{public}s',
-          ms.toString(), this.carriageOffsetVp.toFixed(2), this.paperTopVp.toFixed(1), this.knobAngle.toFixed(1));
+        hilog.info(DOMAIN, TAG, 'choreoTrace t=%{public}s offset=%{public}s paperTop=%{public}s',
+          ms.toString(), this.carriageOffsetVp.toFixed(2), this.paperTopVp.toFixed(1));
       }, ms);
     }
     const t0: number = 0;   // 批 42：与纸上滑同时起（原 450 为顺序编排）
     setTimeout(() => {
       if (this.canvasEnabled) {
         // 第 17 批批 1：Canvas 路径——O 回位由帧时钟在 t0+450ms 起 250ms 插值（jolt 2vp 同起点），
-        // 逻辑值在这里直接落到目标（与 animateTo「同步赋终值」同口径）；旋钮角照旧走 ArkUI 值。
+        // 逻辑值在这里直接落到目标（与 animateTo「同步赋终值」同口径）；筒面纹理偏移照旧走 ArkUI 值。
         this.carriageOffsetVp = (this.newlineCarriageTargetO < -0.001 || this.newlineMoveDown)
           ? this.newlineCarriageTargetO : 0;
         if (this.newlineCarriageTargetO >= -0.001 && !this.newlineMoveDown) {
@@ -5017,7 +4978,6 @@ struct Index {
       paperFlyVp: this.paperFlyVp,
       onPaperPanStart: (): void => { this.onPaperPanStart(); },
       onPaperPanUpdate: (dy: number): void => { this.onPaperPanUpdate(dy); },
-      strikePhase: this.strikePhase,
       // 墨色系统批：纸面按行带色——rows 每行含该行落字时的 ribbon，PaperPanel26 逐行 findRibbon 取色；
       // 不再传单色 textColor（换色带只影响后续落字，已有行不变）。
       rows: this.rows,
@@ -5050,23 +5010,23 @@ struct Index {
   }
 
   /**
-   * basketZone 槽位：TopCover26（2026-11-30 顶盖重构；优化批接三件；去 V 叉批删叉）。
-   * 槽位宽＝machineW、高＝basketH（StageLayout 同源）。
-   * dump id 沿用 `p26_basket`（Stage26 槽位名未变，既有取证脚本口径不变）。
+   * topCoverZone 槽位：TopCover26（2026-11-30 顶盖重构；优化批接三件；去 V 叉批删叉）。
+   * 槽位宽＝machineW、高＝topCoverH（StageLayout 同源）。
+   * 2026-12-01 清理批：槽位名与 dump id 同步改名，旧名不再出现；取证脚本已同步。
    */
   @Builder
-  stageBasket() {
+  stageTopCover() {
     TopCover26({
       machine: this.machineKind,
       widthVp: this.machineWidth26(),
-      heightVp: this.stageLayout26().basketH,
+      heightVp: this.stageLayout26().topCoverH,
       sx: this.xk(), sy: this.yk(),
       ribbonIndex: this.topCoverRibbonIndex(),
       counterValue: this.topCoverCounterValue(),
       onRibbonChange: (index: number): void => { this.onTopCoverRibbon(index); },
       onCounterModeTap: (): void => { this.onTopCoverCounterModeTap(); },
     })
-      .id('p26_basket')
+      .id('p26_top_cover')
   }
 
   /**
@@ -5514,12 +5474,12 @@ struct Index {
       // 第 16 批 2A：Canvas 静态主屏调试页（临时；2B 切主屏后删除）
 
       // ---- 第 25 批（23 号稿批 2）：五区 UI 件按设计序挂在 Canvas 之上（与 Canvas 兄弟级）----
-      // 设计序：顶栏 → 纸区（纸面板＋横尺＋落字导件＋拨杆＋旋钮）→ 字篮区 → 功能行 → 字体条 → 键盘区。
-      // z 序按 §3.1：机身面板 0 → 色带条/纸面板 1 → 横尺 2 → 落字导件 3 → 字篮 4 → 功能行 5 →
-      // 键盘网格 6 → 拨杆/旋钮 7 。批 3 删 Canvas 挂载时这些件原地留下、不再重挂。
+      // 设计序：顶栏 → 纸区（纸面板＋横尺＋落字导件＋拨杆）→ 顶盖区 → 功能行 → 字体条 → 键盘区。
+      // z 序按 §3.1：机身面板 0 → 色带条/纸面板 1 → 横尺 2 → 落字导件 3 → 顶盖 4 → 功能行 5 →
+      // 键盘网格 6 → 拨杆 7 。批 3 删 Canvas 挂载时这些件原地留下、不再重挂。
       if (this.navStack[this.navStack.length - 1] === 'typewriter') {
         // ===== 26 号稿（打字页面推倒重来）：整屏一台打字机，五区绝对定位（§6 y-map）=====
-        // 层序：盖子 → 顶区 → 滚筒 → 纸 → 卷曲 → 字车正面 → 字篮 → 功能行／字体牌／候选条 → 黑井 → 键帽
+        // 层序：盖子 → 顶区 → 滚筒 → 纸 → 卷曲 → 字车正面 → 顶盖 → 功能行／字体牌／候选条 → 黑井 → 键帽
         Lid26({
           machine: this.machineKind,
           widthVp: this.canvasWidthVp(),
@@ -5546,7 +5506,7 @@ struct Index {
 
 
         // 批 64（T2 第一步）：舞台容器 Stage26 就位。顶栏进 topBarZone 槽位（Stage26 内作为覆盖层绘制，
-        // 保持「顶栏压纸面/出纸槽」的现行 z 序）；其余七槽先留空——纸区/字篮井/功能行/字体条/候选栏/键盘井/底缘
+        // 保持「顶栏压纸面/出纸槽」的现行 z 序）；其余七槽先留空——纸区/顶盖槽/功能行/字体条/候选栏/键盘井/底缘
         // 仍按旧绝对定位挂在 Stack 上，随后逐个搬进槽位。
         // availH 取 winHeightVp：与设计稿 §3.2 验收数字（418.7/207.8/259.8）同口径（§5.1 正文写的 availH=1006.3
         // 会算成 392.1/187.7/234.9），差异已在自检记账，未擅改。
@@ -5560,7 +5520,7 @@ struct Index {
           // 不做全屏覆盖层（全屏层会吞掉纸面拖动/键盘原始触摸，已实测）。
           chainZone: (): void => { this.stageChain() },
           paperZone: (): void => { this.stagePaper() },
-          basketZone: (): void => { this.stageBasket() },
+          topCoverZone: (): void => { this.stageTopCover() },
           funcRowZone: (): void => { this.stageFuncRow() },
           fontBarZone: (): void => { this.stageFontBar() },
           candBarZone: (): void => { this.stageCandBar() },
@@ -5589,7 +5549,7 @@ struct Index {
             .hitTestBehavior(HitTestMode.None)
         }
 
-        // 批 64（T2）：字篮井已搬进 Stage26 的 basketZone 槽位（见 @Builder stageBasket）
+        // 批 64（T2）：顶盖已搬进 Stage26 的 topCoverZone 槽位（见 @Builder stageTopCover）
 
         // 批 64（T2）：功能行六键已搬进 Stage26 的 funcRowZone 槽位（见 @Builder stageFuncRow）
 

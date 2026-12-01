@@ -2,7 +2,7 @@
  * 回车 · 机器 / 纸张 / 色带 / 字体 目录（界面重设计稿 §2.1 §2.3 §8.1 定稿）
  *
  * 所有 rawfile 路径与展示参数集中在此，组件不写死路径。
- * 素材节：machine/ 键带与服务端母版、keymap/ 键位坐标、carriage/ 字车条、typebar/ 动画层。
+ * 素材节：machine/ 键带与服务端母版、keymap/ 键位坐标、carriage/ 字车条。
  * 资源文件名去品牌化：品牌名只留在 SOURCE.txt，不进资源路径或界面文案。
  *
  * ⚠️ $rawfile() 只接受编译期字符串常量，故本文件只提供「路径常量 + 按枚举分支」，
@@ -37,7 +37,6 @@ export interface MachineSpec {
   bracketPivotY: number;
   rollerWidthRatio: number;
   baseRailAspect: number;
-  basketAspect: number;
   bailRollerLX: number;
   bailRollerRX: number;
   bailRollerY: number;
@@ -192,7 +191,6 @@ export const MACHINES: MachineSpec[] = [
     bracketPivotY: 0.293,
     rollerWidthRatio: 0.9528,
     baseRailAspect: 7.56,
-    basketAspect: 4.7,
     bailRollerLX: 0.28,
     bailRollerRX: 0.724,
     bailRollerY: 0.747,
@@ -219,7 +217,6 @@ export const MACHINES: MachineSpec[] = [
     bracketPivotY: 0.199,
     rollerWidthRatio: 0.9528,
     baseRailAspect: 2.95,
-    basketAspect: 3.1,
     bailRollerLX: 0.027,
     bailRollerRX: 0.974,
     bailRollerY: 0.5,
@@ -245,7 +242,6 @@ export const MACHINES: MachineSpec[] = [
     bracketPivotY: 0.427,
     rollerWidthRatio: 0.9528,
     baseRailAspect: 14.54,
-    basketAspect: 4.70,
     bailRollerLX: 0.058,
     bailRollerRX: 0.954,
     bailRollerY: 0.475,
@@ -271,7 +267,6 @@ export const MACHINES: MachineSpec[] = [
     bracketPivotY: 0.358,
     rollerWidthRatio: 0.9528,
     baseRailAspect: 8.66,
-    basketAspect: 2.94,
     bailRollerLX: 0.054,
     bailRollerRX: 0.966,
     bailRollerY: 0.500,
@@ -297,7 +292,6 @@ export const MACHINES: MachineSpec[] = [
     bracketPivotY: 0.293,
     rollerWidthRatio: 0.9528,
     baseRailAspect: 7.56,
-    basketAspect: 4.7,
     bailRollerLX: 0.28,
     bailRollerRX: 0.724,
     bailRollerY: 0.747,

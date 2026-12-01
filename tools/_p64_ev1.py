@@ -25,7 +25,7 @@ if __name__ == '__main__':
     D.goto_typing()
     time.sleep(1.2)
     wins = D.dump_all()
-    for i in ['p26_stage', 'p26_top_zone', 'p35_carriage', 'p26_basket', 'p26_function_caps',
+    for i in ['p26_stage', 'p26_top_zone', 'p35_carriage', 'p26_top_cover', 'p26_function_caps',
               'p26_font_plate', 'p26_cand_strip', 'p33_key_well', 'p25_key_grid']:
         print('Z', i, D.by_id(i, wins))
     D.shot('2280_p64_batch_full')

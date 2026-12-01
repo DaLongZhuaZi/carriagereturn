@@ -73,7 +73,7 @@ def analyze(dev, state):
     for key in ('empty', 'lines10'):
         path = os.path.join(SHOTS, cfg[key])
         im = load(path)
-        x0, y0, x1, y1 = state[key]['p26_basket']
+        x0, y0, x1, y1 = state[key]['p26_top_cover']
         W = x1 - x0
         H = y1 - y0
         dens = W / mw  # px per vp
@@ -203,7 +203,7 @@ def analyze(dev, state):
     # 9) 顶盖区空纸 vs 10 行纸：不随纸内容动（排除右侧计数器）
     a = load(os.path.join(SHOTS, cfg['empty']))
     c = load(os.path.join(SHOTS, cfg['lines10']))
-    x0, y0, x1, y1 = state['empty']['p26_basket']
+    x0, y0, x1, y1 = state['empty']['p26_top_cover']
     cut = int(x0 + 0.75 * (x1 - x0))  # 计数器 x76% 起
     md = int(np.abs(a[y0:y1, x0:cut].astype(np.int16) - c[y0:y1, x0:cut].astype(np.int16)).max())
     check('%s cover(no counter) empty vs 10lines' % dev, md <= 10,

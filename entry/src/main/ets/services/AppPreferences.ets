@@ -56,7 +56,6 @@ export class PrefKeys {
   static readonly CUSTOM_FONT_IMPORTED: string = 'custom.font.imported';
   /** 第 2 批 F3：纸张预设 JSON（`{名称: 预设}`）。 */
   static readonly CUSTOM_PAPER_PRESETS: string = 'custom.paper.presets';
-  /** 第 5 批 F13：旋钮视觉开关（默认 off；基线重拍批准后第 8 轮移除）。 */
   /** 第 2 批 F15：候选栏选项。 */
   static readonly CUSTOM_CANDIDATE_COUNT: string = 'custom.candidate.count';
   static readonly CUSTOM_CANDIDATE_SIZE: string = 'custom.candidate.size';
@@ -172,7 +171,7 @@ export class PrefRegistry {
       { key: PrefKeys.ACHIEVE_MIGRATED, type: 'boolean', defaultValue: 'false', owner: 'F5', note: '上线首次全量评估/追认是否已跑过（只写一次；置位后不再弹汇总条）' },
       { key: PrefKeys.ACHIEVE_PREFIX, type: 'boolean', defaultValue: 'false', owner: 'F5', note: '成就达成状态（行为绑定口径：`achieve.<行为 id>`，例 `achieve.words_1000`；第 9 批起不再用机型 id）' },
       // 第 26 批（批 3）：Canvas 主屏开关随 CanvasTypewriter 退役删除（SWITCH_KEYS 4→3）
-      { key: PrefKeys.UI_PART_PREFIX + '<part>.<machine>', type: 'string', defaultValue: '', owner: 'P27', note: '标准件变体 40 键（10 件×4 机型；值域 PartVariants）', removeAfter: '—' },
+      { key: PrefKeys.UI_PART_PREFIX + '<part>.<machine>', type: 'string', defaultValue: '', owner: 'P27', note: '标准件变体 40 键（8 件×5 机型；值域 PartVariants）', removeAfter: '—' },
       { key: PrefKeys.ANIM_MODE_PREFIX, type: 'string', defaultValue: 'realistic', owner: 'B23', note: '每机动画模式：`anim.mode.<machine>` = realistic／simulated（19 号稿；缺省写实）' },
       { key: PrefKeys.TYPING_LAMP_ON, type: 'boolean', defaultValue: 'true', owner: 'PC-20261129', note: '拉链灯：打字页顶部灯光（true=暖光，false=冷暗；缺省开）' },
     ];
@@ -198,7 +197,7 @@ export class PrefRegistry {
     const prefixes: string[] = [
       PrefKeys.GUIDE_PREFIX, PrefKeys.CUSTOM_FONT_PREFIX, PrefKeys.CUSTOM_PAPER_PREFIX,
       PrefKeys.STATS_EVENT_PREFIX, PrefKeys.ACHIEVE_PREFIX, PrefKeys.ANIM_MODE_PREFIX,
-      // 第 27 批（批 4）：10 件 × 4 机型 = 40 键（值域在 PartVariants 登记）
+      // 第 27 批（批 4）：8 件 × 5 机型（值域在 PartVariants 登记；2026-12-01 清理批减两件）
       PrefKeys.UI_PART_PREFIX,
     ];
     for (let i = 0; i < prefixes.length; i++) {

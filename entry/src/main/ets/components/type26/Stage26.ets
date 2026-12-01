@@ -7,8 +7,8 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
  *  - 舞台宽 = 可用宽 availW（**不设上限**，776 已删）；舞台高 = 可用高 availH；在窗口内居中。
  *  - 机器宽 machineW = min(availW, availH × 362.7/822.5)（长宽比适配）；机器在舞台内居中，不拉伸。
  *  - 五区按纵向 Column 排：固定高区（TopBar 56／功能行 36／字体条 28／候选栏 44／机身底缘 27.6）
- *    ＋ 三个权重区（纸区 320／字篮井 138／键盘井 172.6）。
- *  - 超高设备的纸区上限：纸区 = min(权重分配值, 纸最大高 + 18vp)；超出部分按 138:172.6 分给字篮井与键盘井。
+ *    ＋ 三个权重区（纸区 320／顶盖槽 138／键盘井 172.6）。
+ *  - 超高设备的纸区上限：纸区 = min(权重分配值, 纸最大高 + 18vp)；超出部分按 138:172.6 分给顶盖槽与键盘井。
  *
  * 本文件只提供「舞台容器 + 区高算法 + 槽位」；各区的实际组件由 Index 通过 @BuilderParam 传入，
  * 以便把旧绝对定位组件逐个换进来（阶段 1 分批迁移），不在本文件里重写组件。
@@ -22,15 +22,15 @@ const CAND_BAR_H: number = 44;
 const BOTTOM_EDGE_H: number = 27.6;
 /** 基准键盘总高 = 5 行 × 34.5 + 4 纵缝 × 6.9 = 200.1vp（批 65：键盘井高由它 × kx 导出）。 */
 const KEYBOARD_BASE_H: number = 200.1;
-/** 纸区／字篮井在剩余高度里的权重（批 65：不再给键盘井分权重）。 */
+/** 纸区／顶盖槽在剩余高度里的权重（批 65：不再给键盘井分权重）。 */
 const W_PAPER_ONLY: number = 320;
-const W_BASKET_ONLY: number = 138;
-const W_REST_SUM: number = W_PAPER_ONLY + W_BASKET_ONLY;   // 458
+const W_TOPCOVER_ONLY: number = 138;
+const W_REST_SUM: number = W_PAPER_ONLY + W_TOPCOVER_ONLY;   // 458
 const FIXED_SUM: number = TOP_BAR_H + FUNC_ROW_H + FONT_BAR_H + CAND_BAR_H + BOTTOM_EDGE_H;   // 222.5（批66：功能行 36→67）
 const W_PAPER: number = 320;
-const W_BASKET: number = 138;
+const W_TOPCOVER: number = 138;
 const W_KEYS: number = 172.6;
-const W_SUM: number = W_PAPER + W_BASKET + W_KEYS;   // 630.6
+const W_SUM: number = W_PAPER + W_TOPCOVER + W_KEYS;   // 630.6
 /** 机器自然长宽比（宽:高）。 */
 const MACHINE_RATIO: number = 362.7 / 822.5;   // 0.441
 /** 纸最大高按纸宽缩放：306 × (Pw/220)，Pw = 机器宽 × 0.606。 */
@@ -46,7 +46,7 @@ export class StageLayout {
   machineLeft: number = 0;
   topBarH: number = TOP_BAR_H;
   paperH: number = 0;
-  basketH: number = 0;
+  topCoverH: number = 0;
   funcRowH: number = FUNC_ROW_H;
   fontBarH: number = FONT_BAR_H;
   candBarH: number = CAND_BAR_H;
@@ -56,7 +56,7 @@ export class StageLayout {
   paperW: number = 0;
   /** 纸最大高 = 306 × (Pw/220)。 */
   paperMaxH: number = 0;
-  /** 纸区是否被上限截断（true 时多出来的高度分给了字篮井与键盘井）。 */
+  /** 纸区是否被上限截断（true 时多出来的高度分给了顶盖槽与键盘井）。 */
   paperCapped: boolean = false;
 
   constructor(availW: number, availH: number) {
@@ -79,8 +79,8 @@ export class StageLayout {
     /**
      * 批 65（增补-30 任务 2）：键盘井高**由 kx 导出**，不再按权重分。
      * 井是装键盘的——键盘（键帽＋行距＋纵缝）整体是按 kx 等比缩放的，所以井高 = 200.1×kx。
-     * 纸区与字篮井分「剩余 − 井高」，仍按 28 号稿的 320:138。这是选项 B 的取舍：
-     * 键变大 ⇒ 纸区与字篮让出纵向空间（平板 纸区 ~449.7→359.5vp、字篮 ~194→155.1vp）。
+     * 纸区与顶盖槽分「剩余 − 井高」，仍按 28 号稿的 320:138。这是选项 B 的取舍：
+     * 键变大 ⇒ 纸区与顶盖槽让出纵向空间（平板 纸区 ~449.7→359.5vp、顶盖槽 ~194→155.1vp）。
      */
     const kx: number = this.machineW / 362.7;
     this.keyH = KEYBOARD_BASE_H * kx;
@@ -90,10 +90,10 @@ export class StageLayout {
     if (byWeight > cap) {
       this.paperCapped = true;
       this.paperH = cap;
-      this.basketH = rest - cap;
+      this.topCoverH = rest - cap;
     } else {
       this.paperH = byWeight;
-      this.basketH = rest * W_BASKET_ONLY / W_REST_SUM;
+      this.topCoverH = rest * W_TOPCOVER_ONLY / W_REST_SUM;
     }
   }
 
@@ -126,7 +126,7 @@ export class StageLayout {
   describe(): string {
     return 'stage=' + this.stageW.toFixed(1) + 'x' + this.stageH.toFixed(1)
       + ' machineW=' + this.machineW.toFixed(1) + ' left=' + this.machineLeft.toFixed(1)
-      + ' paperH=' + this.paperH.toFixed(1) + ' basketH=' + this.basketH.toFixed(1)
+      + ' paperH=' + this.paperH.toFixed(1) + ' topCoverH=' + this.topCoverH.toFixed(1)
       + ' keyH=' + this.keyH.toFixed(1) + ' fixed=' + FIXED_SUM.toFixed(1)
       + ' Pw=' + this.paperW.toFixed(1) + ' fs=' + this.fontSizeVp().toFixed(2)
       + ' cpl=' + this.charsPerLineEng().toString() + ' capped=' + (this.paperCapped ? '1' : '0');
@@ -155,7 +155,7 @@ export struct Stage26 {
   /** 2026-11-29 拉链灯批：拉链灯开关（压在顶栏之上；唯一可交互区域是球热区）。 */
   @BuilderParam chainZone: () => void = this.emptyZone;
   @BuilderParam paperZone: () => void = this.emptyZone;
-  @BuilderParam basketZone: () => void = this.emptyZone;
+  @BuilderParam topCoverZone: () => void = this.emptyZone;
   @BuilderParam funcRowZone: () => void = this.emptyZone;
   @BuilderParam fontBarZone: () => void = this.emptyZone;
   @BuilderParam candBarZone: () => void = this.emptyZone;
@@ -185,7 +185,7 @@ export struct Stage26 {
         Column() {
           Column().width('100%').height(this.layout.topBarH)
           Column() { this.paperZone() }.width('100%').height(this.layout.paperH)
-          Column() { this.basketZone() }.width('100%').height(this.layout.basketH)
+          Column() { this.topCoverZone() }.width('100%').height(this.layout.topCoverH)
           Column() { this.funcRowZone() }.width('100%').height(this.layout.funcRowH)
           Column() { this.fontBarZone() }.width('100%').height(this.layout.fontBarH)
           Column() { this.candBarZone() }.width('100%').height(this.layout.candBarH)

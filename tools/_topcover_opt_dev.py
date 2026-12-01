@@ -221,7 +221,7 @@ def fresh(wait=9.0):
 
 def state():
     wins = dump_all()
-    for i in ('p26_stage', 'p26_basket', 'p26_function_caps', 'p26_knurl_wheel', 'p25_key_grid'):
+    for i in ('p26_stage', 'p26_top_cover', 'p26_function_caps', 'p26_knurl_wheel', 'p25_key_grid'):
         print('[id]', i, by_id(i, wins))
     for t in ('拉链灯开关', 'REGEN', '0000'):
         print('[text]', t, by_text(t, wins))
@@ -231,15 +231,15 @@ def state():
     print(logs('odometer|cover counter|topcover counter', n=30))
 
 
-def basket():
-    b = by_id('p26_basket')
+def topcover():
+    b = by_id('p26_top_cover')
     if not b:
-        raise SystemExit('no p26_basket')
+        raise SystemExit('no p26_top_cover')
     return b[0]
 
 
 def local(fx, fy):
-    b = basket()
+    b = topcover()
     return b[0] + fx * (b[2] - b[0]), b[1] + fy * (b[3] - b[1])
 
 
@@ -269,7 +269,7 @@ def swipe_wheel(up=True, velocity=300):
 
 
 def swipe_dial(up=True, velocity=300):
-    b = basket()
+    b = topcover()
     x = b[0] + (0.08 + 0.025) * (b[2] - b[0])
     y0 = b[1] + 0.15 * (b[3] - b[1])
     y1 = b[1] + 0.50 * (b[3] - b[1])

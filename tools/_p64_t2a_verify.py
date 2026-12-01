@@ -16,7 +16,7 @@ if __name__ == '__main__':
     print('--- hilog(zone/stage26/parts) ---')
     print(D.logs('Stage26|stage26|parts stageW|layout dev'))
     wins = D.dump_all()
-    for i in ['p26_stage', 'p26_top_zone', 'p26_export_slot', 'p35_carriage', 'p25_key_grid', 'p26_basket']:
+    for i in ['p26_stage', 'p26_top_zone', 'p26_export_slot', 'p35_carriage', 'p25_key_grid', 'p26_top_cover']:
         print(i, D.by_id(i, wins))
     p = D.shot('tmp-t2a')
     print('brightness =', round(D.brightness(p), 1))

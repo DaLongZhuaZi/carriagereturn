@@ -172,9 +172,9 @@ def dismiss_achievement() -> None:
 
 def tap_dial() -> str:
     """点一下顶盖色带拨片（循环 BLACK→BLUE→RED→BLACK），返回本次 hilog。"""
-    b = bbox_of_id('p26_basket')
+    b = bbox_of_id('p26_top_cover')
     if not b:
-        raise SystemExit('p26_basket not found')
+        raise SystemExit('p26_top_cover not found')
     x = int(b[0] + 0.105 * (b[2] - b[0]))
     y = int(b[1] + 0.25 * (b[3] - b[1]))
     clear_hilog()

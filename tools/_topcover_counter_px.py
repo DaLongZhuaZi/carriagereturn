@@ -102,14 +102,14 @@ def main():
         fails = 0
         for st in states:
             m = st['machine']
-            b = tuple(st['basket'])
+            b = tuple(st['topcover'])
             W = b[2] - b[0]
             H = b[3] - b[1]
             im = np.array(Image.open(st['shot']).convert('RGB')).astype(float)
             panel = np.array(Image.open(os.path.join(
                 RAW, 'topcover-panel-%s-v1%s.png' % (m, suffix))).convert('RGB')).astype(float)
             L = lum(im)
-            say('[%s] basket=%s W=%d H=%d' % (m, b, W, H))
+            say('[%s] topcover=%s W=%d H=%d' % (m, b, W, H))
 
             # ---- ① 左缘
             lefts = []

@@ -71,7 +71,6 @@ export struct Carriage26 {
   @Prop docTitle: string = '';
   @Prop contentOpacity: number = 1;
   @Prop pageNo: string = '';
-  @Prop strikePhase: number = 0;
   /**
    * 2026-11-29 光池合一：纸面光场（机器坐标，由 Index 传入）。
    * 机身侧光图在 Lid26；这里把「画布尺寸的纸面光图」换算到纸局部坐标交给 PaperPanel26，
@@ -218,7 +217,6 @@ export struct Carriage26 {
                 fontFamily: this.fontFamily,
                 cursorXVp: this.cursorXVp,
                 cursorYVp: this.cursorYVp,
-                strikePhase: this.strikePhase,
                 scrollYVp: this.scrollYVp,
                 textureRawfile: this.textureRawfile,
                 customPaperColor: this.customPaperColor,
@@ -253,7 +251,7 @@ export struct Carriage26 {
           // 顶栏再配合 Stage26 的 zIndex(10) ⇒ 返回拨杆永远先命中。
           .width(this.paperWVp)
           // 批 68（任务 1）：必须是**确定的数**——`'100%'` 在 Stack 里落不到确定高度，
-          // Column 按内容定高、justifyContent(End) 等于没生效，纸被顶锚定 ⇒ 纸一长就向下伸进字篮井。
+          // Column 按内容定高、justifyContent(End) 等于没生效，纸被顶锚定 ⇒ 纸一长就向下伸进顶盖槽位。
           // 用 paperAreaH()（＝zoneHVp−18，由 stageLayout 推导）后纸底才真正钉住视口底。
           // 批 70（任务 2）：**纸高还给内容**——Column 高＝paperH()（＝paperGrowVp），
           // 不再定高为视口高（那会把纸钳在 319.9vp、纸顶永远上不去）。
@@ -282,7 +280,7 @@ export struct Carriage26 {
         }
         .width('100%')
         // 批 70（任务 1）：视口高＝纸区高＋顶栏高，并整体上移顶栏高 ⇒ **裁切上界从纸区顶(56vp)挪到屏顶(0vp)**。
-        // 纸顶（屏顶之上）自然出屏、可一直向上走；纸底仍在视口底被裁住（批 68 下滑不画进字篮井）。
+        // 纸顶（屏顶之上）自然出屏、可一直向上走；纸底仍在视口底被裁住（批 68 下滑不画进顶盖槽位）。
         // 负 margin 抵消多出来的占位，避免把下面的横尺挤下去。
         .height(this.paperAreaH() + this.topBarHVp)
         .margin({ top: -this.topBarHVp })

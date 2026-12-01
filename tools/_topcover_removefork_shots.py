@@ -4,7 +4,7 @@
 
 流程（每机独立）：bm clean 冷启 → 空纸 → 空纸截图 → 门图 A/B（间隔 1.5s）
 → 打 10 行小写 h → 10 行纸截图。截图号从 base_num 起连续排；每张截图前点掉
-成就弹窗；两种状态的 p26_basket / p26_knurl_wheel 等 dump 边界写入
+成就弹窗；两种状态的 p26_top_cover / p26_knurl_wheel 等 dump 边界写入
 docs/evidence/audit/topcover-removefork-<dev>-state.json（像素验收用）。
 """
 import json
@@ -88,7 +88,7 @@ def lines(keys, n):
 def bounds():
     wins = D.dump_all()
     out = {}
-    for i in ('p26_stage', 'p26_basket', 'p26_function_caps', 'p26_knurl_wheel', 'p25_key_grid'):
+    for i in ('p26_stage', 'p26_top_cover', 'p26_function_caps', 'p26_knurl_wheel', 'p25_key_grid'):
         b = D.by_id(i, wins)
         out[i] = b[0] if b else None
     out['regen'] = D.by_text('REGEN', wins)
@@ -103,7 +103,7 @@ def snap(states, key, name):
     NUM += 1
     time.sleep(0.9)
     states[key] = bounds()
-    say('[bounds %s] basket=%s wheel=%s' % (key, states[key]['p26_basket'], states[key]['p26_knurl_wheel']))
+    say('[bounds %s] topcover=%s wheel=%s' % (key, states[key]['p26_top_cover'], states[key]['p26_knurl_wheel']))
 
 
 def main():

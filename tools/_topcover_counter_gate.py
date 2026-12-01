@@ -42,7 +42,7 @@ BASELINE = {
               '1950s': '1018_1950s_baseline30_phone.png',
               '1960s': '1019_1960s_baseline30_phone.png'},
 }
-BASKET = {'tablet': (0, 936, 1600, 1282), 'phone': (0, 1132, 1224, 1539)}
+TOPCOVER = {'tablet': (0, 936, 1600, 1282), 'phone': (0, 1132, 1224, 1539)}
 UNITS = {'tablet': (1600, 2560), 'phone': (1224, 2776)}
 
 
@@ -67,7 +67,7 @@ def diff_bbox(a_path, b_path, dev, region='frame_right'):
     ys, xs = np.nonzero(sub > 30)
     if len(xs) == 0:
         return '  region %s: 0 px >30' % region
-    bx0, by0, bx1, by1 = BASKET[dev]
+    bx0, by0, bx1, by1 = TOPCOVER[dev]
     bw, bh = bx1 - bx0, by1 - by0
     ax0, ax1 = xs.min() + x0, xs.max() + x0
     ay0, ay1 = ys.min() + y0, ys.max() + y0

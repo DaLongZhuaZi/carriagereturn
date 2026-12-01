@@ -17,8 +17,8 @@
  *    点按当帧先改本地状态再回调，预览与选中态不再等 Index 回写 prop 才变化。
  *  - 机器标签：五机各给一张顶盖小样（真实烘焙素材 panel+dial+odometer+nameplate 合成，见
  *    tools/make-theme-preview-assets.py）；点按后金框与勾选当帧移到新机。
- *  - 标准件标签：四件每个变体一张实物缩略图（键帽帽形／字篮扇／旋钮面／机身颗粒），全部可见；
- *    键帽与字篮缩略图跟当前机走（2020s 无独立变体素材，回落 1920s，见 REPORT 已知限制）。
+ *  - 标准件标签：两件每个变体一张实物缩略图（键帽帽形／机身颗粒），全部可见；
+ *    键帽缩略图跟当前机走（2020s 无独立变体素材，回落 1920s，见 REPORT 已知限制）。
  *  - 字体标签：字号滑杆下方固定一张纸色整句样例卡，字体与字号随选中当帧变化（onSlideLive 同帧）。
  *  - 纸张与色带保留原预览形式，只补本地选中态（金框＋勾选当帧移动）。
  *
@@ -40,8 +40,8 @@ import { SpotlightStep } from './SpotlightOverlay';
 import { CustomizeStore } from '../services/CustomizeStore';
 import { bodySlugOfVariant } from '../model/PartVariants';
 
-/** 换装页「标准件」分区只展示可切的四件（其余六件本批无变体或由既有入口驱动）。 */
-const PART_ROWS: string[] = ['key-grid', 'basket', 'knob', 'body-panel'];
+/** 换装页「标准件」分区只展示可切的两件（其余件本批无变体或由既有入口驱动）。 */
+const PART_ROWS: string[] = ['key-grid', 'body-panel'];
 
 /** 第 23 批（19 号稿 §4-7）：机型页动画模式四行。 */
 interface AnimModeRow {
@@ -101,7 +101,7 @@ const CUSTOMIZE_TABS: CustomizeTabDef[] = [
   { key: 'paper', label: '纸张', desc: '选择信纸／稿纸／明信片／便签；纸张自定义可调颜色、纹理与页边距。' },
   { key: 'ribbon', label: '色带', desc: '选择黑／蓝／红三色色带，落字墨色即时变化。' },
   { key: 'font', label: '字体', desc: '拖动字号或点选字体；字体管理可导入并应用自定义字体。' },
-  { key: 'parts', label: '标准件', desc: '按当前机型调整键盘帽形、字篮风格、旋钮面与机身配色。' },
+  { key: 'parts', label: '标准件', desc: '按当前机型调整键盘帽形与机身配色。' },
 ];
 
 /** 机器 kind → 预览素材 slug（顶盖素材五机齐全：1920s/1930s/1950s/1960s/2020s）。 */
@@ -110,7 +110,7 @@ function previewSlug(kind: string): string {
 }
 
 /**
- * 键帽／字篮缩略图用的机型 slug：这两件 2020s 从未出过独立变体素材
+ * 键帽缩略图用的机型 slug：这件 2020s 从未出过独立变体素材
  * （批 74 定 2020s 几何与色板同 1920s），回落 1920s 并在 REPORT 已知限制中写明。
  */
 function partPreviewSlug(kind: string): string {
@@ -132,11 +132,11 @@ export struct CustomizePage {
   /** 当前标签（五选一）。 */
   @State activeTab: string = 'machine';
   /**
-   * 标准件四行的当前选中值（与 PART_ROWS 同序）。
+   * 标准件两行的当前选中值（与 PART_ROWS 同序）。
    * 2026-12-01：选中态必须由本页 @State 驱动——CustomizeStore.partVariant 是非响应式静态读取，
    * 只把它写在渲染表达式里，点按后 ForEach 子项不会重算样式（旧实现即此 bug）。
    */
-  @State partSel: string[] = ['', '', '', ''];
+  @State partSel: string[] = ['', ''];
   /** 即时预览批：各标签的本地选中值（点按当帧先改这里，再回调 Index 落盘）。 */
   @State machineSel: string = '1920s-upright';
   @State paperSel: string = 'letter';
@@ -205,7 +205,7 @@ export struct CustomizePage {
     this.refreshPartSel();
   }
 
-  /** 从 store 读当前机（本地选中值优先）的四件选中值（进页／切机／点按换机时调用，非响应式读取只在此处）。 */
+  /** 从 store 读当前机（本地选中值优先）的两件选中值（进页／切机／点按换机时调用，非响应式读取只在此处）。 */
   private refreshPartSel(): void {
     const machine: string = this.machineSel.length > 0 ? this.machineSel : this.machineKind;
     const next: string[] = [];
@@ -262,16 +262,10 @@ export struct CustomizePage {
     return 'theme-preview/topcover-' + previewSlug(kind) + '.jpg';
   }
 
-  /** 标准件变体缩略图：四件各自的真实渲染（键帽面／字篮扇／旋钮面／机身颗粒）。 */
+  /** 标准件变体缩略图：两件各自的真实渲染（键帽面／机身颗粒）。 */
   private partPreviewPath(part: string, value: string): string {
     if (part === 'key-grid') {
       return 'theme-preview/keygrid-' + value + '-' + partPreviewSlug(this.machineSel) + '.jpg';
-    }
-    if (part === 'basket') {
-      return 'theme-preview/basket-' + value + '-' + partPreviewSlug(this.machineSel) + '.jpg';
-    }
-    if (part === 'knob') {
-      return 'theme-preview/knob-' + value + '.jpg';
     }
     return 'theme-preview/body-' + bodySlugOfVariant(value) + '.jpg';
   }
@@ -365,7 +359,7 @@ export struct CustomizePage {
   @Builder
   machineTab() {
     Column() {
-      // ① 机器：五机各一张顶盖小样（真实烘焙素材：面板／旋钮盘／计数器框／铭牌合成）
+      // ① 机器：五机各一张顶盖小样（真实烘焙素材：面板／色带拨盘／计数器框／铭牌合成）
       Column() {
         this.sectionTitle('机器')
         ForEach(MACHINES, (m: MachineSpec) => {
@@ -704,7 +698,7 @@ export struct CustomizePage {
     })
   }
 
-  /** 标准件标签：四件变体（按当前机型；每变体一张实物缩略图）。 */
+  /** 标准件标签：两件变体（按当前机型；每变体一张实物缩略图）。 */
   @Builder
   partsTab() {
     Column() {
@@ -712,8 +706,7 @@ export struct CustomizePage {
         this.sectionTitle('标准件')
         ForEach(PART_ROWS, (part: string, idx: number) => {
           Column() {
-            Text(part === 'key-grid' ? '键盘帽形' : (part === 'basket' ? '字篮风格'
-              : (part === 'knob' ? '旋钮面' : '机身配色')))
+            Text(part === 'key-grid' ? '键盘帽形' : '机身配色')
               .fontSize(13).fontColor('rgba(232,221,201,0.65)').width('100%')
               .hitTestBehavior(HitTestMode.None)
             Flex({ wrap: FlexWrap.Wrap }) {

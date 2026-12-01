@@ -61,7 +61,7 @@ if __name__ == '__main__':
     time.sleep(1.2)
     print('12 lines:', parts())
     wins = D.dump_all()
-    print('zones@12:', D.by_id('p35_carriage', wins), D.by_id('p33_key_well', wins), D.by_id('p26_basket', wins))
+    print('zones@12:', D.by_id('p35_carriage', wins), D.by_id('p33_key_well', wins), D.by_id('p26_top_cover', wins))
     D.shot('2283_p64_paper_cap')
     # 第 13 次回车 → 自动换纸
     tap('RETURN', 1, 1.2)

@@ -28,7 +28,7 @@ EVID = ROOT / 'docs' / 'evidence' / 'audit'
 MACHINE_W = {'tablet': 673.7, 'phone': 362.7}
 SCALE = {'tablet': 2.375, 'phone': 3.375}
 DEVS = {'tablet': L.TABLET, 'phone': L.PHONE}
-# 功能行槽顶（vp）：stage 56 + paperH + basketH；直接取 dump 容器顶更稳，见 key_centers。
+# 功能行槽顶（vp）：stage 56 + paperH + topcoverH；直接取 dump 容器顶更稳，见 key_centers。
 
 OUT: list[str] = []
 
