@@ -249,5 +249,10 @@ return d !== undefined ? d : s.values[0];   // ← 没有该机缺省就取全�
 
 ## 10. 提交与远端
 
-- 本批只推分支 `customize/parts-unlock-map`，不合 main。
-- 远端回执（推送后补）：见交付说明 / `git ls-remote` 与 `gh api` 核对结果。
+- 本批代码与证据提交：`c8a29d6`（分支 `customize/parts-unlock-map`），未合 main。
+- 批次提交 `c8a29d6`（代码与全部证据）首次推送后，`git ls-remote origin refs/heads/customize/parts-unlock-map` 与
+  `gh api repos/DaLongZhuaZi/carriagereturn/git/ref/heads/customize/parts-unlock-map` 均返回
+  `c8a29d62a6cd2262f7ac8762281f098e75ecaf2a`，与本地 HEAD 一致。
+- 本 REPORT 的远端回执随后作为单独提交追加；追加后本地 HEAD 与远端分支仍保持一致。
+- 等 Kit 复核；本批不自行替换基线、不合 main。
+- 等 Kit 复核；本批不自行替换基线、不合 main。
