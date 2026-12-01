@@ -117,5 +117,6 @@
 
 ## 10. 交付与推送回执
 
-- 本批提交：`3a3b24a`（样品）、`1ad849b`（空格条修正）、`c15aed0`（阶段 2 十张终版＋旧图备份）、后续 REPORT/证据提交见 `git log`。
-- `git push origin keycap/polish-cap3d` 后 `gh api` 核对远端 HEAD 与本地一致（回执待推送后补记）。
+- 本批提交：`3a3b24a`（样品）、`1ad849b`（空格条修正）、`c15aed0`（阶段 2 十张终版＋旧图备份）、`6acf48c`（阶段 3/4 双机实拍＋门图＋单测＋REPORT）、`d389db2`（双机实拍脚本）。
+- 推送：`git push origin keycap/polish-cap3d` 成功（新建远端分支）。
+- 推送回执：推送时本地 HEAD `d389db2f5ce3d601a014c35ac12e37c5dc22c6ed`；`gh api repos/DaLongZhuaZi/carriagereturn/git/refs/heads/keycap/polish-cap3d` 返回 `d389db2f5ce3d601a014c35ac12e37c5dc22c6ed`，远端 HEAD 与本地一致。随后仅追加本回执提交（不合 main，等待 Kit 复核）。
