@@ -1,0 +1,624 @@
+✔ 成就表：14 项、id 唯一、阈值全部正数、无一以机型为条件 (0.7834ms)
+✔ 每项成就：阈值-1 不达成，阈值达成（逐项边界） (0.4242ms)
+✔ 多成就同时达成：一次判定返回全部命中的 id（顺序＝成就表顺序） (0.6324ms)
+✔ A13 折叠设备闸门：非折叠设备即使半开字数够也不达成 (0.1821ms)
+✔ 空白输入：一项都不达成 (0.1345ms)
+✔ 幂等：同一输入重复判定结果相同（判定本身不写状态） (0.1532ms)
+✔ 进度：0..1 截断，阈值处为 1，超阈值仍 1 (0.1251ms)
+✔ metricValue 映射与成就表数据源一致 (0.103ms)
+✔ 19 种 kind 全部登记（第 13 批 ④ 新增 5 个引导图标） (1.4877ms)
+✔ iconResourceOf 对每个 kind 都有分支 (0.244ms)
+✔ 系统符号名未被改动（15 个映射） (0.1772ms)
+✔ 未知 kind 回落 back（不抛） (0.139ms)
+node:fs:624
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'D:\HarmonyAPP\carriagereturn\.worktrees\keycap-polish\.tmp\pre\entry\src\main\ets\components\CanvasTypewriter.ets'
+    at Object.readFileSync (node:fs:624:20)
+    at read (file:///D:/HarmonyAPP/carriagereturn/.worktrees/keycap-polish/.tmp/pre/tools/tests/arch-single-drive-p20.test.mjs:10:26)
+    at file:///D:/HarmonyAPP/carriagereturn/.worktrees/keycap-polish/.tmp/pre/tools/tests/arch-single-drive-p20.test.mjs:11:16
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\HarmonyAPP\\carriagereturn\\.worktrees\\keycap-polish\\.tmp\\pre\\entry\\src\\main\\ets\\components\\CanvasTypewriter.ets'
+}
+
+Node.js v26.13.1
+✖ tools\tests\arch-single-drive-p20.test.mjs (659.3696ms)
+✔ 四包齐全：基线 23 个 .ogg、新包 19 个 .ogg + SOURCE.txt (3.1318ms)
+✔ 每包五类角色文件齐全（无前缀名） (1.3938ms)
+✔ SOURCE.txt：新包两半齐全（原始素材＋逐文件切分映射），断言格式非具体作者 (1.2911ms)
+✔ AudioService：packForMachine 四机映射 + AudioTrace 有 pack 字段 (0.8885ms)
+✔ Index：唯一 preload 入口且来自 packForMachine (1.4984ms)
+✔ 引导：14 页 id 与 Index 映射完整 (0.6396ms)
+✔ F14 复核：fadeSwitch 函数体不含几何写入；applyMachine 确实 measureStage（据此记未验） (0.2532ms)
+✔ 引导锚点事实：现有 guideSteps 不产 anchor（记录，不冒充锚点对齐） (9.4137ms)
+✔ F6：设置页收敛到 SettingsRow，七行仍在，无僵尸 candidate props (1.1193ms)
+✔ F6：启动读 PAPER/VOLUME 并灌 AudioService；默认机/纸选择即生效 (0.2091ms)
+✔ F10：删除分派/回收站方法/trash 页导航五处 (0.4945ms)
+✔ F10：搜索在卷宗内页，150ms 防抖 + limit 50 + 无结果态 (0.1093ms)
+✔ F10：回收站页三列/恢复/彻底删/空态/保留期/引导/PageShell (0.1447ms)
+✔ DocStore：removePermanently 与 list active-only (0.0765ms)
+✔ 候选数量：默认 9，范围 5–15 (0.69ms)
+✔ 候选字号：默认 15，范围 12–20 (0.1544ms)
+✔ chip 高预算：最大字号 20 仍 ≤44vp (0.1418ms)
+✖ 字号：范围 12–26，坏输入回落 17（不套 17 下限） (4.3115ms)
+✖ 生效字号：userSize<=0／NaN → computed 现算值 (0.3494ms)
+✔ 行高恒 fontSize × 30/17（§18.9） (0.2466ms)
+✔ 边距两套：手机 H 24–40 / T 16–32 / B 16–28 (0.2253ms)
+✔ 边距两套：平板 H 40–56 / T 24–40 / B 20–32 (0.1039ms)
+✔ 字体列表：去重、删除、坏 JSON 返回空 (0.7017ms)
+✔ 预设 JSON：坏 JSON／缺字段补默认（color ""／ruled false／边距 0／texture ""） (0.3866ms)
+✔ 预设表：增删与坏 JSON 空表 (0.5091ms)
+✔ hexColorOr：只认 #RRGGBB (0.1581ms)
+✔ PAPER_COLORS：3–5 个合法 #RRGGBB 且不重复 (0.3879ms)
+✔ validFamilyName：去目录/扩展名、非法字符剔除、空回落 font、截断 32 (0.1848ms)
+✔ PaperStage：新增 paperColor/texturePath（默认空串），分支顺序 纹理→纯色→原 JPG (0.7481ms)
+✔ FontManagerPage：导入链与失败状态全在（pickFont→校验→copyToSandbox→registerFromFile） (0.2087ms)
+✔ PaperCustomPage：色板/横线/三滑杆/纸纹/预设 + PaperStage 小样预览 (0.6584ms)
+✖ CustomizePage：两个入口行 + 字号滑杆 + 每机字体（不破坏旧回调） (1.2396ms)
+✔ CustomizeStore：只引用 PrefKeys，不裸写 prefs 字符串键、不碰 @kit (0.2728ms)
+✔ AppPreferences：custom.enabled / custom.font.imported / custom.paper.presets 已登记 (0.1423ms)
+✔ FontBar：字体族用 currentFamilyName，显示名用 fontLabel（第 5 批回批修正） (0.1022ms)
+✔ GuideCore：页面清单 14 个（含 font_manager / paper_custom / trash），新页 3 条 (0.161ms)
+✔ string.json：第 2 批新增文案键齐全且非空 (0.1632ms)
+✔ stateOf：旧文档缺字段＝active (0.6764ms)
+✔ trashRecord：入回收站、记时间与原因卷宗、从 active 消失 (0.7864ms)
+✔ restoreRecord：回原卷宗、trashed 清空 (0.1495ms)
+✔ renameRecord：trim 后改名；空标题不改 (0.1204ms)
+✔ searchRecords：标题优先、正文命中带摘要、active-only 默认 (0.6295ms)
+✔ searchRecords：空查询返回空、limit 生效 (0.1262ms)
+✔ expiredRecords：30 天边界（trashedAt 恰好 30 天不删） (0.979ms)
+✔ expiredRecords：trashedAt 缺失按 updatedAt 兜底 (0.1207ms)
+✔ trash→restore→active 仍保持原卷宗 (0.8382ms)
+✔ DocStore/Index 静态：remove 走 trash、list 走 active、housekeeping 用永久删、purge 用永久删 (1.2928ms)
+✔ check-contracts 已同步 remove 翻转断言 (0.3288ms)
+✔ safeFileName：非法字符全部去掉，格式 回车-<title>-<yyyyMMdd-HHmmss>.<ext> (2.5053ms)
+✔ safeFileName：空标题/纯非法字符回落「回车」 (0.1962ms)
+✔ safeFileName：时间戳补零到 yyyyMMdd-HHmmss；扩展名可带点 (0.141ms)
+✔ resultText：三种组合键名固定，且永不含“已分享成功” (0.1489ms)
+✔ machineTitleKey：四机映射 + 未知回落 1920s (0.1306ms)
+✔ templateLayout：全部在 1080×1440 内、自上而下递增、互不重叠 (0.3047ms)
+✔ 常量钉死：进度/淡出/模板尺寸/临时目录 (0.1056ms)
+✔ ExportCore 保持纯：不 import 任何 @kit (0.693ms)
+✔ ExportTemplate：5 个可见块都有条件渲染，外观三参都进样式 (1.0719ms)
+✔ ExportTemplate：正文优先用逐纸行、页码按 pageNo/pageTotal 渲染 (0.1595ms)
+✔ ExportPage：逐纸渲染把计划页数据传给模板（sheetLines/pageNo/pageTotal/可见块/外观） (0.1556ms)
+✔ ExportPage：PagePlan 逐页计划存在，且整卷宗逐篇逐纸、页码全局连续 (0.1008ms)
+✔ ExportPage：文件名可改并有兜底（自定义优先、空/非法回落 回车） (0.1176ms)
+✔ ExportPage：PNG 在非当前纸范围置灰（不可点+注记） (0.0996ms)
+✔ templateLayout(visible)：隐藏块不占位、其余块仍自上而下且不越界 (1.8682ms)
+✔ formatDateText：取时间戳（文档 createdAt）而非当天 (1.1615ms)
+✔ assembleSheetText：归档纸在前、每纸后加分隔行、当前纸收尾无分隔 (0.1623ms)
+✔ assembleSheetText：无归档纸时只有当前纸 (0.0922ms)
+✔ assembleDossierText：篇间空行分隔、篇内保留纸分隔、结尾有换行 (0.1884ms)
+✔ sheetSeparatorText/docSeparatorText 字面与设计稿一致 (0.0912ms)
+✔ 画布钉死 1080×1440（F16 离屏尺寸） (0.6688ms)
+✔ 每个元素矩形都在画布内（含左右边距） (0.2138ms)
+✔ 五块矩形两两不重叠 (0.1377ms)
+✔ 自下而上顺序：标题 < 机器框 < 日期 < 正文 < 页码 (0.0884ms)
+✔ 正文区：13 行、行高 34、不压到页码（第 13 批 ⑥ 12→13） (0.0949ms)
+✔ 版式是纯函数：两次调用逐字段相等（与设备密度无关） (0.4704ms)
+✔ ExportService：四个 build 方法齐全，且不碰 picker/分享 (3.0609ms)
+✔ ExportPage：调 ExportService / FileHelper.saveBytes / ShareService (0.2359ms)
+✔ ExportPage：不许自己生成 PDF（无 inline pdfService） (0.1657ms)
+✔ ExportPage：保存与分享前都先调 onBeforeExport (0.1957ms)
+✔ ExportPage：状态机/进度/结果/清理都在 (0.4649ms)
+✔ ExportPage：文案全走资源键，值里没有“已分享成功” (0.3534ms)
+✔ guide_export_2 值：可以只保存到本地，也可以直接分享 (0.0992ms)
+✔ ExportTemplate：1080×1440 画布 + 机器框图 + 前 12 行正文 + id (0.1242ms)
+✔ FileHelper.saveBytes：返回 SaveResult（ok/cancel/error），按后缀给 fileSuffixChoices (0.2814ms)
+✔ ExportCore 是唯一文案键来源：resultText 只出白名单键 (1.6296ms)
+node:fs:624
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'D:\HarmonyAPP\carriagereturn\.worktrees\keycap-polish\.tmp\pre\entry\src\main\ets\components\CanvasTypewriter.ets'
+    at Object.readFileSync (node:fs:624:20)
+    at read (file:///D:/HarmonyAPP/carriagereturn/.worktrees/keycap-polish/.tmp/pre/tools/tests/frame-clock-p17.test.mjs:16:26)
+    at file:///D:/HarmonyAPP/carriagereturn/.worktrees/keycap-polish/.tmp/pre/tools/tests/frame-clock-p17.test.mjs:17:16
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\HarmonyAPP\\carriagereturn\\.worktrees\\keycap-polish\\.tmp\\pre\\entry\\src\\main\\ets\\components\\CanvasTypewriter.ets'
+}
+
+Node.js v26.13.1
+✖ tools\tests\frame-clock-p17.test.mjs (550.3211ms)
+node:fs:624
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'D:\HarmonyAPP\carriagereturn\.worktrees\keycap-polish\.tmp\pre\entry\src\main\ets\components\CanvasTypewriter.ets'
+    at Object.readFileSync (node:fs:624:20)
+    at read (file:///D:/HarmonyAPP/carriagereturn/.worktrees/keycap-polish/.tmp/pre/tools/tests/gpu-crash-fix.test.mjs:11:26)
+    at file:///D:/HarmonyAPP/carriagereturn/.worktrees/keycap-polish/.tmp/pre/tools/tests/gpu-crash-fix.test.mjs:12:16
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\HarmonyAPP\\carriagereturn\\.worktrees\\keycap-polish\\.tmp\\pre\\entry\\src\\main\\ets\\components\\CanvasTypewriter.ets'
+}
+
+Node.js v26.13.1
+✖ tools\tests\gpu-crash-fix.test.mjs (543.366ms)
+✔ 14 个 page id 固定且合法 (1.1635ms)
+✔ 每页 2–4 条：本批固定 3 条 (0.2824ms)
+✔ 资源键命名规则 (0.1496ms)
+✔ allResourceKeys 覆盖 14 页×3＋12 hint＋14 title＋4+1＋4＋新引导 11 且无重复 (0.2421ms)
+✔ string.json：guide 资源键齐全且非空 (1.0371ms)
+✔ 13 个页面源码都有对应 guideSteps 导出且引用字面量资源键 (3.1123ms)
+✔ 12 个 PageShell 页有常驻说明行 subtitle（打字机/首页除外） (3.0314ms)
+✔ Index：typewriter 引导函数；启动引导 4 条旧键已随旧卡片删除，新引导 11 键在新组件 (1.066ms)
+✖ anchorId 全仓唯一且每页按 §6 配对表挂到目标组件 (4.3199ms)
+✔ Index 触发守卫（第 10 批 §4.1/§4.3/§4.6）：栈深、浮层抑制、手动重入 (1.7742ms)
+✔ 1920s-upright: 两副本逐帽字段一致 (2.4621ms)
+✔ 1920s-upright: 每帽 w/h/r/shape 合法且自洽 (0.5592ms)
+✔ 1930s-portable: 两副本逐帽字段一致 (1.0716ms)
+✔ 1930s-portable: 每帽 w/h/r/shape 合法且自洽 (1.4116ms)
+✔ 1950s-streamlined: 两副本逐帽字段一致 (1.3731ms)
+✔ 1950s-streamlined: 每帽 w/h/r/shape 合法且自洽 (0.7043ms)
+✔ 1960s-electric: 两副本逐帽字段一致 (1.3788ms)
+✔ 1960s-electric: 每帽 w/h/r/shape 合法且自洽 (0.711ms)
+✔ 老 keymap 缺失几何时可按回落跑（字段校验只对新增字段做可选断言） (0.3426ms)
+✔ 冻结常量：静止角/摆幅（平板 30/35，手机 15/20） (0.936ms)
+✔ 冻结常量：1920s 拨杆图宽高比与支点比例 (0.1582ms)
+✔ f(0) = 各自静止角（四台机 × 平板/手机） (0.1349ms)
+✔ angleFor：单调递增、clamp 到 [0,1]、NaN 按 0 (0.768ms)
+✔ dragRatioFor：负截 0、满杆 1、超杆 1、杆长 0 安全 (0.1479ms)
+✔ pulledEnough：0.5 算过，0.4999 不算 (0.0872ms)
+✔ restDegFor / swingDegFor：平板/手机分支 (0.0935ms)
+✔ 冻结源检查：四份拨杆渲染件已随批39退役，不得复活 (0.4805ms)
+✔ 冻结源检查：MachineCatalog 五台机 leverAspect/pivot 未被改动 (1.035ms)
+✔ slotOf：四机映射 0..3 (0.8661ms)
+✔ slotOf：未知机型回落 0（不抛） (0.2103ms)
+✔ nextEpoch：递增且容错 (0.1444ms)
+✔ shouldResetOnSwitch：同机 false，异机 true (0.1426ms)
+✔ 换纸三段时长（300/300/320）未被改动 (0.8594ms)
+✔ 打点开关第 9 批起默认 true；pcTrace 仍保留开关早退（可改回 false 零成本关闭） (0.2362ms)
+✔ 第 9 批 F12 新增打点齐全：step1-settled / step2-work / resume / entry+lines (0.4241ms)
+✔ 模块契约：常量与签名在位（不 import ArkUI） (0.6688ms)
+✔ rollerKFor 全表：写实 1.0／模拟 0.3／1960s 恒 1.0（双端相同） (0.1948ms)
+✔ archFixXFor：手机 1920s＝49.3+48.0＝97.3vp（Q7 定案值） (0.1196ms)
+✔ modeTransRollerK：Linear，端点精确、中点均分、越界钳制 (0.1102ms)
+✔ modeTransArchX：ease-out 三次方，不过冲、端点精确 (0.1739ms)
+✔ 所有 $r(app.string.*) 键都在 base string.json 中 (21.4376ms)
+✔ deleteModeOf：稳定 id 白名单，非法回落 trash (0.5787ms)
+✔ nextDeleteMode：trash→ask→direct→trash（缺省首点不跳到不可恢复档） (0.1156ms)
+✔ volumeToPref / prefToVolume：clamp 与缺省 (0.1135ms)
+✔ paperPrefOf：白名单/非法回落 (0.0916ms)
+✔ 目标在上半区 → 气泡在下方，水平居中对齐目标中心 (0.7962ms)
+✔ 目标在下半区 → 气泡在上方 (0.1602ms)
+✔ 左右 clamp：目标靠左/靠右时气泡不出屏 (0.117ms)
+✔ desk 折痕带：气泡撞带时移出带外 (1.3047ms)
+✔ 键盘禁区：气泡底不得越过键盘顶 (0.1503ms)
+✔ 两侧都放不下：落到较大空余区，箭头仍指目标中心 (0.1024ms)
+✔ 箭头独立跟目标中心（气泡被 clamp 后箭头仍指目标横坐标） (0.1071ms)
+✔ 舞台槽位：顶盖槽命名同源、纸区/顶盖权重 320:138、标准件登记 8 件 (1.3106ms)
+✔ dayKey：香港时区跨 UTC 日界 (3.3617ms)
+✔ dayIndex / dayIndexOfKey 往返一致 (1.4851ms)
+✔ consecutiveDays：今天起连续 3 天 (0.2641ms)
+✔ consecutiveDays：今天没写＝0（与 HomePage 既有口径一致） (0.1043ms)
+✔ consecutiveDays：断档只算到断点 (0.1361ms)
+✔ consecutiveDays：同一天多文档去重 (0.1099ms)
+✔ sumCounts：负数/NaN 不计 (0.1339ms)
+✔ progressRatio：clamp 0..1，目标 0 不除零 (0.1151ms)
+✔ goalReached (0.1721ms)
+✔ mergeDailyChars：同日累加 (0.6605ms)
+✔ mergeDailyChars：跨日归零后只加 delta (0.1126ms)
+✔ mergeDailyChars：负数/非有限 delta 不扣减 (0.673ms)
+✔ mergeDailyChars：非有限 prev 不污染结果 (0.1476ms)
+✔ mergeDailyChars：小数向下取整（逐次落字都是整数，防御历史脏值） (0.0988ms)
+✔ paperKindsMerge：去重 (0.1531ms)
+✔ paperKindsMerge：排序稳定（字母序） (0.1145ms)
+✔ paperKindsMerge：空 kind 原样返回（含首尾空白归一化） (0.0799ms)
+✔ clampDailyGoal：100–2000 (0.1396ms)
+✔ HomePage：统计只剩单一派生层（无第二处求和/连续天数） (1.2829ms)
+✔ HomePage：目标行与 statsRev @Watch 接线存在 (0.5999ms)
+✔ StatsService：pending 内存增量与纸张种类存在 (0.4857ms)
+✔ CollectionPage / CollectionDetailPage：进度 props 与"待定"条件 (0.698ms)
+✔ string.json：machine_cond_* 不含数字阈值，必要键齐全 (2.05ms)
+✖ SettingsPage / SettingsRow：每日目标行 (1.1943ms)
+✔ 登记值：两项均为 true（各有已评审依据） (0.6222ms)
+✔ 消费方 fallback 必须与登记值一致（防漂移） (0.1555ms)
+✔ 登记 note 必须写明开启依据（读登记表就能知道为什么不是 off） (0.1518ms)
+ℹ tests 179
+ℹ suites 0
+ℹ pass 171
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1752.4478
+
+✖ failing tests:
+
+test at tools\tests\arch-single-drive-p20.test.mjs:1:1
+✖ tools\tests\arch-single-drive-p20.test.mjs (659.3696ms)
+  'test failed'
+
+test at tools\tests\customize-core.test.mjs:17:1
+✖ 字号：范围 12–26，坏输入回落 17（不套 17 下限） (4.3115ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  20 !== 17
+  
+      at TestContext.<anonymous> (file:///D:/HarmonyAPP/carriagereturn/.worktrees/keycap-polish/.tmp/pre/tools/tests/customize-core.test.mjs:26:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 20,
+    expected: 17,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools\tests\customize-core.test.mjs:30:1
+✖ 生效字号：userSize<=0／NaN → computed 现算值 (0.3494ms)
+  AssertionError [ERR_ASSERTION]: computed 非法时回落 17
+  
+  20 !== 17
+  
+      at TestContext.<anonymous> (file:///D:/HarmonyAPP/carriagereturn/.worktrees/keycap-polish/.tmp/pre/tools/tests/customize-core.test.mjs:34:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 20,
+    expected: 17,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools\tests\customize-static.test.mjs:91:1
+✖ CustomizePage：两个入口行 + 字号滑杆 + 每机字体（不破坏旧回调） (1.2396ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /@Prop fontSize: number = 0/. Input:
+  
+  '/**\r\n' +
+    ' * 回车 · 换装页（§4）+ 沉浸式（§2.10）\r\n' +
+    ' *\r\n' +
+    ' * 五标签页：机器（含动画模式）／纸张（含纸张自定义入口）／色带／字体（含字号滑杆＋字体管理）／标准件。\r\n' +
+    ' * 换装即时生效：回调回主屏，纸面与键盘立即换装（不重启、不重建编辑器）。\r\n' +
+    ' *\r\n' +
+    ' * 2026-12-01 主题页优化批：\r\n' +
+    ' *  - 修标准件选中态不刷新：变体选中值改存本页 @State，点按即改本地选中，不再只靠非响应式 store 读取；\r\n' +
+    ' *    同时按 machineKind 监听刷新，切机后选中态跟当前机一致。\r\n' +
+    ' *  - 修字体切换看不出：字体回调改为同时写每机字体偏好并递增 fontPrefsRev（Index），选中行加金描边＋\r\n' +
+    ' *    加深底色＋大号勾选三重标识。\r\n' +
+    ' *  - 标签页化：五个标签各自独立说明与滚动区；字号滑杆固定在字体标签顶部（不随列表滚动），\r\n' +
+    ' *    保住批 63「滑杆不挡列表滚动」的修法。\r\n' +
+    ' *\r\n' +
+    ' * 2026-12-01 主题设置即时预览批（customize/theme-preview）：\r\n' +
+    ' *  - 所有选中项改由本页 @State 驱动（machineSel／animSel／paperSel／ribbonSel／fontSel／sizeValue／partSel）：\r\n' +
+    ' *    点按当帧先改本地状态再回调，预览与选中态不再等 Index 回写 prop 才变化。\r\n' +
+    ' *  - 机器标签：五机各给一张顶盖小样（真实烘焙素材 panel+dial+odometer+nameplate 合成，见\r\n' +
+    ' *    tools/make-theme-preview-assets.py）；点按后金框与勾选当帧移到新机。\r\n' +
+    ' *  - 标准件标签：两件每个变体一张实物缩略图（键帽帽形／机身颗粒），全部可见；\r\n' +
+    ' *    键帽缩略图跟当前机走（2020s 无独立变体素材，回落 1920s，见 REPORT 已知限制）。\r\n' +
+    ' *  - 字体标签：字号滑杆下方固定一张纸色整句样例卡，字体与字号随选中当帧变化（onSlideLive 同帧）。\r\n' +
+    ' *  - 纸张与色带保留原预览形式，只补本地选中态（金框＋勾选当帧移动）。\r\n' +
+    ' *\r\n' +
+    ' * 2026-12-01 零件可用权与机型解锁对应批（customize/parts-unlock-map）：\r\n' +
+    ' *  - 标准件只渲染**当前机型可用**的变体（CustomizeStore.partAvailableValues）；本机之外的专属涂装隐藏。\r\n' +
+    ' *  - 切机后可用列表与选中态一起跟当前机走（machineSel 变化即重算 ForEach key 与 partSel）。\r\n' +
+    ' *  - 缺省值由 PartVariants 显式登记五台机，2020s 不再回落到 1920s-black／1920s 件。\r\n' +
+    ' */\r\n' +
+    '\r\n' +
+    "import { MachineKind, PaperKind, RibbonKind, PaperFont } from '../model/DocModel';\r\n" +
+    "import { MACHINES, PAPERS, RIBBONS, FONTS, FontSpec, MachineSpec, PaperSpec, RibbonSpec } from '../model/MachineCatalog';\r\n" +
+    "import { FONT_SIZE_MIN, FONT_SIZE_MAX, FONT_SIZE_FALLBACK } from '../model/CustomizeCore';\r\n" +
+    "import { PageShell } from './PageShell';\r\n" +
+    "import { AppIcon } from './AppIcon';\r\n" +
+    "import { SettingsRow } from './SettingsRow';\r\n" +
+    "import { hilog } from '@kit.PerformanceAnalysisKit';\r\n" +
+    "import { SpotlightStep } from './SpotlightOverlay';\r\n" +
+    '// 第 27 批（批 4）：标准件变体读写与登记\r\n' +
+    "import { CustomizeStore } from '../services/CustomizeStore';\r\n" +
+    "import { bodySlugOfVariant } from '../model/PartVariants';\r\n" +
+    '\r\n' +
+    '/** 换装页「标准件」分区只展示可切的两件（其余件本批无变体或由既有入口驱动）。 */\r\n' +
+    "const PART_ROWS: string[] = ['key-grid', 'body-panel'];\r\n" +
+    '\r\n' +
+    '/** 第 23 批（19 号稿 §4-7）：机型页动画模式四行。 */\r\n' +
+    'interface AnimModeRow {\r\n' +
+    '  machine: string;\r\n' +
+    '  label: string;\r\n' +
+    '  noteReal: string;\r\n' +
+    '  noteSim: string;\r\n' +
+    '  electric: boolean;\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'const ANIM_MODE_ROWS: AnimModeRow[] = [\r\n' +
+    "  { machine: '1920s-upright', label: '1920s 直立式', noteReal: '写实：纸筒带纸全幅，拱固定', noteSim: '模拟：拱移动，纸筒小幅', electric: false },\r\n" +
+    "  { machine: '1930s-portable', label: '1930s 便携式', noteReal: '写实：纸筒带纸全幅，拱固定', noteSim: '模拟：拱移动，纸筒小幅', electric: false },\r\n" +
+    "  { machine: '1950s-streamlined', label: '1950s 流线型', noteReal: '写实：纸筒带纸全幅，拱固定', noteSim: '模拟：拱移动，纸筒小幅', electric: false },\r\n" +
+    "  { machine: '1960s-electric', label: '1960s 电动式', noteReal: '电动单套动画：纸筒全幅、拱固定、回位 150ms', noteSim: '电动单套动画', electric: true },\r\n" +
+    '];\r\n' +
+    'const MACHINE_LABEL: Record<string, string> = {\r\n' +
+    "  '1920s-upright': '1920s',\r\n" +
+    "  '1930s-portable': '1930s',\r\n" +
+    "  '1950s-streamlined': '1950s',\r\n" +
+    "  '1960s-electric': '1960s',\r\n" +
+    '  // 批 74：第 5 台现代机（不补这行，主题页那颗胶囊是空文本、点不到）\r\n' +
+    "  '2020s-modern': '2020s',\r\n" +
+    '};\r\n' +
+    '/** 机型全名（机器标签行副标题；与动画行文案同源）。 */\r\n' +
+    'const MACHINE_FULL_LABEL: Record<string, string> = {\r\n' +
+    "  '1920s-upright': '1920s 直立式',\r\n" +
+    "  '1930s-portable': '1930s 便携式',\r\n" +
+    "  '1950s-streamlined': '1950s 流线型',\r\n" +
+    "  '1960s-electric': '1960s 电动式',\r\n" +
+    "  '2020s-modern': '2020s 现代式',\r\n" +
+    '};\r\n' +
+    '\r\n' +
+    'const PAPER_LABEL: Record<string, string> = {\r\n' +
+    "  'letter': '信纸', 'manuscript': '稿纸', 'postcard': '明信片', 'memo': '便签',\r\n" +
+    '};\r\n' +
+    '\r\n' +
+    '/** 字体样例卡整句（英文全字母句＋中文，覆盖英文与中文两组字形）。 */\r\n' +
+    "const FONT_SAMPLE_SENTENCE: string = 'The quick brown fox jumps over the lazy dog.\\n回车打字机，永字八法。';\r\n" +
+    '\r\n' +
+    '// P2-5：分组标题走 string.json\r\n' +
+    'const GROUP_LABEL: Record<string, Resource> = {\r\n' +
+    "  'english': $r('app.string.font_group_english'),\r\n" +
+    "  'chinese': $r('app.string.font_group_chinese'),\r\n" +
+    "  'handwriting': $r('app.string.font_group_handwriting'),\r\n" +
+    '};\r\n' +
+    '\r\n' +
+    '/** 主题页五标签（2026-12-01 主题页优化批）。 */\r\n' +
+    'interface CustomizeTabDef {\r\n' +
+    '  key: string;\r\n' +
+    '  label: string;\r\n' +
+    '  desc: string;\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'const CUSTOMIZE_TABS: CustomizeTabDef[] = [\r\n' +
+    "  { key: 'machine', label: '机器', desc: '选择机型与换行动画；写实／模拟只影响换行时纸筒与拱的动作。' },\r\n" +
+    "  { key: 'paper', label: '纸张', desc: '选择信纸／稿纸／明信片／便签；纸张自定义可调颜色、纹理与页边距。' },\r\n" +
+    "  { key: 'ribbon', label: '色带', desc: '选择黑／蓝／红三色色带，落字墨色即时变化。' },\r\n" +
+    "  { key: 'font', label: '字体', desc: '拖动字号或点选字体；字体管理可导入并应用自定义字体。' },\r\n" +
+    "  { key: 'parts', label: '标准件', desc: '按当前机型调整键盘帽形与机身配色。' },\r\n" +
+    '];\r\n' +
+    '\r\n' +
+    '/** 机器 kind → 预览素材 slug（顶盖素材五机齐全：1920s/1930s/1950s/1960s/2020s）。 */\r\n' +
+    'function previewSlug(kind: string): string {\r\n' +
+    '  return kind.length >= 5 ? kind.substring(0, 5) : kind;\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    '/**\r\n' +
+    ' * 键帽缩略图用的机型 slug：这件 2020s 从未出过独立变体素材\r\n' +
+    ' * （批 74 定 2020s 几何与色板同 1920s），回落 1920s 并在 REPORT 已知限制中写明。\r\n' +
+    ' */\r\n' +
+    'function partPreviewSlug(kind: string): string {\r\n' +
+    '  const s: string = previewSlug(kind);\r\n' +
+    "  return s === '2020s' ? '1920s' : s;\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    '@Component\r\n' +
+    'export struct CustomizePage {\r\n' +
+    '  @Prop widthVp: number = 673.7;\r\n' +
+    '  @Prop heightVp: number = 720;\r\n' +
+    "  @Prop @Watch('onMachineKindProp') machineKind: string = '1920s-upright';\r\n" +
+    '  /** 第 27 批：换一件变体（只换 token，几何不动）。 */\r\n' +
+    '  onPickPart: (part: string, value: string) => void = (part: string, value: string): void => {};\r\n' +
+    "  @Prop @Watch('onPaperKindProp') paperKind: string = 'LETTER';\r\n" +
+    "  @Prop @Watch('onRibbonKindProp') ribbonKind: string = 'BLACK';\r\n" +
+    "  @Prop @Watch('onFontKindProp') fontKind: string = '';\r\n" +
+    '\r\n' +
+    '  /** 当前标签（五选一）。 */\r\n' +
+    "  @State activeTab: string = 'machine';\r\n" +
+    '  /**\r\n' +
+    '   * 标准件两行的当前选中值（与 PART_ROWS 同序）。\r\n' +
+    '   * 2026-12-01：选中态必须由本页 @State 驱动——CustomizeStore.partVariant 是非响应式静态读取，\r\n' +
+    '   * 只把它写在渲染表达式里，点按后 ForEach 子项不会重算样式（旧实现即此 bug）。\r\n' +
+    '   */\r\n' +
+    "  @State partSel: string[] = ['', ''];\r\n" +
+    '  /** 即时预览批：各标签的本地选中值（点按当帧先改这里，再回调 Index 落盘）。 */\r\n' +
+    "  @State machineSel: string = '1920s-upright';\r\n" +
+    "  @State paperSel: string = 'letter';\r\n" +
+    "  @State ribbonSel: string = 'black';\r\n" +
+    "  @State fontSel: string = '';\r\n" +
+    "  @State animSel: string[] = ['realistic', 'realistic', 'realistic'];\r\n" +
+    '  /** P1-4：注册失败的字体族名（行上标「未加载」，不许静默回落）。 */\r\n' +
+    '  @Prop failedFonts: string[] = [];\r\n' +
+    '  /** 第 2 批 F3：字号（0 = 未设置，沿用 measureStage 现算值）；当前机器。 */\r\n' +
+    "  @Prop @Watch('onFontSizeProp') fontSize: number = 0;\r\n" +
+    '  /** F6/R27：字号回显文本本地即时更新。 */\r\n' +
+    "  @State sizeText: string = '';\r\n" +
+    '  @State sizeValue: number = 0;\r\n' +
+    '  /** 第 2 批 F3：各机器字体族名（与 MACHINES 同序；空串 = 未设置）。 */\r\n' +
+    '  @Prop machineFonts: string[] = [];\r\n' +
+    '  /** P2-14：点按缩放反馈（0.95／100ms）。 */\r\n' +
+    "  @State pressedKey: string = '';\r\n" +
+    '  onBack: () => void = (): void => {};\r\n' +
+    '  onPickMachine: (k: string) => void = (): void => {};\r\n' +
+    '  /** 第 23 批（19 号稿 §4-7）：三台手动机的模式回显（1920s／1930s／1950s）。 */\r\n' +
+    "  @Prop @Watch('onAnimModesProp') animModes: string[] = ['realistic', 'realistic', 'realistic'];\r\n" +
+    '  onPickAnimMode: (machine: string, mode: string) => void = (): void => {};\r\n' +
+    '  onPickPaper: (k: string) => void = (): void => {};\r\n' +
+    '  onPickRibbon: (k: string) => void = (): void => {};\r\n' +
+    '  onPickFont: (f: string) => void = (): void => {};\r\n' +
+    '  /** 第 2 批 F3：两个新覆盖层入口 + 字号回调（Index 接线）。 */\r\n' +
+    '  onOpenFontManager: () => void = (): void => {};\r\n' +
+    '  onOpenPaperCustom: () => void = (): void => {};\r\n' +
+    '  onFontSize: (v: number) => void = (v: number): void => {};\r\n' +
+    '\r\n' +
+    '  onFontSizeProp(): void {\r\n' +
+    '    this.sizeValue = this.sliderFontSize();\r\n' +
+    '    this.sizeText = this.sliderFontSize().toString();\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  /** 切机后标准件选中态与各标签本地选中值跟当前机器走（第 27 批缺的同步点）。 */\r\n' +
+    '  onMachineKindProp(): void {\r\n' +
+    '    this.machineSel = this.machineKind;\r\n' +
+    '    this.refreshPartSel();\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  onPaperKindProp(): void {\r\n' +
+    '    this.paperSel = this.paperKind;\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  onRibbonKindProp(): void {\r\n' +
+    '    this.ribbonSel = this.ribbonKind;\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  onFontKindProp(): void {\r\n' +
+    '    this.fontSel = this.fontKind;\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  onAnimModesProp(): void {\r\n' +
+    '    this.animSel = this.animModes.slice();\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  aboutToAppear(): void {\r\n' +
+    '    this.machineSel = this.machineKind;\r\n' +
+    '    this.paperSel = this.paperKind;\r\n' +
+    '    this.ribbonSel = this.ribbonKind;\r\n' +
+    '    this.fontSel = this.fontKind;\r\n' +
+    '    this.animSel = this.animModes.slice();\r\n' +
+    '    this.sizeValue = this.sliderFontSize();\r\n' +
+    '    this.sizeText = this.sliderFontSize().toString();\r\n' +
+    '    this.refreshPartSel();\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  /** 从 store 读当前机（本地选中值优先）的两件选中值（进页／切机／点按换机时调用，非响应式读取只在此处）。 */\r\n' +
+    '  private refreshPartSel(): void {\r\n' +
+    '    const machine: string = this.machineSel.length > 0 ? this.machineSel : this.machineKind;\r\n' +
+    '    const next: string[] = [];\r\n' +
+    '    for (let i = 0; i < PART_ROWS.length; i++) {\r\n' +
+    '      next.push(CustomizeStore.partVariant(PART_ROWS[i], machine));\r\n' +
+    '    }\r\n' +
+    '    this.partSel = next;\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  /** 机器永不锁定：第 9 批 F5 起**永久全开**（成就只奖行为、不再开机器；旧「改回按条件判定」的临时口径已作废）。 */\r\n' +
+    '  private unlockedMachine(kind: string): boolean {\r\n' +
+    '    return true;\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    "  private groups(): string[] { return ['english', 'chinese', 'handwriting']; }\r\n" +
+    '\r\n' +
+    '  private fontsOf(g: string): FontSpec[] {\r\n' +
+    '    const out: FontSpec[] = [];\r\n' +
+    '    for (let i = 0; i < FONTS.length; i++) {\r\n' +
+    '      if (FONTS[i].group === g) { out.push(FONTS[i]); }\r\n' +
+    '    }\r\n' +
+    '    return out;\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  /** 第 2 批 F3：某台机的字体族名（越界返回空串）。 */\r\n' +
+    '  private machineFamily(index: number): string {\r\n' +
+    "    return this.machineFonts.length > index ? this.machineFonts[index] : '';\r\n" +
+    '  }\r\n' +
+    '\r\n' +
+    '  /** 字号滑杆显示值：0（未设置）显示回落值，避免滑杆停在范围外。 */\r\n' +
+    '  private sliderFontSize(): number {\r\n' +
+    '    return this.fontSize > 0 ? this.fontSize : FONT_SIZE_FALLBACK;\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  /** 当前标签的功能说明。 */\r\n' +
+    '  private activeTabDesc(): string {\r\n' +
+    '    for (let i = 0; i < CUSTOMIZE_TABS.length; i++) {\r\n' +
+    '      if (CUSTOMIZE_TABS[i].key === this.activeTab) {\r\n' +
+    '        return CUSTOMIZE_TABS[i].desc;\r\n' +
+    '      }\r\n' +
+    '    }\r\n' +
+    "    return '';\r\n" +
+    '  }\r\n' +
+    '\r\n' +
+    '  /** 第 23 批：第 i 行的当前模式（1960s 不在回显数组里，恒写实）。 */\r\n' +
+    '  private modeAt(i: number): string {\r\n' +
+    "    return i < this.animSel.length ? this.animSel[i] : 'realistic';\r\n" +
+    '  }\r\n' +
+    '\r\n' +
+    '  // ---- 即时预览批：缩略图路径与字体样例 ----\r\n' +
+    '\r\n' +
+    '  /** 机器标签：该机顶盖小样（panel+dial+odometer+nameplate 合成，真实烘焙素材）。 */\r\n' +
+    '  private machineCoverPreview(kind: string): string {\r\n' +
+    "    return 'theme-preview/topcover-' + previewSlug(kind) + '.jpg';\r\n" +
+    '  }\r\n' +
+    '\r\n' +
+    '  /** 标准件变体缩略图：两件各自的真实渲染（键帽面／机身颗粒）。 */\r\n' +
+    '  private partPreviewPath(part: string, value: string): string {\r\n' +
+    "    if (part === 'key-grid') {\r\n" +
+    "      return 'theme-preview/keygrid-' + value + '-' + partPreviewSlug(this.machineSel) + '.jpg';\r\n" +
+    '    }\r\n' +
+    "    return 'theme-preview/body-' + bodySlugOfVariant(value) + '.jpg';\r\n" +
+    '  }\r\n' +
+    '\r\n' +
+    '  /** 当前选中字体的 FontSpec（未设置／找不到回'... 19424 more characters
+  
+      at TestContext.<anonymous> (file:///D:/HarmonyAPP/carriagereturn/.worktrees/keycap-polish/.tmp/pre/tools/tests/customize-static.test.mjs:95:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "/**\r\n * 回车 · 换装页（§4）+ 沉浸式（§2.10）\r\n *\r\n * 五标签页：机器（含动画模式）／纸张（含纸张自定义入口）／色带／字体（含字号滑杆＋字体管理）／标准件。\r\n * 换装即时生效：回调回主屏，纸面与键盘立即换装（不重启、不重建编辑器）。\r\n *\r\n * 2026-12-01 主题页优化批：\r\n *  - 修标准件选中态不刷新：变体选中值改存本页 @State，点按即改本地选中，不再只靠非响应式 store 读取；\r\n *    同时按 machineKind 监听刷新，切机后选中态跟当前机一致。\r\n *  - 修字体切换看不出：字体回调改为同时写每机字体偏好并递增 fontPrefsRev（Index），选中行加金描边＋\r\n *    加深底色＋大号勾选三重标识。\r\n *  - 标签页化：五个标签各自独立说明与滚动区；字号滑杆固定在字体标签顶部（不随列表滚动），\r\n *    保住批 63「滑杆不挡列表滚动」的修法。\r\n *\r\n * 2026-12-01 主题设置即时预览批（customize/theme-preview）：\r\n *  - 所有选中项改由本页 @State 驱动（machineSel／animSel／paperSel／ribbonSel／fontSel／sizeValue／partSel）：\r\n *    点按当帧先改本地状态再回调，预览与选中态不再等 Index 回写 prop 才变化。\r\n *  - 机器标签：五机各给一张顶盖小样（真实烘焙素材 panel+dial+odometer+nameplate 合成，见\r\n *    tools/make-theme-preview-assets.py）；点按后金框与勾选当帧移到新机。\r\n *  - 标准件标签：两件每个变体一张实物缩略图（键帽帽形／机身颗粒），全部可见；\r\n *    键帽缩略图跟当前机走（2020s 无独立变体素材，回落 1920s，见 REPORT 已知限制）。\r\n *  - 字体标签：字号滑杆下方固定一张纸色整句样例卡，字体与字号随选中当帧变化（onSlideLive 同帧）。\r\n *  - 纸张与色带保留原预览形式，只补本地选中态（金框＋勾选当帧移动）。\r\n *\r\n * 2026-12-01 零件可用权与机型解锁对应批（customize/parts-unlock-map）：\r\n *  - 标准件只渲染**当前机型可用**的变体（CustomizeStore.partAvailableValues）；本机之外的专属涂装隐藏。\r\n *  - 切机后可用列表与选中态一起跟当前机走（machineSel 变化即重算 ForEach key 与 partSel）。\r\n *  - 缺省值由 PartVariants 显式登记五台机，2020s 不再回落到 1920s-black／1920s 件。\r\n */\r\n\r\nimport { MachineKind, PaperKind, RibbonKind, PaperFont } from '../model/DocModel';\r\nimport { MACHINES, PAPERS, RIBBONS, FONTS, FontSpec, MachineSpec, PaperSpec, RibbonSpec } from '../model/MachineCatalog';\r\nimport { FONT_SIZE_MIN, FONT_SIZE_MAX, FONT_SIZE_FALLBACK } from '../model/CustomizeCore';\r\nimport { PageShell } from './PageShell';\r\nimport { AppIcon } from './AppIcon';\r\nimport { SettingsRow } from './SettingsRow';\r\nimport { hilog } from '@kit.PerformanceAnalysisKit';\r\nimport { SpotlightStep } from './SpotlightOverlay';\r\n// 第 27 批（批 4）：标准件变体读写与登记\r\nimport { CustomizeStore } from '../services/CustomizeStore';\r\nimport { bodySlugOfVariant } from '../model/PartVariants';\r\n\r\n/** 换装页「标准件」分区只展示可切的两件（其余件本批无变体或由既有入口驱动）。 */\r\nconst PART_ROWS: string[] = ['key-grid', 'body-panel'];\r\n\r\n/** 第 23 批（19 号稿 §4-7）：机型页动画模式四行。 */\r\ninterface AnimModeRow {\r\n  machine: string;\r\n  label: string;\r\n  noteReal: string;\r\n  noteSim: string;\r\n  electric: boolean;\r\n}\r\n\r\nconst ANIM_MODE_ROWS: AnimModeRow[] = [\r\n  { machine: '1920s-upright', label: '1920s 直立式', noteReal: '写实：纸筒带纸全幅，拱固定', noteSim: '模拟：拱移动，纸筒小幅', electric: false },\r\n  { machine: '1930s-portable', label: '1930s 便携式', noteReal: '写实：纸筒带纸全幅，拱固定', noteSim: '模拟：拱移动，纸筒小幅', electric: false },\r\n  { machine: '1950s-streamlined', label: '1950s 流线型', noteReal: '写实：纸筒带纸全幅，拱固定', noteSim: '模拟：拱移动，纸筒小幅', electric: false },\r\n  { machine: '1960s-electric', label: '1960s 电动式', noteReal: '电动单套动画：纸筒全幅、拱固定、回位 150ms', noteSim: '电动单套动画', electric: true },\r\n];\r\nconst MACHINE_LABEL: Record<string, string> = {\r\n  '1920s-upright': '1920s',\r\n  '1930s-portable': '1930s',\r\n  '1950s-streamlined': '1950s',\r\n  '1960s-electric': '1960s',\r\n  // 批 74：第 5 台现代机（不补这行，主题页那颗胶囊是空文本、点不到）\r\n  '2020s-modern': '2020s',\r\n};\r\n/** 机型全名（机器标签行副标题；与动画行文案同源）。 */\r\nconst MACHINE_FULL_LABEL: Record<string, string> = {\r\n  '1920s-upright': '1920s 直立式',\r\n  '1930s-portable': '1930s 便携式',\r\n  '1950s-streamlined': '1950s 流线型',\r\n  '1960s-electric': '1960s 电动式',\r\n  '2020s-modern': '2020s 现代式',\r\n};\r\n\r\nconst PAPER_LABEL: Record<string, string> = {\r\n  'letter': '信纸', 'manuscript': '稿纸', 'postcard': '明信片', 'memo': '便签',\r\n};\r\n\r\n/** 字体样例卡整句（英文全字母句＋中文，覆盖英文与中文两组字形）。 */\r\nconst FONT_SAMPLE_SENTENCE: string = 'The quick brown fox jumps over the lazy dog.\\n回车打字机，永字八法。';\r\n\r\n// P2-5：分组标题走 string.json\r\nconst GROUP_LABEL: Record<string, Resource> = {\r\n  'english': $r('app.string.font_group_english'),\r\n  'chinese': $r('app.string.font_group_chinese'),\r\n  'handwriting': $r('app.string.font_group_handwriting'),\r\n};\r\n\r\n/** 主题页五标签（2026-12-01 主题页优化批）。 */\r\ninterface CustomizeTabDef {\r\n  key: string;\r\n  label: string;\r\n  desc: string;\r\n}\r\n\r\nconst CUSTOMIZE_TABS: CustomizeTabDef[] = [\r\n  { key: 'machine', label: '机器', desc: '选择机型与换行动画；写实／模拟只影响换行时纸筒与拱的动作。' },\r\n  { key: 'paper', label: '纸张', desc: '选择信纸／稿纸／明信片／便签；纸张自定义可调颜色、纹理与页边距。' },\r\n  { key: 'ribbon', label: '色带', desc: '选择黑／蓝／红三色色带，落字墨色即时变化。' },\r\n  { key: 'font', label: '字体', desc: '拖动字号或点选字体；字体管理可导入并应用自定义字体。' },\r\n  { key: 'parts', label: '标准件', desc: '按当前机型调整键盘帽形与机身配色。' },\r\n];\r\n\r\n/** 机器 kind → 预览素材 slug（顶盖素材五机齐全：1920s/1930s/1950s/1960s/2020s）。 */\r\nfunction previewSlug(kind: string): string {\r\n  return kind.length >= 5 ? kind.substring(0, 5) : kind;\r\n}\r\n\r\n/**\r\n * 键帽缩略图用的机型 slug：这件 2020s 从未出过独立变体素材\r\n * （批 74 定 2020s 几何与色板同 1920s），回落 1920s 并在 REPORT 已知限制中写明。\r\n */\r\nfunction partPreviewSlug(kind: string): string {\r\n  const s: string = previewSlug(kind);\r\n  return s === '2020s' ? '1920s' : s;\r\n}\r\n\r\n@Component\r\nexport struct CustomizePage {\r\n  @Prop widthVp: number = 673.7;\r\n  @Prop heightVp: number = 720;\r\n  @Prop @Watch('onMachineKindProp') machineKind: string = '1920s-upright';\r\n  /** 第 27 批：换一件变体（只换 token，几何不动）。 */\r\n  onPickPart: (part: string, value: string) => void = (part: string, value: string): void => {};\r\n  @Prop @Watch('onPaperKindProp') paperKind: string = 'LETTER';\r\n  @Prop @Watch('onRibbonKindProp') ribbonKind: string = 'BLACK';\r\n  @Prop @Watch('onFontKindProp') fontKind: string = '';\r\n\r\n  /** 当前标签（五选一）。 */\r\n  @State activeTab: string = 'machine';\r\n  /**\r\n   * 标准件两行的当前选中值（与 PART_ROWS 同序）。\r\n   * 2026-12-01：选中态必须由本页 @State 驱动——CustomizeStore.partVariant 是非响应式静态读取，\r\n   * 只把它写在渲染表达式里，点按后 ForEach 子项不会重算样式（旧实现即此 bug）。\r\n   */\r\n  @State partSel: string[] = ['', ''];\r\n  /** 即时预览批：各标签的本地选中值（点按当帧先改这里，再回调 Index 落盘）。 */\r\n  @State machineSel: string = '1920s-upright';\r\n  @State paperSel: string = 'letter';\r\n  @State ribbonSel: string = 'black';\r\n  @State fontSel: string = '';\r\n  @State animSel: string[] = ['realistic', 'realistic', 'realistic'];\r\n  /** P1-4：注册失败的字体族名（行上标「未加载」，不许静默回落）。 */\r\n  @Prop failedFonts: string[] = [];\r\n  /** 第 2 批 F3：字号（0 = 未设置，沿用 measureStage 现算值）；当前机器。 */\r\n  @Prop @Watch('onFontSizeProp') fontSize: number = 0;\r\n  /** F6/R27：字号回显文本本地即时更新。 */\r\n  @State sizeText: string = '';\r\n  @State sizeValue: number = 0;\r\n  /** 第 2 批 F3：各机器字体族名（与 MACHINES 同序；空串 = 未设置）。 */\r\n  @Prop machineFonts: string[] = [];\r\n  /** P2-14：点按缩放反馈（0.95／100ms）。 */\r\n  @State pressedKey: string = '';\r\n  onBack: () => void = (): void => {};\r\n  onPickMachine: (k: string) => void = (): void => {};\r\n  /** 第 23 批（19 号稿 §4-7）：三台手动机的模式回显（1920s／1930s／1950s）。 */\r\n  @Prop @Watch('onAnimModesProp') animModes: string[] = ['realistic', 'realistic', 'realistic'];\r\n  onPickAnimMode: (machine: string, mode: string) => void = (): void => {};\r\n  onPickPaper: (k: string) => void = (): void => {};\r\n  onPickRibbon: (k: string) => void = (): void => {};\r\n  onPickFont: (f: string) => void = (): void => {};\r\n  /** 第 2 批 F3：两个新覆盖层入口 + 字号回调（Index 接线）。 */\r\n  onOpenFontManager: () => void = (): void => {};\r\n  onOpenPaperCustom: () => void = (): void => {};\r\n  onFontSize: (v: number) => void = (v: number): void => {};\r\n\r\n  onFontSizeProp(): void {\r\n    this.sizeValue = this.sliderFontSize();\r\n    this.sizeText = this.sliderFontSize().toString();\r\n  }\r\n\r\n  /** 切机后标准件选中态与各标签本地选中值跟当前机器走（第 27 批缺的同步点）。 */\r\n  onMachineKindProp(): void {\r\n    this.machineSel = this.machineKind;\r\n    this.refreshPartSel();\r\n  }\r\n\r\n  onPaperKindProp(): void {\r\n    this.paperSel = this.paperKind;\r\n  }\r\n\r\n  onRibbonKindProp(): void {\r\n    this.ribbonSel = this.ribbonKind;\r\n  }\r\n\r\n  onFontKindProp(): void {\r\n    this.fontSel = this.fontKind;\r\n  }\r\n\r\n  onAnimModesProp(): void {\r\n    this.animSel = this.animModes.slice();\r\n  }\r\n\r\n  aboutToAppear(): void {\r\n    this.machineSel = this.machineKind;\r\n    this.paperSel = this.paperKind;\r\n    this.ribbonSel = this.ribbonKind;\r\n    this.fontSel = this.fontKind;\r\n    this.animSel = this.animModes.slice();\r\n    this.sizeValue = this.sliderFontSize();\r\n    this.sizeText = this.sliderFontSize().toString();\r\n    this.refreshPartSel();\r\n  }\r\n\r\n  /** 从 store 读当前机（本地选中值优先）的两件选中值（进页／切机／点按换机时调用，非响应式读取只在此处）。 */\r\n  private refreshPartSel(): void {\r\n    const machine: string = this.machineSel.length > 0 ? this.machineSel : this.machineKind;\r\n    const next: string[] = [];\r\n    for (let i = 0; i < PART_ROWS.length; i++) {\r\n      next.push(CustomizeStore.partVariant(PART_ROWS[i], machine));\r\n    }\r\n    this.partSel = next;\r\n  }\r\n\r\n  /** 机器永不锁定：第 9 批 F5 起**永久全开**（成就只奖行为、不再开机器；旧「改回按条件判定」的临时口径已作废）。 */\r\n  private unlockedMachine(kind: string): boolean {\r\n    return true;\r\n  }\r\n\r\n  private groups(): string[] { return ['english', 'chinese', 'handwriting']; }\r\n\r\n  private fontsOf(g: string): FontSpec[] {\r\n    const out: FontSpec[] = [];\r\n    for (let i = 0; i < FONTS.length; i++) {\r\n      if (FONTS[i].group === g) { out.push(FONTS[i]); }\r\n    }\r\n    return out;\r\n  }\r\n\r\n  /** 第 2 批 F3：某台机的字体族名（越界返回空串）。 */\r\n  private machineFamily(index: number): string {\r\n    return this.machineFonts.length > index ? this.machineFonts[index] : '';\r\n  }\r\n\r\n  /** 字号滑杆显示值：0（未设置）显示回落值，避免滑杆停在范围外。 */\r\n  private sliderFontSize(): number {\r\n    return this.fontSize > 0 ? this.fontSize : FONT_SIZE_FALLBACK;\r\n  }\r\n\r\n  /** 当前标签的功能说明。 */\r\n  private activeTabDesc(): string {\r\n    for (let i = 0; i < CUSTOMIZE_TABS.length; i++) {\r\n      if (CUSTOMIZE_TABS[i].key === this.activeTab) {\r\n        return CUSTOMIZE_TABS[i].desc;\r\n      }\r\n    }\r\n    return '';\r\n  }\r\n\r\n  /** 第 23 批：第 i 行的当前模式（1960s 不在回显数组里，恒写实）。 */\r\n  private modeAt(i: number): string {\r\n    return i < this.animSel.length ? this.animSel[i] : 'realistic';\r\n  }\r\n\r\n  // ---- 即时预览批：缩略图路径与字体样例 ----\r\n\r\n  /** 机器标签：该机顶盖小样（panel+dial+odometer+nameplate 合成，真实烘焙素材）。 */\r\n  private machineCoverPreview(kind: string): string {\r\n    return 'theme-preview/topcover-' + previewSlug(kind) + '.jpg';\r\n  }\r\n\r\n  /** 标准件变体缩略图：两件各自的真实渲染（键帽面／机身颗粒）。 */\r\n  private partPreviewPath(part: string, value: string): string {\r\n    if (part === 'key-grid') {\r\n      return 'theme-preview/keygrid-' + value + '-' + partPreviewSlug(this.machineSel) + '.jpg';\r\n    }\r\n    return 'theme-preview/body-' + bodySlugOfVariant(value) + '.jpg';\r\n  }\r\n\r\n  /** 当前选中字体的 FontSpec（未设置／找不到回"... 19424 more characters,
+    expected: /@Prop fontSize: number = 0/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tools\tests\frame-clock-p17.test.mjs:1:1
+✖ tools\tests\frame-clock-p17.test.mjs (550.3211ms)
+  'test failed'
+
+test at tools\tests\gpu-crash-fix.test.mjs:1:1
+✖ tools\tests\gpu-crash-fix.test.mjs (543.366ms)
+  'test failed'
+
+test at tools\tests\guide-keys.test.mjs:89:1
+✖ anchorId 全仓唯一且每页按 §6 配对表挂到目标组件 (4.3199ms)
+  AssertionError [ERR_ASSERTION]: Index 缺 typewriter__function_row
+      at TestContext.<anonymous> (file:///D:/HarmonyAPP/carriagereturn/.worktrees/keycap-polish/.tmp/pre/tools/tests/guide-keys.test.mjs:137:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tools\tests\stats-static.test.mjs:130:1
+✖ SettingsPage / SettingsRow：每日目标行 (1.1943ms)
+  AssertionError [ERR_ASSERTION]: SettingsPage 缺 dailyGoal prop
+      at TestContext.<anonymous> (file:///D:/HarmonyAPP/carriagereturn/.worktrees/keycap-polish/.tmp/pre/tools/tests/stats-static.test.mjs:133:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

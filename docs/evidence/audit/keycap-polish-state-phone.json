@@ -1,0 +1,62 @@
+{
+  "device": "phone",
+  "a1": "4656_keycap_polish_phone_gate_A1.png",
+  "a2": "4657_keycap_polish_phone_gate_A2.png",
+  "aState": {
+    "stage": true,
+    "partsLog": "12-02 02:45:54.587 11359 11359 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+    "stageLog": ""
+  },
+  "b1": "4658_keycap_polish_phone_gate_B1.png",
+  "b2": "4659_keycap_polish_phone_gate_B2.png",
+  "bState": {
+    "stage": true,
+    "partsLog": "12-02 02:46:32.072 12104 12104 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 02:46:32.072 12104 12104 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+    "stageLog": ""
+  },
+  "machines": {
+    "1920s": {
+      "shot": "4660_keycap_polish_phone_typing_1920s.png",
+      "wins": {
+        "stage": true,
+        "partsLog": "12-02 02:47:02.010 12104 12104 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 02:47:02.010 12104 12104 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1930s": {
+      "shot": "4661_keycap_polish_phone_typing_1930s.png",
+      "wins": {
+        "stage": true,
+        "partsLog": "12-02 02:47:28.253 12104 12104 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 02:47:28.253 12104 12104 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1950s": {
+      "shot": "4662_keycap_polish_phone_typing_1950s.png",
+      "wins": {
+        "stage": true,
+        "partsLog": "12-02 02:47:54.483 12104 12104 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 02:47:54.483 12104 12104 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "1960s": {
+      "shot": "4663_keycap_polish_phone_typing_1960s.png",
+      "wins": {
+        "stage": true,
+        "partsLog": "12-02 02:48:20.504 12104 12104 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 02:48:20.504 12104 12104 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    },
+    "2020s": {
+      "shot": "4664_keycap_polish_phone_typing_2020s.png",
+      "wins": {
+        "stage": true,
+        "partsLog": "12-02 02:48:46.143 12104 12104 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4\n12-02 02:48:46.144 12104 12104 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=362.7 geoW=362.7 fs=11.89 lh=21.0 Pw=219.8 H=308.4 carrTop=209.9 paperTop=124.9 paperBox=87.0 Hc=37.4 Hg=56.0 leverH=93.4 keybedH=37.4",
+        "stageLog": ""
+      }
+    }
+  },
+  "themeParts": "4665_keycap_polish_phone_theme_parts.png",
+  "collection": "4666_keycap_polish_phone_collection.png",
+  "next": 4667
+}

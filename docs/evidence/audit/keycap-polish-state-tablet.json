@@ -1,0 +1,62 @@
+{
+  "device": "tablet",
+  "a1": "4645_keycap_polish_tablet_gate_A1.png",
+  "a2": "4646_keycap_polish_tablet_gate_A2.png",
+  "aState": {
+    "stage": true,
+    "partsLog": "12-02 02:39:45.120 18086 18086 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4\n12-02 02:40:01.237 18086 18086 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4",
+    "stageLog": ""
+  },
+  "b1": "4647_keycap_polish_tablet_gate_B1.png",
+  "b2": "4648_keycap_polish_tablet_gate_B2.png",
+  "bState": {
+    "stage": true,
+    "partsLog": "12-02 02:40:34.221 18773 18773 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4\n12-02 02:40:34.221 18773 18773 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4",
+    "stageLog": ""
+  },
+  "machines": {
+    "1920s": {
+      "shot": "4649_keycap_polish_tablet_typing_1920s.png",
+      "wins": {
+        "stage": true,
+        "partsLog": "12-02 02:41:06.621 18773 18773 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4\n12-02 02:41:06.621 18773 18773 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4",
+        "stageLog": ""
+      }
+    },
+    "1930s": {
+      "shot": "4650_keycap_polish_tablet_typing_1930s.png",
+      "wins": {
+        "stage": true,
+        "partsLog": "12-02 02:41:35.138 18773 18773 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4\n12-02 02:41:35.138 18773 18773 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4",
+        "stageLog": ""
+      }
+    },
+    "1950s": {
+      "shot": "4651_keycap_polish_tablet_typing_1950s.png",
+      "wins": {
+        "stage": true,
+        "partsLog": "12-02 02:42:03.740 18773 18773 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4\n12-02 02:42:03.740 18773 18773 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4",
+        "stageLog": ""
+      }
+    },
+    "1960s": {
+      "shot": "4652_keycap_polish_tablet_typing_1960s.png",
+      "wins": {
+        "stage": true,
+        "partsLog": "12-02 02:42:32.055 18773 18773 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4\n12-02 02:42:32.055 18773 18773 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4",
+        "stageLog": ""
+      }
+    },
+    "2020s": {
+      "shot": "4653_keycap_polish_tablet_typing_2020s.png",
+      "wins": {
+        "stage": true,
+        "partsLog": "12-02 02:43:00.004 18773 18773 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4\n12-02 02:43:00.004 18773 18773 I A00100/com.dlzz.carriagereturn/MainScreen: parts stageW=673.7 geoW=440.0 fs=16.21 lh=28.6 Pw=408.3 H=720.0 carrTop=403.2 paperTop=295.6 paperBox=109.6 Hc=69.4 Hg=104.1 leverH=173.5 keybedH=69.4",
+        "stageLog": ""
+      }
+    }
+  },
+  "themeParts": "4654_keycap_polish_tablet_theme_parts.png",
+  "collection": "4655_keycap_polish_tablet_collection.png",
+  "next": 4656
+}
