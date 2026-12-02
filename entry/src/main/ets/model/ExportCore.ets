@@ -27,6 +27,8 @@ export interface ExportResult {
 export interface ExportLine {
   text: string;
   ribbon: string;
+  /** 照片插入 正文批：照片行路径（非空即为照片行；导出只过滤、不渲染图片）。 */
+  photo?: string;
 }
 
 /**

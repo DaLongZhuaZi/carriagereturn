@@ -13,7 +13,7 @@
  * 若将来改为常驻可见组件，须像卡片那样把正文在进入前算好再传进来。
  */
 
-import { DocData, RibbonKind } from '../model/DocModel';
+import { DocData, DocLine, RibbonKind } from '../model/DocModel';
 import { findRibbon } from '../model/MachineCatalog';
 import { docStore } from '../services/DocStore';
 import {
@@ -78,8 +78,13 @@ export struct ExportTemplate {
   private bodyLines(): ExportLine[] {
     const out: ExportLine[] = [];
     if (this.sheetLines.length > 0) {
-      for (let i = 0; i < this.sheetLines.length && i < EXPORT_BODY_LINES; i++) {
-        out.push(this.sheetLines[i]);
+      for (let i = 0; i < this.sheetLines.length && out.length < EXPORT_BODY_LINES; i++) {
+        // 照片插入 正文批：照片行不占导出模板行（v1 导出不含照片）。
+        const ln: ExportLine = this.sheetLines[i];
+        if (ln.photo !== undefined && ln.photo.length > 0) {
+          continue;
+        }
+        out.push(ln);
       }
       return out;
     }
@@ -87,8 +92,12 @@ export struct ExportTemplate {
     if (d === null) {
       return out;
     }
-    for (let i = 0; i < d.lines.length && i < EXPORT_BODY_LINES; i++) {
-      out.push({ text: d.lines[i].text, ribbon: d.lines[i].ribbon as string });
+    for (let i = 0; i < d.lines.length && out.length < EXPORT_BODY_LINES; i++) {
+      const ln: DocLine = d.lines[i];
+      if (ln.photo !== undefined && ln.photo.length > 0) {
+        continue;
+      }
+      out.push({ text: ln.text, ribbon: ln.ribbon as string });
     }
     return out;
   }

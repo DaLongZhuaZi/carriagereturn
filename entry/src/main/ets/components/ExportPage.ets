@@ -233,7 +233,12 @@ export struct ExportPage {
       return out;
     }
     for (let i = 0; i < d.lines.length; i++) {
-      out.push({ text: d.lines[i].text, ribbon: d.lines[i].ribbon as string });
+      // 照片插入 正文批：照片行不进导出模板（v1 导出不含照片）。
+      const ln: DocLine = d.lines[i];
+      if (ln.photo !== undefined && ln.photo.length > 0) {
+        continue;
+      }
+      out.push({ text: ln.text, ribbon: ln.ribbon as string });
     }
     return out;
   }
@@ -321,7 +326,12 @@ export struct ExportPage {
     const first: DocLine[] = sheets.length > 0 ? sheets[0] : d.lines;
     const out: ExportLine[] = [];
     for (let i = 0; i < first.length; i++) {
-      out.push({ text: first[i].text, ribbon: first[i].ribbon as string });
+      // 照片插入 正文批：照片行不占导出行（v1 导出不含照片）。
+      const ln: DocLine = first[i];
+      if (ln.photo !== undefined && ln.photo.length > 0) {
+        continue;
+      }
+      out.push({ text: ln.text, ribbon: ln.ribbon as string });
     }
     out.push({ text: '', ribbon: RibbonKind.BLACK as string });
     out.push({ text: '共 ' + (sheets.length + 1).toString() + ' 纸', ribbon: RibbonKind.BLACK as string });
@@ -408,6 +418,10 @@ export struct ExportPage {
     for (let si = 0; si < sheets.length; si++) {
       const rows: ExportLine[] = [];
       for (const line of sheets[si]) {
+        // 照片插入 正文批：照片行不进导出（TXT/PDF 均不含照片，也不留空行）。
+        if (line.photo !== undefined && line.photo.length > 0) {
+          continue;
+        }
         rows.push({ text: line.text, ribbon: line.ribbon as string });
       }
       groups.push(rows);
@@ -415,6 +429,9 @@ export struct ExportPage {
     const cur: ExportLine[] = [];
     if (d !== null) {
       for (const line of d.lines) {
+        if (line.photo !== undefined && line.photo.length > 0) {
+          continue;
+        }
         cur.push({ text: line.text, ribbon: line.ribbon as string });
       }
     }

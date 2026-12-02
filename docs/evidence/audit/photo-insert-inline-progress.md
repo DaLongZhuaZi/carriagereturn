@@ -13,8 +13,8 @@
 | I1 | 模型与存储 | 完成 | 见「阶段 I1」提交 |
 | I2 | 打字页 | 完成 | 见「阶段 I2」提交 |
 | I3 | 文档视图正文 | 完成 | 见「阶段 I3」提交 |
-| I4 | 导出 | 进行中 | — |
-| I5 | 不动项核对 | 待做 | — |
+| I4 | 导出 | 完成 | 见「阶段 I4」提交 |
+| I5 | 不动项核对 | 进行中 | — |
 | I6 | 双机验真与 REPORT | 待做 | — |
 
 ## 阶段 0：准备
@@ -112,6 +112,27 @@
 
 - 构建：`hvigorw ... assembleHap --no-daemon` → **BUILD SUCCESSFUL in 24 s 181 ms**，0 ERROR。
 - 双机实拍留 I6。
+
+## 阶段 I4：导出
+
+### 改动清单
+
+| 文件 | 改动 |
+|---|---|
+| `entry/src/main/ets/model/ExportCore.ets` | `ExportLine` 加可选 `photo?: string`（导出只过滤、不渲染图片） |
+| `entry/src/main/ets/components/ExportPage.ets` | `previewOf`／`previewForRange`／`groupsOf` 拼 `ExportLine` 时跳过 `photo` 非空行 |
+| `entry/src/main/ets/components/ExportTemplate.ets` | `bodyLines()` 过滤照片行（调用方逐纸行与回落读文档两条路径都过滤） |
+
+### 实现要点
+
+- 照片行不占导出行与模板名额：TXT/PDF/PNG 三条路径都不再把照片行当空白行。
+- `buildPdf` 未改：它读 `docStore.readPlainText()`（= 阶段 I1 已跳过照片行的 `plainTextOf`），已核对无需改动。
+- v1 导出仍不含照片，用户已在导出入口看到 `photo_export_warning` 提示（I3 计数扩展）。
+
+### 验证
+
+- 构建：`hvigorw ... assembleHap --no-daemon` → **BUILD SUCCESSFUL in 28 s 938 ms**，0 ERROR。
+- 导出一致性实拍留 I6。
 
 
 
