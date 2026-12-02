@@ -132,9 +132,51 @@ export class DocStore {
       if (parsed.lines === undefined || parsed.lines.length === 0) {
         return null;
       }
+      // 照片插入 正文批（M15/S13）：读盘归一化＋存在性检查，只在内存生效，不回写磁盘。
+      this.normalizePhotosOnLoad(parsed);
       return parsed;
     } catch (e) {
       return null;
+    }
+  }
+
+  /**
+   * 照片插入 正文批：读盘归一化。
+   * - photo 非空即照片行，忽略同行 text（损坏数据按照片行处理）。
+   * - coverPhoto 与各行（含归档纸）photo 文件不存在时内存视为空（置 undefined），不回写磁盘。
+   */
+  private normalizePhotosOnLoad(data: DocData): void {
+    if (data.meta !== undefined && data.meta.coverPhoto !== undefined) {
+      if (data.meta.coverPhoto.length === 0 || !this.photoFileExists(data.meta.coverPhoto)) {
+        data.meta.coverPhoto = undefined;
+      }
+    }
+    if (data.lines !== undefined) {
+      this.normalizeLinesPhotos(data.lines);
+    }
+    if (data.sheets !== undefined) {
+      for (const sheet of data.sheets) {
+        this.normalizeLinesPhotos(sheet);
+      }
+    }
+  }
+
+  private normalizeLinesPhotos(lines: DocLine[]): void {
+    for (const line of lines) {
+      if (line.photo !== undefined && line.photo.length > 0) {
+        line.text = '';
+        if (!this.photoFileExists(line.photo)) {
+          line.photo = undefined;
+        }
+      }
+    }
+  }
+
+  private photoFileExists(path: string): boolean {
+    try {
+      return fs.accessSync(path);
+    } catch (e) {
+      return false;
     }
   }
 
@@ -151,11 +193,19 @@ export class DocStore {
     if (!this.initialized) {
       return false;
     }
-    // 照片插入 封面批（A1）：删文档前清本篇封面照片文件（槽位独占，无引用检查）。
+    // 照片插入（A1）：删文档前清本篇全部照片文件（封面＋正文当前纸＋全部归档纸）。
     // 进回收站不删文件；housekeeping 的 30 天过期清理复用本方法，随之继承。
     const data: DocData | null = this.load(id);
     if (data !== null && data.meta !== undefined && data.meta.coverPhoto !== undefined) {
       this.deletePhotoFile(data.meta.coverPhoto);
+    }
+    if (data !== null && data.lines !== undefined) {
+      this.deleteLinePhotos(data.lines);
+    }
+    if (data !== null && data.sheets !== undefined) {
+      for (const sheet of data.sheets) {
+        this.deleteLinePhotos(sheet);
+      }
     }
     this.unlinkIfPresent(this.docPath(id));
     this.unlinkIfPresent(this.textPath(id));
@@ -178,6 +228,15 @@ export class DocStore {
       const err: BusinessError = e as BusinessError;
       hilog.warn(DOMAIN, TAG, 'deletePhotoFile failed %{public}s: %{public}s', path,
         err.message === undefined ? '' : err.message);
+    }
+  }
+
+  /** 删一组行里的全部照片文件（正文批；归档纸同样适用）。 */
+  private deleteLinePhotos(lines: DocLine[]): void {
+    for (const line of lines) {
+      if (line.photo !== undefined && line.photo.length > 0) {
+        this.deletePhotoFile(line.photo);
+      }
     }
   }
 
@@ -501,11 +560,17 @@ export class DocStore {
     const total: number = sheets.length + 1;
     for (let i = 0; i < sheets.length; i++) {
       for (const line of sheets[i]) {
+        if (line.photo !== undefined && line.photo.length > 0) {
+          continue;   // 照片插入 正文批：照片行不产生 .txt 空行
+        }
         parts.push(line.text);
       }
       parts.push(sheetSeparatorText(i + 1, total));
     }
     for (const line of data.lines) {
+      if (line.photo !== undefined && line.photo.length > 0) {
+        continue;
+      }
       parts.push(line.text);
     }
     return parts.join('\n') + '\n';

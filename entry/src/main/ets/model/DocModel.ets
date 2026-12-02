@@ -65,6 +65,12 @@ export enum CorrectionMode {
 export interface DocLine {
   text: string;
   ribbon: RibbonKind;
+  /**
+   * 照片插入 正文批：照片行在应用沙箱内的绝对路径。
+   * 一行要么是文字行（photo 为空），要么是照片行（text 为空，photo 为路径）。
+   * 可选字段：老文档无此字段即文字行；图片字节绝不进 JSON，只存路径。
+   */
+  photo?: string;
 }
 
 /** 一份文档的元数据。 */
