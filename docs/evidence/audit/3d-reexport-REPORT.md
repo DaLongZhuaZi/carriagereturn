@@ -174,5 +174,13 @@ P0 只对 1920s 原件做过拒载探针，「5 台同源、预计都需转换�
 
 ## 9. 远端
 
-- 分支 `3d-models-reexport` 已推送；远端 HEAD 核对见 §9 补充（`gh api` 回执）。
+- 分支 `3d-models-reexport` 已推送。
+- 远端 HEAD 核对：
+
+  ```powershell
+  gh api repos/DaLongZhuaZi/carriagereturn/commits/3d-models-reexport --jq .sha
+  # → 57b21554ebbe0be171de268b8d442e9463faec6b（E3 提交，与本地 HEAD 一致）
+  ```
+
+- 本报告其后仅有文档性收尾提交；分支最终 HEAD 以推送回执为准，交付消息中一并给出。
 - **未合 main。**
