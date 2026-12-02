@@ -12,7 +12,7 @@
 | 0 | 准备：核对 HEAD、设计稿落仓 | 完成 | 见本文件所在提交 |
 | C1 | 模型与存储 | 完成 | 见「阶段 C1」提交 |
 | C2 | 封面界面与选图 | 完成 | 见「阶段 C2」提交 |
-| C3 | 导出提示 | 进行中 | — |
+| C3 | 导出提示 | 完成 | 见「阶段 C3」提交 |
 | C4 | 不动项核对 | 未开始 | — |
 | C5 | 测试与验真 | 未开始 | — |
 
@@ -68,6 +68,23 @@
 - 构建 BUILD SUCCESSFUL；本地单测 28/28。
 - 双机四态实拍留 C5。
 
+## 阶段 C3：导出提示（完成）
+
+### 改动清单
+
+| 文件 | 改动 |
+|---|---|
+| `entry/src/main/ets/services/ExportService.ets` | 加 `coverPhotoCountOf(docId)`：读文档 `meta.coverPhoto`，封面批只计封面一张 |
+| `entry/src/main/ets/components/ExportPage.ets` | 保存/分享入口先 `warnPhotoIfNeeded()`；有照片弹 AppDialog（`photo_export_warning`，N 按范围统计：整篇/当前纸计本篇封面，整卷宗累加各篇封面）；确认后按待续动作放行一次（`runSave(true)`／`runShare(true)`），取消不动状态 |
+
+- 服务边界：`ExportService` 只做计数与字节，不弹窗；弹窗归 `ExportPage`（与现有 saveBytes／ShareService 的边界一致）。
+- 弹窗锚点：`export__photo_warn_confirm`（继续导出）、`export__photo_warn_cancel`。
+
+### 验证
+
+- 构建 BUILD SUCCESSFUL；本地单测 28/28。
+- 实拍提示弹窗留 C5。
+
 ## 下一阶段
 
-C3：导出入口检测封面照片，非空先弹 `photo_export_warning`（N＝封面数），确认后继续导出。
+C4：核对 `git diff` 不动项（DocLine、行编辑、Index、几何、ExportTemplate、纸纹/色带/换纸、DossierPage、列表卡片、FunctionRow、PaperSheet/PaperStage）。

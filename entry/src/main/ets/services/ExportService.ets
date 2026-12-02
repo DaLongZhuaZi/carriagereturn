@@ -43,6 +43,19 @@ const PDF_BODY_MIN_Y: number = 48;
 /** 导出字节构建（全静态，无状态）。 */
 export class ExportService {
   /**
+   * 照片插入 封面批（C3）：本文档照片总数，封面批只计封面一张。
+   * 导出入口（ExportPage 的保存/分享）先调本方法判定是否需要「导出不含照片」提示；
+   * 本服务只做字节，不弹窗。正文批把计数扩展到正文照片行（N＝封面＋全部照片行）。
+   */
+  static coverPhotoCountOf(docId: string): number {
+    const data = docStore.load(docId);
+    if (data === null || data.meta === undefined || data.meta.coverPhoto === undefined) {
+      return 0;
+    }
+    return data.meta.coverPhoto.length > 0 ? 1 : 0;
+  }
+
+  /**
    * 纯文本导出：读文档 .txt → UTF-8 字节。
    * 文本为空也返回 ok（由导出页的 onBeforeExport 负责“空文档”判定）。
    */

@@ -17,6 +17,7 @@
 
 import { PageShell } from './PageShell';
 import { AppIcon } from './AppIcon';
+import { AppDialog } from './AppDialog';
 import { DocData, DocLine, DocSummary, RibbonKind } from '../model/DocModel';
 import { findRibbon } from '../model/MachineCatalog';
 import { docStore } from '../services/DocStore';
@@ -168,6 +169,10 @@ export struct ExportPage {
   @State previewEmpty: boolean = false;
   @State docTitleState: string = '';
   @State dateText: string = '';
+  /** 照片插入 封面批（C3）：含照片时导出前提示的弹窗与待续动作（save/share）。 */
+  @State photoWarnVisible: boolean = false;
+  @State photoWarnCount: number = 0;
+  @State photoWarnAction: string = '';
 
   /** 本次页面写下的分享临时文件；aboutToDisappear 统一删。 */
   private tmpFiles: string[] = [];
@@ -615,9 +620,64 @@ export struct ExportPage {
     hilog.error(DOMAIN, TAG, 'export failed key=%{public}s err=%{public}s', key, this.errorMsg);
   }
 
+  /**
+   * 照片插入 封面批（C3）：按当前导出范围统计照片数。
+   * 封面批只计封面一张；整卷宗范围把各篇封面相加。文案 N 由调用方格式化。
+   */
+  private photoCountForExport(): number {
+    if (this.range === 'dossier') {
+      if (this.targetDossierId.length === 0) {
+        return 0;
+      }
+      const docs: DocSummary[] = docStore.listByDossier(this.targetDossierId);
+      let n: number = 0;
+      for (const sum of docs) {
+        n += ExportService.coverPhotoCountOf(sum.id);
+      }
+      return n;
+    }
+    if (this.targetDocId.length === 0) {
+      return 0;
+    }
+    return ExportService.coverPhotoCountOf(this.targetDocId);
+  }
+
+  /** 含照片则先弹提示并返回 true（本次导出暂停，等用户确认）。 */
+  private warnPhotoIfNeeded(kind: string): boolean {
+    const n: number = this.photoCountForExport();
+    if (n <= 0) {
+      return false;
+    }
+    this.photoWarnCount = n;
+    this.photoWarnAction = kind;
+    this.photoWarnVisible = true;
+    hilog.info(DOMAIN, TAG, 'photo export warning shown count=%{public}s action=%{public}s',
+      n.toString(), kind);
+    return true;
+  }
+
+  /** 用户确认「继续导出」：按待续动作放行一次。 */
+  private confirmPhotoWarn(): void {
+    const action: string = this.photoWarnAction;
+    this.photoWarnVisible = false;
+    this.photoWarnAction = '';
+    if (action === 'save') {
+      this.runSave(true).catch((e: BusinessError) => {
+        this.failWith('export_save_failed', e.message === undefined ? '' : e.message);
+      });
+    } else if (action === 'share') {
+      this.runShare(true).catch((e: BusinessError) => {
+        this.failWith('export_share_failed', e.message === undefined ? '' : e.message);
+      });
+    }
+  }
+
   /** 保存：onBeforeExport → building → ExportService → FileHelper.saveBytes（ok/cancel/error）。 */
-  private async runSave(): Promise<void> {
+  private async runSave(skipPhotoWarn: boolean = false): Promise<void> {
     if (this.isBusy() || this.phase === PHASE_EMPTY) {
+      return;
+    }
+    if (!skipPhotoWarn && this.warnPhotoIfNeeded('save')) {
       return;
     }
     if (!this.onBeforeExport(this.range, this.targetDossierId)) {
@@ -665,8 +725,11 @@ export struct ExportPage {
   }
 
   /** 分享：onBeforeExport → building → 写临时文件 → ShareService（已调起即成功）。 */
-  private async runShare(): Promise<void> {
+  private async runShare(skipPhotoWarn: boolean = false): Promise<void> {
     if (this.isBusy() || this.phase === PHASE_EMPTY) {
+      return;
+    }
+    if (!skipPhotoWarn && this.warnPhotoIfNeeded('share')) {
       return;
     }
     if (!this.onBeforeExport(this.range, this.targetDossierId)) {
@@ -1273,17 +1336,50 @@ export struct ExportPage {
     .width('100%').height('100%')
   }
 
+  /** 照片插入 封面批（C3）：含照片时的导出提示（确认后继续，取消不动状态）。 */
+  @Builder
+  photoWarnBody() {
+    Column() {
+      Text($r('app.string.photo_export_warning', this.photoWarnCount))
+        .fontSize(15).fontColor('#e8ddc9').width('100%')
+      Text($r('app.string.photo_export_continue')).fontSize(15).fontColor('#c9a45c')
+        .id('export__photo_warn_confirm')
+        .width('100%').textAlign(TextAlign.Center).margin({ top: 20 })
+        .onClick(() => { this.confirmPhotoWarn(); })
+      Text($r('app.string.cancel')).fontSize(15).fontColor('rgba(232,221,201,0.6)')
+        .id('export__photo_warn_cancel')
+        .width('100%').textAlign(TextAlign.Center).margin({ top: 16 })
+        .onClick(() => {
+          this.photoWarnVisible = false;
+          this.photoWarnAction = '';
+        })
+    }.width('100%').alignItems(HorizontalAlign.Start)
+  }
+
   build() {
-    PageShell({
-        guidePage: 'export',
-      widthVp: this.widthVp,
-      heightVp: this.heightVp,
-      title: $r('app.string.page_export'),
-      onBack: () => { this.handleBack(); },
-      subtitle: $r('app.string.guide_export_hint'),
-      showSubtitle: true,
-      content: (): void => { this.body() },
-    })
+    Stack({ alignContent: Alignment.TopStart }) {
+      PageShell({
+          guidePage: 'export',
+        widthVp: this.widthVp,
+        heightVp: this.heightVp,
+        title: $r('app.string.page_export'),
+        onBack: () => { this.handleBack(); },
+        subtitle: $r('app.string.guide_export_hint'),
+        showSubtitle: true,
+        content: (): void => { this.body() },
+      })
+      AppDialog({
+        visible: this.photoWarnVisible,
+        widthVp: this.widthVp,
+        heightVp: this.heightVp,
+        onClose: () => {
+          this.photoWarnVisible = false;
+          this.photoWarnAction = '';
+        },
+        content: (): void => { this.photoWarnBody() },
+      })
+    }
+    .width(this.widthVp).height(this.heightVp)
   }
 }
 
