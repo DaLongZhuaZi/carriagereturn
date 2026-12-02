@@ -58,19 +58,41 @@ export enum CorrectionMode {
 }
 
 /**
+ * 行内墨色分段（打字页换色批）。
+ * - n：本段字符数；ribbon：本段墨色。所有段 n 之和必须等于 DocLine.text.length。
+ * - 仅当一行内出现两种以上墨色时才写 runs；整行同色时只写 DocLine.ribbon（老格式不变）。
+ */
+export interface RibbonRun {
+  n: number;
+  ribbon: RibbonKind;
+}
+
+/**
  * 一行落字。
  * - text 只存该行可见字符，不含换行符（换行以"新的一行"表示）。
- * - ribbon 记录该行落字时的色带：同一文档内换装不影响已有落字。
+ * - ribbon 记录该行首个分段的色带：同一文档内换装不影响已有落字。
+ * - runs 可选：行内多种墨色时按字符数分段（如先红后黑）；缺省即整行用 ribbon。
  */
 export interface DocLine {
   text: string;
   ribbon: RibbonKind;
+  /**
+   * 打字页换色批：行内墨色分段。老文档无此字段＝整行单色（行为完全不变）。
+   * 只有同一行内拨过色带、出现两种以上颜色时才写；文本仍以 text 为唯一事实源。
+   */
+  runs?: RibbonRun[];
   /**
    * 照片插入 正文批：照片行在应用沙箱内的绝对路径。
    * 一行要么是文字行（photo 为空），要么是照片行（text 为空，photo 为路径）。
    * 可选字段：老文档无此字段即文字行；图片字节绝不进 JSON，只存路径。
    */
   photo?: string;
+  /**
+   * 打字页换字体批：本行是否由自动换行（软换行）产生。
+   * true＝上一行排满后折下来的续行；显式回车产生的行不带此字段。
+   * 换字体时先合并软换行续行、再按新字宽重排，才不会留下旧字宽下的提前断行。
+   */
+  soft?: boolean;
 }
 
 /** 一份文档的元数据。 */

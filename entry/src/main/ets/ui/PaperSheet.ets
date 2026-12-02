@@ -10,14 +10,16 @@
  * 服务不写死文案：纸面常驻引导句由调用方传入 resource 句柄解析后的字符串。
  */
 
-import { CursorPos, DocLine, PaperFont } from '../model/DocModel';
+import { CursorPos, DocLine, PaperFont, RibbonRun } from '../model/DocModel';
 
 export interface PaperRow {
   /** DocLine 的索引，作为 LazyForEach 的 key 与 List 位置。 */
   line: number;
   text: string;
-  /** 该行落字时的色带。 */
+  /** 该行落字时的色带（行内多色时为首段颜色）。 */
   ribbon: string;
+  /** 打字页换色批：行内墨色分段（仅多色行有）；缺省即整行用 ribbon。 */
+  runs?: RibbonRun[];
   /** 该行是否仍在编辑中（决定光标是否画在此行）。 */
   active: boolean;
   /** 照片插入 正文批：照片行在沙箱内的绝对路径（非空即照片行）。 */

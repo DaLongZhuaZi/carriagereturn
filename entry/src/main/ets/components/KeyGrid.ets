@@ -50,6 +50,10 @@ const KB_LEGEND_UP: number = 5.0;  // 批 76 废弃：改用 legendUpRatio(machi
 const KB_STEM_H: number = 6.6;
 const KB_STEM_W: number = 2;
 
+/** 打字页长按空格批：按住 400ms 起连输，间隔 85ms（仅空格键，其它键不重复）。 */
+const SPACE_HOLD_MS: number = 400;
+const SPACE_REPEAT_MS: number = 85;
+
 interface K33Key { label: string; legend: string; sub: string; w: number; kind: string; up: string; alt: string; }
 interface K33Row { y: number; keys: K33Key[]; }
 interface K33Placed { label: string; legend: string; sub: string; x: number; y: number; w: number; kind: string; id: string; up: string; alt: string; }
@@ -92,6 +96,10 @@ export struct KeyGrid {
   @Prop foldBand: boolean = false;
   @Prop commitSeq: number = 0;
   @State pressedId: string = '';
+  /** 打字页长按空格批：按住 400ms 后开始连输，间隔 85ms（仅空格键）。 */
+  private spaceHoldTimer: number = -1;
+  private spaceRepeatTimer: number = -1;
+  private spaceRepeatCap: K33Placed | null = null;
   onCapDown: (cap: CapDef) => void = (cap: CapDef): void => {};
   onCapUp: (cap: CapDef) => void = (cap: CapDef): void => {};
   onCapSlide: (cap: CapDef) => void = (cap: CapDef): void => {};
@@ -414,6 +422,42 @@ export struct KeyGrid {
       (KB_X0 * this.kx()).toFixed(1), this.heightVp.toFixed(1));
   }
 
+  /** 打字页长按空格批：按住 400ms 后每 85ms 追加一个空格（只对空格键生效）。 */
+  private startSpaceRepeat(p: K33Placed): void {
+    this.stopSpaceRepeat();
+    this.spaceRepeatCap = p;
+    this.spaceHoldTimer = setTimeout(() => {
+      this.spaceHoldTimer = -1;
+      const cap: K33Placed | null = this.spaceRepeatCap;
+      if (cap === null) {
+        return;
+      }
+      this.spaceRepeatTimer = setInterval(() => {
+        const cur: K33Placed | null = this.spaceRepeatCap;
+        if (cur !== null) {
+          this.onCapDown(this.capFor(cur));
+        }
+      }, SPACE_REPEAT_MS);
+    }, SPACE_HOLD_MS);
+  }
+
+  /** 松开/取消/离页：两段计时器都必须清掉，绝不把空格漏到下一页。 */
+  private stopSpaceRepeat(): void {
+    if (this.spaceHoldTimer >= 0) {
+      clearTimeout(this.spaceHoldTimer);
+      this.spaceHoldTimer = -1;
+    }
+    if (this.spaceRepeatTimer >= 0) {
+      clearInterval(this.spaceRepeatTimer);
+      this.spaceRepeatTimer = -1;
+    }
+    this.spaceRepeatCap = null;
+  }
+
+  aboutToDisappear(): void {
+    this.stopSpaceRepeat();
+  }
+
   /** 键帽（一个原生 Button；尺寸固定，不随 sx/sy 缩放——设计稿 §3.4）。 */
   @Builder
   capCell(p: K33Placed) {
@@ -480,8 +524,15 @@ export struct KeyGrid {
       if (e.type === TouchType.Down) {
         this.pressedId = p.id;
         this.onCapDown(this.capFor(p));
+        // 打字页长按空格批：只有空格键起 400ms 长按重复；其它键绝不重复。
+        if (p.kind === 'space') {
+          this.startSpaceRepeat(p);
+        } else {
+          this.stopSpaceRepeat();
+        }
       } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
         this.pressedId = '';
+        this.stopSpaceRepeat();
         this.onCapUp(this.capFor(p));
       }
     })

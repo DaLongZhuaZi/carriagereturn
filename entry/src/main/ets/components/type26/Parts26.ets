@@ -12,7 +12,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
  *   → TopCover26（独立文件，2026-11-30 顶盖重构阶段 1 替换旧顶盖井组件）→ 功能行／字体牌／候选条 → KeyWell → KeyGrid
  */
 
-import { MachineKind, RibbonKind } from '../../model/DocModel';
+import { MachineKind, RibbonKind, RibbonRun } from '../../model/DocModel';
 import { findRibbon, tierToken } from '../../model/MachineCatalog';
 import { PaperRow } from '../../ui/PaperSheet';
 
@@ -535,6 +535,8 @@ export struct CandStrip26 {
   @Prop sy: number = 1;
   @Prop candidates: string[] = [];
   @Prop pinyin: string = '';
+  /** 打字页候选栏字体批：与纸面同源的渲染族名（候选词与拼音串共用）。 */
+  @Prop candFontFamily: string = 'CourierPrime';
   /** F5/R1：候选字号与页码走 AppStorage（@Prop 经 Stage26 槽位不刷新）。 */
   @StorageLink('candFont') fontSizeVp: number = 15;
   @StorageLink('candPage') pageNo: number = 0;
@@ -560,6 +562,11 @@ export struct CandStrip26 {
   }
   private canPage(): boolean {
     return this.pageCount > 1;
+  }
+
+  /** 翻页热区宽度：从候选栏左缘到候选词行起点（右侧对称），设计基准约 40vp。 */
+  private pageHotW(): number {
+    return (this.widthVp - 300 * this.sx) / 2 + 18 * this.sx;
   }
 
   /**
@@ -590,12 +597,13 @@ export struct CandStrip26 {
       Row({ space: 8 * this.sx }) {
         if (this.pinyin.length > 0 && this.candidates.length > 0) {
           Text(this.pinyin + ' ').fontSize(13)
+            .fontFamily(this.candFontFamily)
             .fontColor(this.isLightBase() ? '#5a4a33' : '#b8a98f')
-            .fontFamily('CourierPrime')
         }
         ForEach(this.shown(), (c: string, i: number) => {
           Text(c)
             .fontSize(this.fontSizeVp)
+            .fontFamily(this.candFontFamily)
             .fontColor(this.isLightBase() ? '#241f19' : '#f0e8d8')
             .maxLines(1)
             // 批 62 收尾：候选格的无障碍文本＝候选词本身（读屏朗读与格内显示一致）
@@ -608,20 +616,37 @@ export struct CandStrip26 {
       .clip(true)
       .justifyContent(FlexAlign.Center)
       .position({ x: (this.widthVp - 300 * this.sx) / 2 + 18 * this.sx, y: 14 * this.sy })
-      // F5/R1：翻页箭头绝对定位在纸条两端（Roll 内部放不下时也不会被挤掉）
+      // F4：翻页热区——左右各占一条从栏缘到候选词行起点的整高竖条，
+      // 箭头字形居中；候选词行（x 41.35·sx 起，宽 264·sx）不被覆盖。
       if (this.canPage() && this.pageNo > 0) {
-        Text('‹').fontSize(18)
-          .fontColor(this.isLightBase() ? '#5a4a33' : '#d8c9ab')
-          .position({ x: (this.widthVp - 300 * this.sx) / 2 + 2 * this.sx, y: 12 * this.sy })
-          .accessibilityText('上一页候选')
-          .onClick(() => { this.onPrevPage(); })
+        Column() {
+          Text('‹').fontSize(18)
+            .fontFamily(this.candFontFamily)
+            .fontColor(this.isLightBase() ? '#5a4a33' : '#d8c9ab')
+        }
+        .width(this.pageHotW())
+        .height(this.heightVp)
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+        .backgroundColor('#00000000')
+        .position({ x: 0, y: 0 })
+        .accessibilityText('上一页候选')
+        .onClick(() => { this.onPrevPage(); })
       }
       if (this.canPage() && this.pageNo + 1 < this.pageCount) {
-        Text('›').fontSize(18)
-          .fontColor(this.isLightBase() ? '#5a4a33' : '#d8c9ab')
-          .position({ x: (this.widthVp + 300 * this.sx) / 2 - 16 * this.sx, y: 12 * this.sy })
-          .accessibilityText('下一页候选')
-          .onClick(() => { this.onNextPage(); })
+        Column() {
+          Text('›').fontSize(18)
+            .fontFamily(this.candFontFamily)
+            .fontColor(this.isLightBase() ? '#5a4a33' : '#d8c9ab')
+        }
+        .width(this.pageHotW())
+        .height(this.heightVp)
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+        .backgroundColor('#00000000')
+        .position({ x: this.widthVp - this.pageHotW(), y: 0 })
+        .accessibilityText('下一页候选')
+        .onClick(() => { this.onNextPage(); })
       }
     }
     .width(this.widthVp).height(this.heightVp)
@@ -646,6 +671,34 @@ function ribbonKindOf(value: string): RibbonKind {
 /** 该行的墨色：按行落字时记下的色带查目录（与 components/PaperSheet.ets 同口径）。 */
 function inkColorOf(row: PaperRow): string {
   return findRibbon(ribbonKindOf(row.ribbon)).inkColor;
+}
+
+/** 纸面一行的墨色片段（行内多色时按 runs 切）。 */
+interface PaperSeg {
+  text: string;
+  color: string;
+}
+
+/** 行内墨色片段：无 runs 即整行一段；有 runs 时逐段取色（越界防御性截断）。 */
+function segmentsOf(row: PaperRow): PaperSeg[] {
+  const out: PaperSeg[] = [];
+  const runs: RibbonRun[] | undefined = row.runs;
+  if (runs === undefined || runs.length === 0) {
+    out.push({ text: row.text, color: inkColorOf(row) });
+    return out;
+  }
+  let pos: number = 0;
+  for (let i = 0; i < runs.length; i++) {
+    let end: number = pos + runs[i].n;
+    if (end > row.text.length) {
+      end = row.text.length;
+    }
+    if (end > pos) {
+      out.push({ text: row.text.substring(pos, end), color: findRibbon(runs[i].ribbon).inkColor });
+    }
+    pos = end;
+  }
+  return out;
 }
 
 @Component
@@ -692,6 +745,19 @@ export struct PaperPanel26 {
 
   private textW(): number {
     return this.widthVp - this.marginLVp - this.marginRVp;
+  }
+
+  /** ForEach key 用：行内墨色分段签名（分段变化时重建该行）。 */
+  private runKey(row: PaperRow): string {
+    const runs: RibbonRun[] | undefined = row.runs;
+    if (runs === undefined) {
+      return '';
+    }
+    let s: string = '';
+    for (let i = 0; i < runs.length; i++) {
+      s = s + runs[i].n.toString() + runs[i].ribbon;
+    }
+    return s;
   }
 
   @Builder
@@ -792,6 +858,21 @@ export struct PaperPanel26 {
             .width(this.textW())
             .height(row.photoHeightVp !== undefined && row.photoHeightVp > 0
               ? row.photoHeightVp : this.lineHeightVp)
+          } else if (row.runs !== undefined && row.runs.length > 1) {
+            // 打字页换色批：同一行有多个墨色段时用 Span 逐段上色。
+            Text() {
+              ForEach(segmentsOf(row), (seg: PaperSeg, k: number) => {
+                Span(seg.text)
+                  .fontSize(this.fontSizeVp)
+                  .fontFamily(this.fontFamily)
+                  .fontColor(seg.color)
+              }, (seg: PaperSeg, k: number) => k.toString() + ':' + seg.color)
+            }
+            .lineHeight(this.lineHeightVp)
+            .width(this.textW())
+            .textAlign(TextAlign.Start)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Clip })
           } else {
             Text(row.text.length > 0 ? row.text : ' ')
               .fontSize(this.fontSizeVp)
@@ -804,6 +885,7 @@ export struct PaperPanel26 {
               .textOverflow({ overflow: TextOverflow.Clip })
           }
         }, (row: PaperRow, i: number) => i.toString() + ':' + row.text + ':' + row.ribbon +
+          ':' + this.runKey(row) +
           ':' + (row.photo === undefined ? '' : row.photo) +
           ':' + (row.photoSelected === true ? '1' : '0') +
           ':' + (row.active ? '1' : '0'))

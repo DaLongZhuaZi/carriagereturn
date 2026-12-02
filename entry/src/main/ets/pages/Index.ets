@@ -100,6 +100,7 @@ import { CANDIDATE_COUNT_DEFAULT, CANDIDATE_SIZE_DEFAULT, clampCandidateCount, c
 import { CustomizeStore, PaperValues } from '../services/CustomizeStore';
 import { deleteModeOf, volumeToPref, prefToVolume, paperPrefOf } from '../model/SettingsCore';
 import { clampFontSize, effectiveFontSize, lineHeightOf, ImportedFont } from '../model/CustomizeCore';
+import { hasAsciiMetrics, asciiAdvanceEm, averageAsciiEm } from '../model/FontMetrics';
 import { slotOf } from '../model/LeverStateCore';
 import { BLUEPRINT_1920 } from '../machines/1920s/Blueprint';
 import { BLUEPRINT_1930 } from '../machines/1930s/Blueprint';
@@ -2300,9 +2301,10 @@ struct Index {
    * 每落一字：纸与字车共用的偏移 O 左移「当前字宽」（物理模型，§2.7 解除授权后）。
    * 不用 travelPerChar（最大行程/每行字数）—— 那会让纸移得比字距慢、末字屏 x 右漂。
    */
-  private stepCarriageLeft(): void {
-    // D3：O −= advance（当前字符宽），不再用 travelPerChar 当行程
-    const dO: number = this.currentAdvance();
+  private stepCarriageLeft(ch: string = ''): void {
+    // D3：O −= advance（当前字符宽），不再用 travelPerChar 当行程；
+    // 换字体批：传入刚落下的字符，按该字体该字形的实际字宽走（比例字体不再用平均宽）。
+    const dO: number = ch.length > 0 ? this.charWidthVp(ch) : this.currentAdvance();
     let target: number = this.carriageOffsetVp - dO;
     // 批 55：行程限幅——O 一律钳在 [−65, 0]（纸左缘最多出屏 10%）
     const limit: number = -Math.min(this.maxTravelVp, this.CARRIAGE_TRAVEL_LIMIT_VP);
@@ -2429,6 +2431,8 @@ struct Index {
         // 导入字体（imp-*）：直接采用族名，不回落到随包默认
         this.fontFamily = family;
         hilog.info(DOMAIN, TAG, 'apply imported font family=%{public}s', family);
+        // 打字页换字体批：导入字体也要走同一套行宽/光标刷新（未收录族名按 0.6em 口径）
+        this.refreshAfterFontChange();
         return;
       }
     }
@@ -2438,6 +2442,33 @@ struct Index {
     this.fontFamily = chosen.familyName;
     this.docModel.setFont(chosen.font);
     this.fontPlateLabel = fontDisplayName(chosen.font);
+    // 打字页换字体批：单点补齐与 applyFontSize 同口径的刷新链——
+    // 实测字宽 → 每行字数/行程 → 合并软换行续行并按新字宽重排 → 行数据 → 纸高纸顶
+    // → 光标偏移 → 中文候选窗光标矩形。所有入口（字体条轮换／换装页／字体管理页）都走这里。
+    this.refreshAfterFontChange();
+  }
+
+  /** 打字页换字体批：字体变更后的统一刷新链（与 applyFontSize 的 M-6 五步同口径，另补光标两项）。 */
+  private refreshAfterFontChange(): void {
+    this.measureAdvance();
+    this.recalcTravel();
+    this.mergeSoftAndRewrap();
+    this.syncRows();
+    this.recalcPaperHeight();
+    this.recalcOffsetFromCursor();
+    this.pushCnCursor();
+    hilog.info(DOMAIN, TAG, 'fontMetrics applied family=%{public}s advEng=%{public}s advCjk=%{public}s',
+      this.fontFamily, this.advEngVp.toFixed(2), this.advCjkVp.toFixed(2));
+  }
+
+  /** 先合并自动换行续行（显式回车不动），再按当前字宽把超宽行断开。 */
+  private mergeSoftAndRewrap(): void {
+    const merged: number = this.docModel.mergeSoftLines();
+    this.rewrapAllOnLoad();
+    if (merged > 0) {
+      hilog.info(DOMAIN, TAG, 'font reflow mergedSoft=%{public}s lines=%{public}s',
+        merged.toString(), this.docModel.getLines().length.toString());
+    }
   }
 
   /** 字体条显示名（'Courier Prime'）：族名无空格，不能直接当界面文字（第 5 批回批修正）。 */
@@ -2500,7 +2531,7 @@ struct Index {
     this.lineHeightVp = lineHeightOf(v);
     this.measureAdvance();
     this.recalcTravel();
-    this.rewrapAllOnLoad();
+    this.mergeSoftAndRewrap();
     this.syncRows();
     this.recalcPaperHeight();
     hilog.info(DOMAIN, TAG, 'fontSize apply=%{public}s lineHeight=%{public}s',
@@ -2681,6 +2712,9 @@ struct Index {
     this.flushSave();
     // 第 2 批 F3：每机字号是用户覆盖值，换机后按新机重新量一次（含 measureAdvance）
     this.measureStage();
+    // 打字页换字体批：换机同时换了字体与字号，measureStage 之后按最终字号再走一遍刷新链
+    // （合并软换行→重排→纸高/纸顶→光标），避免用旧字号断行留下提前换行。
+    this.refreshAfterFontChange();
     // 第 25 批（批 2）：机身明暗变了 → 顶栏/字体条/系统栏前景色跟着换（浅机身用深色）
     this.applySystemBarContentColor();
     this.fadeSwitch();
@@ -2932,7 +2966,9 @@ struct Index {
       const cPx: number = mu.measureText({ textContent: '永', fontSize: this.fontSizeVp, fontFamily: this.genericFamilyFor(this.fontFamily) });
       // Courier Prime 的 hmtx 实测 1228/2048 = 0.600 em（fontTools 直读 ttf）。
       // MeasureUtils 看不到 registerFont 注册的族名（会回落系统比例字体），故只记录、不回写。
-      this.advEngVp = this.fontSizeVp * 0.6;
+      // 打字页换字体批：字宽改为按**当前字体**查 ttf 离线表（FontMetrics），
+      // 窄字体不再沿用 0.6em 的宽口径（否则换窄字体后仍按旧宽提前换行）。
+      this.advEngVp = this.fontSizeVp * averageAsciiEm(this.fontFamily);
       this.advCjkVp = this.fontSizeVp;
       const iPx: number = mu.measureText({ textContent: 'i', fontSize: this.fontSizeVp, fontFamily: this.genericFamilyFor(this.fontFamily) });
       const mPx: number = mu.measureText({ textContent: 'm', fontSize: this.fontSizeVp, fontFamily: this.genericFamilyFor(this.fontFamily) });
@@ -2952,6 +2988,11 @@ struct Index {
     const code: number = ch.length > 0 ? ch.charCodeAt(0) : 65;
     if (this.isFullWidth(code)) {
       return this.advCjkVp > 0 ? this.advCjkVp : this.fontSizeVp;
+    }
+    // 打字页换字体批：ASCII 按当前字体的 ttf 字宽表逐字取宽（比例字体不再一刀切 0.6em）；
+    // 表外字符（导入字体/扩展拉丁）回落到该字体的平均字宽。
+    if (code >= 32 && code <= 126) {
+      return this.fontSizeVp * asciiAdvanceEm(this.fontFamily, code);
     }
     return this.advEngVp > 0 ? this.advEngVp : this.fontSizeVp * 0.6;
   }
@@ -3228,10 +3269,8 @@ struct Index {
       if (cut < 0) {
         break;
       }
-      const tail: string = cur.text.substring(cut);
-      cur.text = cur.text.substring(0, cut);
-      const created: DocLine = { text: tail, ribbon: cur.ribbon };
-      lines.splice(idx + 1, 0, created);
+      // 换色/换字体批：走模型的分行入口，尾段继承墨色分段并标记 soft（软换行续行）。
+      this.docModel.splitLineAt(idx, cut);
       changed = true;
       if (cursorLine === idx && cursorOffset > cut) {
         cursorLine = idx + 1;
@@ -3717,6 +3756,12 @@ struct Index {
   }
 
   private onCapDown(cap: CapDef): void {
+    // 打字页长按空格批：长按计时器可能在离页瞬间仍在走——不在打字页就一律不落字，
+    // 保证切页/切后台不漏空格（KeyGrid 自身 aboutToDisappear 也会清计时器）。
+    const top: string = this.navStack.length > 0 ? this.navStack[this.navStack.length - 1] : 'home';
+    if (top !== 'typewriter') {
+      return;
+    }
     if (cap.isExtra) {
       return;
     }
@@ -4035,12 +4080,16 @@ struct Index {
     } catch (e) {
       nextMeas = -1;
     }
-    if ((nextRaw > limit || (nextMeas >= 0 && nextMeas > limit)) && this.docModel.getCursor().offset > 0) {
+    // 打字页换字体批：随包字体已有 ttf 精确字宽表，nextRaw 就是渲染宽度口径；
+    // 只有导入字体（表外）才继续用实测兜底，避免系统回落比例字体把行提前打断。
+    const hasExactMetrics: boolean = hasAsciiMetrics(this.fontFamily);
+    if ((nextRaw > limit || (!hasExactMetrics && nextMeas >= 0 && nextMeas > limit))
+      && this.docModel.getCursor().offset > 0) {
       hilog.info(DOMAIN, TAG,
         'autoWrap by position offset=%{public}s strikeX=%{public}s nextRaw=%{public}s limit=%{public}s',
         this.carriageOffsetVp.toFixed(2), (this.stageWidth * 0.5).toFixed(2),
         nextRaw.toFixed(2), limit.toFixed(2));
-      this.onNewline();
+      this.onNewline(true);
     }
     const outcome = this.docModel.insertText(ch, this.charsPerLine());
     this.syncRows();
@@ -4050,7 +4099,7 @@ struct Index {
       this.recalcPaperHeight('photo-type');
     }
     this.animateGuide();
-    this.stepCarriageLeft();
+    this.stepCarriageLeft(ch);
     // 批 54：量宽族与渲染族同源；此处与退格共用 measureLineWidth()
     this.measureLineWidth();
     hilog.info(DOMAIN, TAG, 'committed ch=[%{public}s] shift=%{public}s sym=%{public}s', ch,
@@ -4071,7 +4120,7 @@ struct Index {
     }
     // 行满自动换行：同样走换行回位，不许让字车条停在行末位置开始下一行
     if (this.docModel.getCursor().offset > this.charsPerLine()) {
-      this.onNewline();
+      this.onNewline(true);
     }
     // 每次落字后把光标矩形推给输入法，候选窗跟着走
     this.pushCnCursor();
@@ -4089,9 +4138,9 @@ struct Index {
     for (let i = 0; i < cursor.offset && i < line.text.length; i++) {
       w += this.charWidthVp(line.text.charAt(i));
     }
-    // 载入 O 与打字同口径：O = −travelPerChar × 光标列，钳制到 [−maxTravelVp, 0]
-    // （旧写法用 −(stageWidth−56)=−306.7vp 当限，与打字的 −maxTravelVp=−64vp 差 4.8 倍）
-    let o: number = -this.travelPerChar * cursor.offset;
+    // 载入 O 与打字同口径：O = −光标前各字实际字宽之和（换字体批：不再用平均字宽×列数，
+    // 比例字体下光标/纸偏移才能跟着真实字宽走），钳制到 [−maxTravelVp, 0]
+    let o: number = -w;
     // 批 55：与打字同一限幅口径
     // 批 63 阶段 0（任务 1／N1）：超限后赋的是 limit 本身（−65vp），与 stepCarriageLeft 同款；
     // 旧写法赋 −maxTravelVp（平板上 −308vp）会把纸推出画面左缘。
@@ -4541,7 +4590,7 @@ struct Index {
     }
   }
 
-  private onNewline(): void {
+  private onNewline(soft: boolean = false): void {
     // 批 68（任务 3）：回车也回位
     this.settlePaperOffset();
     // §18.6 第 1 件：与删／退行统一守旗
@@ -4595,7 +4644,7 @@ struct Index {
       this.newlineBusy = true;
       this.bumpNewlineTick();
       this.hintText = '';
-      this.docModel.newline();
+      this.docModel.newline(soft);
       this.syncRows();
       this.scheduleSave();
     }
@@ -4887,6 +4936,10 @@ struct Index {
       const row: PaperRow = {
         line: i, text: lines[i].text, ribbon: lines[i].ribbon, active: i === cursor.line,
       };
+      // 打字页换色批：行内多色时把分段一并交给纸面（老文档无 runs → 整行单色）
+      if (lines[i].runs !== undefined) {
+        row.runs = lines[i].runs;
+      }
       const photo: string | undefined = lines[i].photo;
       if (photo !== undefined && photo.length > 0) {
         row.photo = photo;
@@ -5361,6 +5414,8 @@ struct Index {
       sx: this.xk(), sy: this.yk(),
       candidates: this.langZh && this.pinyinReady ? this.candCurrent : [],
       pinyin: this.langZh && this.pinyinReady ? this.cnPinyin : '',
+      // F5：候选词与拼音串跟随纸面同源字体（与 PaperPanel26 / KeyGrid 同一表达式）
+      candFontFamily: this.genericFamilyFor(this.fontFamily),
       // F5/R1：字号与页码经 AppStorage 订阅，这里只传数据与回调
       onPrevPage: (): void => { this.candPrevPage(); },
       onNextPage: (): void => { this.candNextPage(); },

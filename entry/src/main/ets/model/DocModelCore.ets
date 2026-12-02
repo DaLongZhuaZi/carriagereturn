@@ -8,7 +8,7 @@
  * 硬约束：文档按行存数组 + 元数据 JSON（技术架构设计 §2），绝不存图片。
  */
 
-import { CursorPos, DocData, DocLine, DocMeta, MachineKind, PaperFont, PaperKind, RibbonKind } from './DocModel';
+import { CursorPos, DocData, DocLine, DocMeta, MachineKind, PaperFont, PaperKind, RibbonKind, RibbonRun } from './DocModel';
 import { DEFAULT_FONT, DEFAULT_MACHINE, DEFAULT_PAPER, DEFAULT_RIBBON } from './MachineCatalog';
 
 /** 行内文本编辑结果，供上层决定是否触发行末预告铃。 */
@@ -79,17 +79,161 @@ export class DocModel {
     }
   }
 
-  /** 逐行归一化：照片行 text 一律清空；返回新数组，不改调用方数据。 */
+  /** 逐行归一化：照片行 text 一律清空；runs 长度对不上时丢弃（老文档单色行行为不变）。 */
   private normalizeLines(src: DocLine[]): DocLine[] {
     const out: DocLine[] = [];
     for (const line of src) {
       if (line.photo !== undefined && line.photo.length > 0) {
         out.push({ text: '', ribbon: line.ribbon, photo: line.photo });
       } else {
-        out.push({ text: line.text, ribbon: line.ribbon });
+        const runs: RibbonRun[] | undefined = this.validRuns(line);
+        const next: DocLine = { text: line.text, ribbon: line.ribbon };
+        if (runs !== undefined) {
+          next.runs = runs;
+          next.ribbon = runs[0].ribbon;
+        }
+        if (line.soft === true) {
+          next.soft = true;
+        }
+        out.push(next);
       }
     }
     return out;
+  }
+
+  /** 校验行内分段：段数非空、每段 n>0、总和等于 text 长度；否则返回 undefined（按整行单色）。 */
+  private validRuns(line: DocLine): RibbonRun[] | undefined {
+    const src: RibbonRun[] | undefined = line.runs;
+    if (src === undefined || src.length === 0) {
+      return undefined;
+    }
+    const out: RibbonRun[] = [];
+    let total: number = 0;
+    for (const r of src) {
+      if (r.n <= 0) {
+        return undefined;
+      }
+      out.push({ n: r.n, ribbon: r.ribbon });
+      total += r.n;
+    }
+    if (total !== line.text.length) {
+      return undefined;
+    }
+    return out;
+  }
+
+  /** 该行的分段（未写 runs 时用整行 ribbon 折算）；空行返回空数组。 */
+  private runsOf(line: DocLine): RibbonRun[] {
+    const valid: RibbonRun[] | undefined = this.validRuns(line);
+    if (valid !== undefined) {
+      return valid;
+    }
+    if (line.text.length > 0) {
+      return [{ n: line.text.length, ribbon: line.ribbon }];
+    }
+    return [];
+  }
+
+  /** 写回分段：合并相邻同色段；只剩一段时省略 runs（保持老格式）。 */
+  private applyRuns(line: DocLine, runs: RibbonRun[]): void {
+    const merged: RibbonRun[] = [];
+    for (const r of runs) {
+      if (r.n <= 0) {
+        continue;
+      }
+      if (merged.length > 0 && merged[merged.length - 1].ribbon === r.ribbon) {
+        merged[merged.length - 1].n = merged[merged.length - 1].n + r.n;
+      } else {
+        merged.push({ n: r.n, ribbon: r.ribbon });
+      }
+    }
+    if (merged.length === 0) {
+      line.runs = undefined;
+      return;
+    }
+    line.ribbon = merged[0].ribbon;
+    if (merged.length === 1) {
+      line.runs = undefined;
+    } else {
+      line.runs = merged;
+    }
+  }
+
+  /** 在分段 offset 处插入 n 个指定墨色字符。 */
+  private insertIntoRuns(runs: RibbonRun[], offset: number, n: number,
+    ribbon: RibbonKind): RibbonRun[] {
+    const out: RibbonRun[] = [];
+    let pos: number = 0;
+    let inserted: boolean = false;
+    for (const r of runs) {
+      const start: number = pos;
+      const end: number = pos + r.n;
+      if (!inserted && offset <= end) {
+        if (offset > start) {
+          out.push({ n: offset - start, ribbon: r.ribbon });
+        }
+        out.push({ n: n, ribbon: ribbon });
+        inserted = true;
+        if (end > offset) {
+          out.push({ n: end - offset, ribbon: r.ribbon });
+        }
+      } else {
+        out.push({ n: r.n, ribbon: r.ribbon });
+      }
+      pos = end;
+    }
+    if (!inserted) {
+      out.push({ n: n, ribbon: ribbon });
+    }
+    return out;
+  }
+
+  /** 从分段中删掉下标 at 的一个字符。 */
+  private removeFromRuns(runs: RibbonRun[], at: number): RibbonRun[] {
+    const out: RibbonRun[] = [];
+    let pos: number = 0;
+    let removed: boolean = false;
+    for (const r of runs) {
+      const start: number = pos;
+      const end: number = pos + r.n;
+      if (!removed && at >= start && at < end) {
+        const before: number = at - start;
+        const after: number = end - at - 1;
+        if (before > 0) {
+          out.push({ n: before, ribbon: r.ribbon });
+        }
+        if (after > 0) {
+          out.push({ n: after, ribbon: r.ribbon });
+        }
+        removed = true;
+      } else {
+        out.push({ n: r.n, ribbon: r.ribbon });
+      }
+      pos = end;
+    }
+    return out;
+  }
+
+  /** 在 offset 处把分段切成前后两段。 */
+  private splitRuns(runs: RibbonRun[], offset: number): RibbonRun[][] {
+    const head: RibbonRun[] = [];
+    const tail: RibbonRun[] = [];
+    let pos: number = 0;
+    for (const r of runs) {
+      const start: number = pos;
+      const end: number = pos + r.n;
+      if (end <= offset) {
+        head.push({ n: r.n, ribbon: r.ribbon });
+      } else if (start >= offset) {
+        tail.push({ n: r.n, ribbon: r.ribbon });
+      } else {
+        const left: number = offset - start;
+        head.push({ n: left, ribbon: r.ribbon });
+        tail.push({ n: r.n - left, ribbon: r.ribbon });
+      }
+      pos = end;
+    }
+    return [head, tail];
   }
 
   /** 该行是否照片行（photo 非空）。 */
@@ -256,13 +400,18 @@ export class DocModel {
       createdLine = true;
     }
     let line: DocLine = this.lines[lineIndex];
-    // 墨色系统批：空行尚无可见落字，允许跟随当前色带——否则「先切拨片、再落第一个字」
-    // 会沿用建行时的旧色带。已有文字的行绝不改色（墨色以行为单位，见 DocLine.ribbon）。
+    // 墨色系统批：空行尚无可见落字，整行跟随当前色带——否则「先切拨片、再落第一个字」
+    // 会沿用建行时的旧色带。已有文字的字符各自保留原墨色（见 DocLine.runs），
+    // 新落的字永远用当前色带：同一行内拨色带后继续打字，新字立即变色，旧字不变。
     if (line.text.length === 0) {
       line.ribbon = this.meta.ribbon;
+      line.runs = undefined;
     }
     const offset: number = this.cursorPos.offset;
+    const nextRuns: RibbonRun[] = this.insertIntoRuns(
+      this.runsOf(line), offset, ch.length, this.meta.ribbon);
     line.text = line.text.substring(0, offset) + ch + line.text.substring(offset);
+    this.applyRuns(line, nextRuns);
     this.cursorPos = { line: lineIndex, offset: offset + ch.length };
     this.meta.updatedAt = Date.now();
 
@@ -304,7 +453,9 @@ export class DocModel {
     }
     const line: DocLine = this.lines[lineIndex];
     if (offset > 0) {
+      const nextRuns: RibbonRun[] = this.removeFromRuns(this.runsOf(line), offset - 1);
       line.text = line.text.substring(0, offset - 1) + line.text.substring(offset);
+      this.applyRuns(line, nextRuns);
       this.cursorPos = { line: lineIndex, offset: offset - 1 };
       this.meta.updatedAt = Date.now();
       return { changed: true, marginBell: false, lineBreak: false };
@@ -317,10 +468,15 @@ export class DocModel {
     if (this.isPhotoLine(lineIndex - 1)) {
       return this.selectPhotoLine(lineIndex - 1, lineIndex - 1, 0);
     }
-    // 行首：本行并入上一行。
+    // 行首：本行并入上一行。两行各自的墨色分段按顺序拼接（已打字符颜色不变）。
     const prev: DocLine = this.lines[lineIndex - 1];
     const mergeAt: number = prev.text.length;
+    const joined: RibbonRun[] = this.runsOf(prev);
+    for (const r of this.runsOf(line)) {
+      joined.push({ n: r.n, ribbon: r.ribbon });
+    }
     prev.text = prev.text + line.text;
+    this.applyRuns(prev, joined);
     this.lines.splice(lineIndex, 1);
     this.cursorPos = { line: lineIndex - 1, offset: mergeAt };
     this.bellRungLines = this.shiftBellLines(lineIndex);
@@ -360,20 +516,97 @@ export class DocModel {
     return { changed: true, marginBell: false, lineBreak: false };
   }
 
-  /** 回车：在光标处断行（光标之后的文本移到新行）。 */
-  newline(): EditOutcome {
+  /**
+   * 回车：在光标处断行（光标之后的文本移到新行）。
+   * @param soft 自动换行产生的续行（true）还是显式回车（false，缺省）。
+   *   软换行标记用于换字体时合并续行重排；显式回车永远保留断行。
+   */
+  newline(soft: boolean = false): EditOutcome {
     this.clearPhotoSelection();
     const lineIndex: number = this.cursorPos.line;
     const offset: number = this.cursorPos.offset;
     const line: DocLine = this.lines[lineIndex];
     const tail: string = line.text.substring(offset);
+    const parts: RibbonRun[][] = this.splitRuns(this.runsOf(line), offset);
     line.text = line.text.substring(0, offset);
+    this.applyRuns(line, parts[0]);
     const created: DocLine = { text: tail, ribbon: this.meta.ribbon };
+    // 已打字符（被折到下一行的尾部）保留原墨色；空尾行则跟随当前色带。
+    if (tail.length > 0 && parts[1].length > 0) {
+      created.ribbon = parts[1][0].ribbon;
+      this.applyRuns(created, parts[1]);
+    }
+    if (soft) {
+      created.soft = true;
+    }
     this.lines.splice(lineIndex + 1, 0, created);
     this.cursorPos = { line: lineIndex + 1, offset: 0 };
     this.bellRungLines = this.shiftBellLines(lineIndex + 1, 1);
     this.meta.updatedAt = Date.now();
     return { changed: true, marginBell: false, lineBreak: true };
+  }
+
+  /**
+   * 打字页换字体批：把一行按下标 cut 断开（供 Index 的超宽行重排用）。
+   * 尾段继承原行墨色分段，并标记为软换行续行（soft=true）。
+   * 光标数学由调用方按返回前后自行维护（Index rewrapOverwideLines 已有逻辑）。
+   */
+  splitLineAt(index: number, cut: number): void {
+    const lines: DocLine[] = this.lines;
+    if (index < 0 || index >= lines.length || cut <= 0 || cut >= lines[index].text.length) {
+      return;
+    }
+    const cur: DocLine = lines[index];
+    const tail: string = cur.text.substring(cut);
+    const parts: RibbonRun[][] = this.splitRuns(this.runsOf(cur), cut);
+    cur.text = cur.text.substring(0, cut);
+    this.applyRuns(cur, parts[0]);
+    const created: DocLine = { text: tail, ribbon: cur.ribbon, soft: true };
+    if (parts[1].length > 0) {
+      created.ribbon = parts[1][0].ribbon;
+      this.applyRuns(created, parts[1]);
+      // splitLineAt 折出来的一律是软换行续行；applyRuns 不会碰 soft。
+      created.soft = true;
+    }
+    lines.splice(index + 1, 0, created);
+  }
+
+  /**
+   * 打字页换字体批：把所有软换行续行并回上一行（显式回车行不动）。
+   * 返回合并次数；调用方随后按新字宽跑一次 rewrapOverwideLines 重排。
+   */
+  mergeSoftLines(): number {
+    let merged: number = 0;
+    let c: CursorPos = this.cursorPos;
+    let i: number = 1;
+    while (i < this.lines.length) {
+      const cur: DocLine = this.lines[i];
+      const prev: DocLine = this.lines[i - 1];
+      if (cur.soft === true && !this.isPhotoLine(i) && !this.isPhotoLine(i - 1)) {
+        const prevLen: number = prev.text.length;
+        const joined: RibbonRun[] = this.runsOf(prev);
+        for (const r of this.runsOf(cur)) {
+          joined.push({ n: r.n, ribbon: r.ribbon });
+        }
+        prev.text = prev.text + cur.text;
+        this.applyRuns(prev, joined);
+        if (c.line === i) {
+          c = { line: i - 1, offset: prevLen + c.offset };
+        } else if (c.line > i) {
+          c = { line: c.line - 1, offset: c.offset };
+        }
+        this.lines.splice(i, 1);
+        merged = merged + 1;
+      } else {
+        i = i + 1;
+      }
+    }
+    if (merged > 0) {
+      this.cursorPos = c;
+      this.bellRungLines.clear();
+      this.meta.updatedAt = Date.now();
+    }
+    return merged;
   }
 
   /**

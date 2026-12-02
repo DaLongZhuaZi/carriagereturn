@@ -434,5 +434,118 @@ export default function localUnitTest() {
       expect(m.getSheets().length).assertEqual(1);
       expect(m.getSheets()[0][0].photo).assertEqual('/old.jpg');
     });
+
+    // ---- 打字页换色批：行内墨色分段 ----
+
+    it('ribbon_change_mid_line_keeps_old_chars_color', 0, () => {
+      doc.insertText('a', 40);
+      doc.insertText('a', 40);
+      doc.setRibbon(RibbonKind.RED);
+      doc.insertText('b', 40);
+      doc.insertText('b', 40);
+      const line = doc.getLines()[0];
+      expect(line.text).assertEqual('aabb');
+      expect(line.ribbon).assertEqual(RibbonKind.BLACK);
+      expect(line.runs === undefined).assertFalse();
+      expect(line.runs !== undefined && line.runs.length).assertEqual(2);
+      if (line.runs !== undefined) {
+        expect(line.runs[0].n).assertEqual(2);
+        expect(line.runs[0].ribbon).assertEqual(RibbonKind.BLACK);
+        expect(line.runs[1].n).assertEqual(2);
+        expect(line.runs[1].ribbon).assertEqual(RibbonKind.RED);
+      }
+    });
+
+    it('ribbon_change_on_empty_line_uses_new_color', 0, () => {
+      doc.setRibbon(RibbonKind.RED);
+      doc.insertText('a', 40);
+      const line = doc.getLines()[0];
+      expect(line.ribbon).assertEqual(RibbonKind.RED);
+      expect(line.runs === undefined).assertTrue();
+    });
+
+    it('backspace_removes_from_last_run', 0, () => {
+      doc.insertText('a', 40);
+      doc.setRibbon(RibbonKind.RED);
+      doc.insertText('b', 40);
+      doc.backspace();
+      const line = doc.getLines()[0];
+      expect(line.text).assertEqual('a');
+      expect(line.ribbon).assertEqual(RibbonKind.BLACK);
+      expect(line.runs === undefined).assertTrue();
+    });
+
+    it('newline_splits_runs_between_lines', 0, () => {
+      doc.insertText('a', 40);
+      doc.setRibbon(RibbonKind.RED);
+      doc.insertText('b', 40);
+      doc.setCursor({ line: 0, offset: 1 });
+      doc.newline();
+      expect(doc.getLines()[0].text).assertEqual('a');
+      expect(doc.getLines()[1].text).assertEqual('b');
+      expect(doc.getLines()[1].ribbon).assertEqual(RibbonKind.RED);
+    });
+
+    it('merge_line_backspace_keeps_both_run_colors', 0, () => {
+      doc.insertText('a', 40);
+      doc.newline();
+      doc.setRibbon(RibbonKind.RED);
+      doc.insertText('b', 40);
+      doc.setCursor({ line: 1, offset: 0 });
+      doc.backspace();
+      const line = doc.getLines()[0];
+      expect(line.text).assertEqual('ab');
+      expect(line.runs !== undefined && line.runs.length).assertEqual(2);
+      if (line.runs !== undefined) {
+        expect(line.runs[0].ribbon).assertEqual(RibbonKind.BLACK);
+        expect(line.runs[1].ribbon).assertEqual(RibbonKind.RED);
+      }
+    });
+
+    it('old_doc_without_runs_stays_single_color', 0, () => {
+      const data: DocData = {
+        lines: [{ text: 'old', ribbon: RibbonKind.BLUE }],
+        cursor: { line: 0, offset: 3 },
+        meta: emptyDoc().meta,
+      };
+      const m: DocModel = new DocModel(data);
+      expect(m.getLines()[0].runs === undefined).assertTrue();
+      expect(m.getLines()[0].ribbon).assertEqual(RibbonKind.BLUE);
+    });
+
+    // ---- 打字页换字体批：软换行续行合并 ----
+
+    it('soft_newline_marks_continuation_and_merges', 0, () => {
+      doc.insertText('a', 40);
+      const out = doc.newline(true);
+      expect(out.lineBreak).assertTrue();
+      doc.insertText('b', 40);
+      expect(doc.getLines()[1].soft === true).assertTrue();
+      const merged = doc.mergeSoftLines();
+      expect(merged).assertEqual(1);
+      expect(doc.getLines().length).assertEqual(1);
+      expect(doc.getLines()[0].text).assertEqual('ab');
+    });
+
+    it('explicit_newline_is_not_merged', 0, () => {
+      doc.insertText('a', 40);
+      doc.newline();
+      doc.insertText('b', 40);
+      expect(doc.getLines()[1].soft === undefined).assertTrue();
+      expect(doc.mergeSoftLines()).assertEqual(0);
+      expect(doc.getLines().length).assertEqual(2);
+    });
+
+    it('split_line_marks_tail_soft_and_keeps_runs', 0, () => {
+      doc.insertText('a', 40);
+      doc.setRibbon(RibbonKind.RED);
+      doc.insertText('b', 40);
+      doc.insertText('c', 40);
+      doc.splitLineAt(0, 1);
+      expect(doc.getLines().length).assertEqual(2);
+      expect(doc.getLines()[1].text).assertEqual('bc');
+      expect(doc.getLines()[1].soft === true).assertTrue();
+      expect(doc.getLines()[1].ribbon).assertEqual(RibbonKind.RED);
+    });
   });
 }
