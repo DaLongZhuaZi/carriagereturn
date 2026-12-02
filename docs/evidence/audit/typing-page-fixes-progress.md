@@ -11,11 +11,11 @@
 | 阶段 | 内容 | 状态 | 提交 |
 |---|---|---|---|
 | F0 | 任务书与进度文件落仓 | 完成 | 见本文件所在提交 |
-| F1 | 换色功能失效 | 待开始 | — |
-| F2 | 换字体后行宽未重算 | 待开始 | — |
-| F3 | 长按空格连输 | 待开始 | — |
-| F4 | 候选栏翻页热区 | 待开始 | — |
-| F5 | 候选栏字体跟随 | 待开始 | — |
+| F1 | 换色功能失效 | 完成 | `987357c` |
+| F2 | 换字体后行宽未重算 | 完成（含字宽实测返工） | `987357c`＋`903423c` |
+| F3 | 长按空格连输 | 完成 | `987357c` |
+| F4 | 候选栏翻页热区 | 完成 | `987357c` |
+| F5 | 候选栏字体跟随 | 完成 | `987357c` |
 | F6 | 不动项核对 | 待开始 | — |
 | F7 | 双机验真与完工报告 | 待开始 | — |
 
@@ -49,3 +49,67 @@
   `stageCandBar` 未传字体。
 
 截图：4885–4903（其中 4897 为一次误落到桌面的废片，F3 有效证据为 4898）。
+
+## 阶段 F1：换色功能失效（提交 `987357c`）
+
+- 根因：`DocLine.ribbon` 是整行单值，`insertText` 只在空行写当前色带；同行拨色带后新字沿用旧色。
+- 修复：`DocLine` 增可选 `runs: RibbonRun[]`（n＋ribbon，和为 text 长度；旧文档无此字段＝整行单色）。
+  `DocModelCore` 落字按当前色带插入分段、同色自动合并回单值格式；退格／回车／行首合行／
+  `splitLineAt` 重排全部同步维护分段。`PaperPanel26` 多色行用 Span 逐段上色；
+  `PaperRow.runs` 经 `syncRows` 传入，ForEach key 加分段签名。文本、导出、txt、光标数学不变。
+- 真机（平板，修后）：`aa`（黑）拨到 BLUE 后同行 `bb` → JSON `runs [{2 black},{2 blue}]`，
+  截图 4904 像素实测左半黑、右半蓝；换行 `cc`（蓝）后拨回 BLACK 再打 `dd` →
+  `ccdd` 的分段 `[{2 blue},{2 black}]`，截图 4905 左蓝右黑。换装页色带入口同走 `applyRibbon`。
+
+## 阶段 F2：换字体后行宽未重算（提交 `987357c`＋`903423c`）
+
+- 根因：`applyMachineFont` 只改 `fontFamily`/`docModel.setFont`，不重算；且 `measureAdvance`
+  对所有字体写死 0.6em，窄字体仍按宽字距断行；自动换行续行没有标记，换宽字体后无法合并重排。
+- 修复：
+  1. `applyMachineFont` 单点调用 `refreshAfterFontChange()`：`measureAdvance`→`recalcTravel`→
+     `mergeSoftAndRewrap`→`syncRows`→`recalcPaperHeight`→`recalcOffsetFromCursor`→`pushCnCursor`；
+     导入字体分支同样走；`applyMachine` 在 `measureStage` 后按最终字号再走一遍。
+  2. 字宽按**实际渲染通用族**运行时实测：`measureAdvance` 用 MeasureUtils 量当前
+     `genericFamilyFor` 的 ASCII 0x20–0x7E 共 95 字宽并缓存（em 比例），`charWidthVp`／换行／
+     光标／字车步进全部用它；移除「平均字宽×列数」二次兜底（仅测量失败时保留）。
+     返工原因：初版用仓内 ttf 离线表，真机发现注册族名实际回落到系统通用族（Shadows 的 i
+     实际 0.26em，ttf 0.133em），与渲染不一致；故改为实测。
+  3. `DocLine.soft` 标记自动换行续行；换字体时先 `mergeSoftLines()` 合并续行再按新字宽
+     `rewrapOverwideLines()` 断开；显式回车行不动。`rewrapOverwideLines` 改走 `splitLineAt`。
+- 真机（平板，修后）：Courier 一行 30 字；切 Shadows 后同行继续打到 72 字仍只有一行
+  （4919，JSON `lines=1 len=72`）；切回 Courier 自动重排 30/30/12，续行 `soft=true`，
+  光标落最后一行行尾 offset 12（4920）。基线对照 4895（32 i 占满 741px）→4896（切窄后
+  仅 304px、旧断点未动）。
+
+## 阶段 F3：长按空格连输（提交 `987357c`）
+
+- 根因：`KeyGrid.onTouch` Down 只调一次 `onCapDown`，无重复计时器。
+- 修复：仅空格键 Down 时起 400ms 定时器，到点后每 85ms 调一次 `onCapDown`；Up/Cancel/
+  `aboutToDisappear` 全部 `stopSpaceRepeat()`；Index `onCapDown` 在非 typing 页直接返回，
+  切页/切后台不漏空格。退格/回车/Shift 行为未动。
+- 真机（平板，修后）：空格长按约 1.5s，行 13 由 10 字增至 23 字（1 个首落＋12 个重复，
+  间隔≈85ms），松开并等 2s 不再增长（4909）；长按 E 键仅 +1 字（不重复）。
+
+## 阶段 F4：候选栏翻页热区（提交 `987357c`）
+
+- 根因：翻页 `onClick` 只挂在 18 号 `‹`/`›` 字形上，命中区约 10×18vp。
+- 修复：`CandStrip26` 左右各一整高竖条热区（宽＝`(widthVp−300·sx)/2＋18·sx`，手机约 41vp，
+  平板约 77vp），箭头字形在热区内居中；热区右/左边界正好在候选词行起点/终点，不盖候选词；
+  页码可见规则（pageNo>0／还有下一页）不变。
+- 真机（平板，修后）：point (1390,1569)（热区左缘、距字形 76px）→ 翻到下一页
+  （候选由「是 时 示爱…」变「十八 石坝 势必…」，4915）；点 (60,1569) 左热区 → 回上一页
+  （4916）；点候选词「是」仍正常选词落纸（4917，光标 offset 73）。
+
+## 阶段 F5：候选栏字体跟随（提交 `987357c`）
+
+- 根因：候选 `Text` 无 `fontFamily`，拼音串写死 `CourierPrime`；`stageCandBar` 未传字体。
+- 修复：`CandStrip26` 增 `@Prop candFontFamily`，候选词、拼音串、翻页箭头共用；
+  Index 传 `genericFamilyFor(this.fontFamily)`（与纸面/键盘同源）。
+- 真机（平板，修后）：候选栏显示中 Courier→Shadows，候选栏区域裁剪（y1507–1612）
+  逐像素 diff 非零（bbox 387..1453、max 235、25794 px），基线同一比较 diff=0
+  （4902 vs 4903）；修后对照 4913（Courier）vs 4914（Shadows）。
+
+## 单测
+
+- `hvigorw ... test --no-daemon`：BUILD SUCCESSFUL（无断言失败）。
+- 用例数：40 → **49**（新增 9 条：行内墨色分段 6 条＋软换行合并/分行 3 条）。
