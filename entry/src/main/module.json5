@@ -47,6 +47,18 @@
             ]
           }
         ]
+      },
+      {
+        // 3D 查看器 P0 独立测试 Ability（临时；P1 开工前连同页面与模型一起删除）
+        "name": "ViewerTestAbility",
+        "srcEntry": "./ets/viewertest/ViewerTestAbility.ets",
+        "description": "3D viewer P0 test ability (temporary)",
+        "icon": "$media:layered_image",
+        "label": "$string:EntryAbility_label",
+        "startWindowIcon": "$media:layered_image",
+        "startWindowBackground": "$color:start_window_background",
+        "orientation": "portrait",
+        "exported": true
       }
     ]
   }
