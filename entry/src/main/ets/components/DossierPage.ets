@@ -100,7 +100,7 @@ export struct DossierPage {
 
   @Builder
   trailingBtn() {
-    Text('新建卷宗').fontSize(12).fontColor('#e8ddc9')
+    Text('新建文稿').fontSize(12).fontColor('#e8ddc9')
       .id('dossier__new_btn')
       .padding({ left: 14, right: 14, top: 7, bottom: 7 })
       .borderRadius(28)
@@ -117,7 +117,7 @@ export struct DossierPage {
     Column() {
       if (this.dossiers.length === 0 && this.unfiledCount() === 0) {
         Column() {
-          Text('还没有卷宗。新建一个，把纸装进去吧。')
+          Text('还没有文稿。新建一个，把纸装进去吧。')
             .fontSize(12).fontColor('rgba(232,221,201,0.6)')
           if (dossierStore.isIndexCorrupted()) {
             Text('索引损坏，已备份。')
@@ -188,8 +188,8 @@ export struct DossierPage {
   @Builder
   dialogBody() {
     Column() {
-      Text('新建卷宗').fontSize(17).fontWeight(FontWeight.Bold).fontColor('#e8ddc9')
-      TextInput({ placeholder: '给卷宗起个名字' })
+      Text('新建文稿').fontSize(17).fontWeight(FontWeight.Bold).fontColor('#e8ddc9')
+      TextInput({ placeholder: '给文稿起个名字' })
         .fontSize(15).fontColor('#e8ddc9').margin({ top: 14 })
         .defaultFocus(true)
         .onChange((v: string) => { this.draftName = v; })
@@ -208,7 +208,7 @@ export struct DossierPage {
         Blank()
         Text('创建').fontSize(15).fontColor('#c9a45c')
           .onClick(() => {
-            const nm: string = this.draftName.length > 0 ? this.draftName : '未命名卷宗';
+            const nm: string = this.draftName.length > 0 ? this.draftName : '未命名文稿';
             const d: Dossier = dossierStore.create(nm, this.draftCover as CoverStyle);
             this.creating = false;
             this.reload();

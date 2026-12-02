@@ -215,7 +215,7 @@ export struct HomePage {
 
       // ⑦ 底部入口行（底距 = bottomInset）
       Row() {
-        this.entryLink('卷宗', 'dossier')
+        this.entryLink('文稿', 'dossier')
         this.entryLink('收藏', 'collection')
         this.entryLink('主题', 'customize')
         this.entryLink('设置', 'settings')

@@ -533,7 +533,7 @@ export struct DossierDetailPage {
     if (this.widthVp < 600) {
       items.push(['导出', 'export']);
     }
-    items.push(['删除卷宗', 'delete']);
+    items.push(['删除文稿', 'delete']);
     return items;
   }
 
@@ -649,9 +649,9 @@ export struct DossierDetailPage {
     Column() {
       Text('删除「' + this.dName + '」').fontSize(17).fontWeight(FontWeight.Bold)
         .fontColor('#e8ddc9')
-      Text('卷宗里的 ' + this.papers.length.toString() + ' 张纸怎么办？')
+      Text('文稿里的 ' + this.papers.length.toString() + ' 张纸怎么办？')
         .fontSize(12).fontColor('rgba(232,221,201,0.75)').margin({ top: 10 })
-      Text('移出卷宗（纸变未归档）').fontSize(15).fontColor('#c9a45c')
+      Text('移出文稿（纸变未归档）').fontSize(15).fontColor('#c9a45c')
         .width('100%').textAlign(TextAlign.Center).margin({ top: 18 })
         .onClick(() => { this.confirmDel = false; this.onDeleteDossier('unfile'); })
       Text('连纸一起删').fontSize(15).fontColor('#a33327')
@@ -755,9 +755,9 @@ export struct DossierDetailPage {
   @Builder
   renameBody() {
     Column() {
-      Text('重命名卷宗').fontSize(17).fontWeight(FontWeight.Bold).fontColor('#e8ddc9')
+      Text('重命名文稿').fontSize(17).fontWeight(FontWeight.Bold).fontColor('#e8ddc9')
       // F6/R22：打开即显示当前卷宗名
-      TextInput({ text: this.draftName, placeholder: '给卷宗起个名字' })
+      TextInput({ text: this.draftName, placeholder: '给文稿起个名字' })
         .fontSize(15).fontColor('#e8ddc9').margin({ top: 14 })
         .defaultFocus(true)
         .onChange((v: string) => { this.draftName = v; })

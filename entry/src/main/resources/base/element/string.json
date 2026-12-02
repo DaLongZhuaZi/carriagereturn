@@ -150,7 +150,7 @@
     },
     {
       "name": "page_dossier",
-      "value": "卷宗"
+      "value": "文稿"
     },
     {
       "name": "page_collection",
@@ -322,31 +322,31 @@
     },
     {
       "name": "guide_home_3",
-      "value": "底部一行是卷宗、收藏、主题、设置和导出。"
+      "value": "底部一行是文稿、收藏、主题、设置和导出。"
     },
     {
       "name": "guide_dossier_title",
-      "value": "卷宗"
+      "value": "文稿"
     },
     {
       "name": "guide_dossier_hint",
-      "value": "点卷宗卡片进入内页。"
+      "value": "点文稿卡片进入内页。"
     },
     {
       "name": "guide_dossier_1",
-      "value": "卷宗用来收同一类纸。"
+      "value": "文稿用来收同一类纸。"
     },
     {
       "name": "guide_dossier_2",
-      "value": "右上角「新建卷宗」建一个。"
+      "value": "右上角「新建文稿」建一个。"
     },
     {
       "name": "guide_dossier_3",
-      "value": "点开卷宗看里面的纸。"
+      "value": "点开文稿看里面的纸。"
     },
     {
       "name": "guide_dossier_detail_title",
-      "value": "卷宗内页"
+      "value": "文稿内页"
     },
     {
       "name": "guide_dossier_detail_hint",
@@ -354,7 +354,7 @@
     },
     {
       "name": "guide_dossier_detail_1",
-      "value": "这里放这个卷宗里的纸。"
+      "value": "这里放这个文稿里的纸。"
     },
     {
       "name": "guide_dossier_detail_2",
@@ -542,7 +542,7 @@
     },
     {
       "name": "guide_onboarding_4",
-      "value": "写好的纸存在「卷宗」里，随时回来。"
+      "value": "写好的纸存在「文稿」里，随时回来。"
     },
     {
       "name": "guide_btn_skip",
@@ -810,7 +810,7 @@
     },
     {
       "name": "trash_orig_dossier",
-      "value": "原卷宗"
+      "value": "原文稿"
     },
     {
       "name": "trash_unknown_dossier",
@@ -874,7 +874,7 @@
     },
     {
       "name": "guide_trash_1",
-      "value": "点「恢复」把纸放回原卷宗；原卷宗已删除时回到未归档。"
+      "value": "点「恢复」把纸放回原文稿；原文稿已删除时回到未归档。"
     },
     {
       "name": "guide_trash_2",
@@ -1070,11 +1070,11 @@
     },
     {
       "name": "guide_onboarding2_p3_title",
-      "value": "纸与卷宗"
+      "value": "纸与文稿"
     },
     {
       "name": "guide_onboarding2_p3_body",
-      "value": "写过的纸存在卷宗里，同一类纸收在一起；删除的纸暂存回收站 30 天，可恢复。"
+      "value": "写过的纸存在文稿里，同一类纸收在一起；删除的纸暂存回收站 30 天，可恢复。"
     },
     {
       "name": "guide_onboarding2_p4_title",
@@ -1106,7 +1106,7 @@
     },
     {
       "name": "export_range_dossier",
-      "value": "整卷宗"
+      "value": "整文稿"
     },
     {
       "name": "export_range_png_hint",
