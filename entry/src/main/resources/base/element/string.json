@@ -1135,6 +1135,10 @@
     {
       "name": "photo_export_continue",
       "value": "继续导出"
+    },
+    {
+      "name": "photo_button",
+      "value": "照片"
     }
   ]
 }

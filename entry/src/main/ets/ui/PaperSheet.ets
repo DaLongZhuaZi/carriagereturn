@@ -20,6 +20,12 @@ export interface PaperRow {
   ribbon: string;
   /** 该行是否仍在编辑中（决定光标是否画在此行）。 */
   active: boolean;
+  /** 照片插入 正文批：照片行在沙箱内的绝对路径（非空即照片行）。 */
+  photo?: string;
+  /** 照片插入 正文批：照片行显示高（vp，A2：N×行高）。由 Index 按图片宽高比算好传入。 */
+  photoHeightVp?: number;
+  /** 照片插入 正文批：该照片行被第一步退格选中（2vp 金色描边）。 */
+  photoSelected?: boolean;
 }
 
 /** 纸面显示参数。三态切换只换这些布局参数，不重建编辑器（技术架构设计 §4）。 */

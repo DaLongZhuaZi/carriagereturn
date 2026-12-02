@@ -16,6 +16,7 @@ import Animator, { AnimatorOptions, AnimatorResult } from '@ohos.animator';
 import { ANIM_MODE_REALISTIC, ANIM_MODE_SIMULATED, SIM_ROLLER_K, MODE_TRANS_DUR_MS, rollerKFor } from '../model/AnimModeModel';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
+import { image } from '@kit.ImageKit';
 import { ExportService } from '../services/ExportService';
 import { ExportResult, formatDateText } from '../model/ExportCore';
 import { resourceManager } from '@kit.LocalizationKit';
@@ -34,6 +35,7 @@ import { PaperRow } from '../ui/PaperSheet';
 import { Stage26, StageLayout } from '../components/type26/Stage26';
 import { DocModel } from '../model/DocModelCore';
 import { docStore } from '../services/DocStore';
+import { FileHelper, PickedFile } from '../services/FileHelper';
 import { dossierStore } from '../services/DossierStore';
 import { DossierPage, guideStepsForDossier } from '../components/DossierPage';
 import { DossierDetailPage, guideStepsForDossierDetail } from '../components/DossierDetailPage';
@@ -358,6 +360,12 @@ struct Index {
   }
   /** 照片组件宽封顶（原生像素 guard，2048/vp2px(1)）。 */
   @State photoWidthCap: number = 0;
+  /** 照片插入 正文批：正文照片上限 10 MB（超限删拷贝拒收，不插行）。 */
+  private readonly PHOTO_INLINE_MAX_BYTES: number = 10 * 1024 * 1024;
+  /** 照片插入 正文批：选图/拷贝重入守卫（连点不开两个 picker，复用纸纹导入的形态）。 */
+  private photoInsertBusy: boolean = false;
+  /** 照片插入 正文批：照片行显示高 N（行高倍数）缓存，key＝沙箱路径。 */
+  private photoSpanCache: Map<string, number> = new Map<string, number>();
 
   @State paperHeightVp: number = PAPER_INITIAL_HEIGHT_VP;
   /** 纸宽 = 纸高 / 1.414（A4）。 */
@@ -1808,12 +1816,75 @@ struct Index {
     hilog.info(DOMAIN, TAG, 'knurl step d=%{public}d vol=%{public}d', delta, next);
   }
 
+  /**
+   * 照片插入 正文批（A2）：照片行显示行高＝N×行高，N＝clamp(ceil(按宽算出的显示高/行高), 1, 8)。
+   * 宽度用纸面文字区（与 PaperPanel26 的照片块一致）；N 按路径缓存，避免每次几何重算都读图。
+   */
+  private photoSpanLines(photo: string): number {
+    const key: string = photo + '|' + this.lineHeightVp.toFixed(2) + '|' + this.lineWidth26().toFixed(1);
+    const cached: number | undefined = this.photoSpanCache.get(key);
+    if (cached !== undefined) {
+      return cached;
+    }
+    let span: number = 1;
+    try {
+      let src: image.ImageSource | null = null;
+      try {
+        src = image.createImageSource(photo);
+      } catch (e) {
+        src = image.createImageSource('file://' + photo);
+      }
+      if (src !== null) {
+        const info: image.ImageInfo = src.getImageInfoSync(0);
+        src.release();
+        const w: number = info.size.width;
+        const h: number = info.size.height;
+        if (w > 0 && h > 0 && this.lineHeightVp > 0) {
+          const dispH: number = this.lineWidth26() * h / w;
+          span = Math.ceil(dispH / this.lineHeightVp);
+          if (span < 1) { span = 1; }
+          if (span > 8) { span = 8; }
+        }
+      }
+    } catch (e) {
+      span = 1;
+    }
+    this.photoSpanCache.set(key, span);
+    return span;
+  }
+
+  /** 第 i 行高（照片行 N×行高，文字行 1×行高）。 */
+  private rowHeightVp(index: number): number {
+    const lines: DocLine[] = this.docModel.getLines();
+    if (index >= 0 && index < lines.length) {
+      const photo: string | undefined = lines[index].photo;
+      if (photo !== undefined && photo.length > 0) {
+        return this.photoSpanLines(photo) * this.lineHeightVp;
+      }
+    }
+    return this.lineHeightVp;
+  }
+
+  /** 前 line 行的累积高（A2：光标 Y／纸顶／纸高／maxRows 都改用它）。 */
+  private paperOffsetY(line: number): number {
+    const total: number = this.docModel.getLines().length;
+    const n: number = line < total ? line : total;
+    let y: number = 0;
+    for (let i = 0; i < n; i++) {
+      y += this.rowHeightVp(i);
+    }
+    return y;
+  }
+
+  /** 当前纸全部行高和（用于纸高与换纸判定）。 */
+  private paperContentHeightVp(): number {
+    return this.paperOffsetY(this.docModel.getLines().length);
+  }
+
   private paperVisibleTargetVp(): number {
-    // 批 69：**撤掉纸高封顶**——纸高只由内容决定（31 ＋ 行高 × 行数 ＋ 6），只保留 58 下限
-    // （1 行纸不塌掉）。纸高可以远超视口高（20 行约 609vp），纸底仍由批 68 的视口锚定
-    // （Carriage26 内层 Column .height(paperAreaH())）钉住，多出来的部分从视口顶出去、被视口 clip 裁住。
-    const lines: number = this.docModel.getLines().length > 0 ? this.docModel.getLines().length : 1;
-    const v: number = 31 + this.lineHeightVp * lines + 6;   // 批 49：+6 让末行下沿不被纸底/压纸杆切
+    // 批 69：**撤掉纸高封顶**——纸高只由内容决定（31 ＋ 各行高之和 ＋ 6），只保留 58 下限
+    // （1 行纸不塌掉）。照片插入 正文批：照片行按 N×行高计入。
+    const v: number = 31 + this.paperContentHeightVp() + 6;
     return v > 58 ? v : 58;
   }
 
@@ -1844,19 +1915,19 @@ struct Index {
     return no > 0 ? no.toString() : '1';
   }
 
-  /** 纸卷上移量（光标行超出可见区时整卷上移）。 */
+  /** 纸卷上移量（光标行超出可见区时整卷上移）。照片插入 正文批：按累积行高前缀和。 */
   private paperScroll26(): number {
     // 批 47：滚动只按"当前纸高"算——纸没满高时 scroll=0，满高后每行滚一个行高
     const n: number = this.docModel.getCursor().line;
-    const lh: number = this.lineHeightVp;
     const topMargin: number = 31 * this.yk() + this.paperTitleExtraVp();
     const paperH: number = this.paperVisibleTargetVp();
-    const over: number = topMargin + n * lh + lh - paperH;
+    const over: number = topMargin + this.paperOffsetY(n) + this.rowHeightVp(n) - paperH;
     return over > 0 ? over : 0;
   }
-  /** 落字点 y（相对纸顶）。 */
+  /** 落字点 y（相对纸顶）。照片插入 正文批：光标 Y 用累积行高前缀和。 */
   private paperCursorY26(): number {
-    return 31 * this.yk() + this.paperTitleExtraVp() + this.docModel.getCursor().line * this.lineHeightVp - this.paperScroll26();
+    const n: number = this.docModel.getCursor().line;
+    return 31 * this.yk() + this.paperTitleExtraVp() + this.paperOffsetY(n) - this.paperScroll26();
   }
 
   /** 拨杆几何（旧接口保留给引导锚点）。 */
@@ -1877,7 +1948,7 @@ struct Index {
   /** 落字点标记的 y（相对纸面板顶；批 2 先按最后一行行中，批 3 帧时钟接管）。 */
   private paperCursorYVp(): number {
     const n: number = this.rows.length > 0 ? this.rows.length - 1 : 0;
-    return this.marginT() + 20 + n * this.lineHeightVp + this.lineHeightVp / 2;
+    return this.marginT() + 20 + this.paperOffsetY(n) + this.rowHeightVp(n) / 2;
   }
 
   /** 色带条 y（相对页顶；批 2 藏在纸面之下＝落字点下方一行）。 */
@@ -2765,9 +2836,10 @@ struct Index {
     // 纸带基数随字号同步变：20（底边距）+ 行高 + 44（内容顶）
     const bandShift: number = (this.isTablet || isDesk) ? 15 : 0;
     const paperBandBase: number = this.marginB() + this.lineHeightVp + 44 + bandShift;
-    // 纸顶只由「光标行」派生（空行也占行），换行/退行不再手动 ±行高
+    // 纸顶只由「光标行」派生（空行也占行），换行/退行不再手动 ±行高。
+    // 照片插入 正文批（A2）：光标行位置改累积行高前缀和 paperOffsetY。
     this.paperTopTargetVp = this.carriageTopVp - paperBandBase
-      - this.docModel.getCursor().line * this.lineHeightVp;
+      - this.paperOffsetY(this.docModel.getCursor().line);
     // 批 69：**撤掉纸顶下限 capTop**——纸顶只由「光标行」派生，没有任何下限：
     // 光标每加一行纸顶就上移一个行高，可一路到负值（屏幕上沿之上），永不回头。
     // （原来 capTop 钳制会让纸顶撞限后停住、纸高继续长 ⇒ 纸底被迫下移，这就是「占满上半部后向下延伸」。）
@@ -3137,6 +3209,12 @@ struct Index {
     let guard: number = 0;
     while (guard < 64 && idx < lines.length) {
       const cur: DocLine = lines[idx];
+      // 照片插入 正文批：照片行跳过、不终止扫描（分行永不带 photo）。
+      if (cur.photo !== undefined && cur.photo.length > 0) {
+        idx = idx + 1;
+        guard = guard + 1;
+        continue;
+      }
       let acc: number = 0;
       let cut: number = -1;
       for (let i = 0; i < cur.text.length; i++) {
@@ -3787,10 +3865,13 @@ struct Index {
 
   /** 进纸一行——只动纸与筒面，不动字车、不复位导件、不发叮声。 */
   private advancePaperOneLine(): void {
+    // 照片插入 正文批（A2）：进纸量按刚越过的那一行高（照片行 N×行高，文字行 1×）。
+    const fromLine: number = Math.max(0, this.docModel.getCursor().line - 1);
+    const step: number = this.rowHeightVp(fromLine);
     // 批 42（增补-8 §3）：与字车回位同步、同曲线、同时长（250ms FastOutSlowIn）
     this.getUIContext().animateTo({ duration: 250, curve: Curve.FastOutSlowIn }, () => {
       this.animatePaperHeight('newline');
-      this.texOffsetVp = this.texOffsetVp - this.lineHeightVp;
+      this.texOffsetVp = this.texOffsetVp - step;
     });
   }
 
@@ -3963,6 +4044,11 @@ struct Index {
     }
     const outcome = this.docModel.insertText(ch, this.charsPerLine());
     this.syncRows();
+    // 照片插入 正文批：在照片行上打字会先新建一行（lineBreak）——纸高/纸顶随之重算。
+    if (outcome.lineBreak) {
+      this.paperAnimateNext = true;
+      this.recalcPaperHeight('photo-type');
+    }
     this.animateGuide();
     this.stepCarriageLeft();
     // 批 54：量宽族与渲染族同源；此处与退格共用 measureLineWidth()
@@ -4090,6 +4176,14 @@ struct Index {
       c0.line.toString(), linesBefore.toString(), this.paperTopVp.toFixed(1));
     if (this.correctionMode === CorrectionMode.OVERWRITE) {
       const o2 = this.docModel.overwriteBack();
+      // 照片插入 正文批：覆盖退格删掉照片行时删文件；第一步只选中则重绘高亮。
+      if (o2.removedPhoto !== undefined && o2.removedPhoto.length > 0) {
+        docStore.deletePhotoFile(o2.removedPhoto);
+      }
+      if (o2.photoSelected === true) {
+        this.syncRows();
+        return;
+      }
       if (o2.changed) {
         this.syncRows();
         // 修 bug：同上，覆盖态退格也要重量行宽
@@ -4098,12 +4192,27 @@ struct Index {
         this.animateGuide();
         // 删除后推一次光标矩形，候选窗跟上
         this.pushCnCursor();
+        // 照片行删除会改变行数：重算纸顶/纸高（与普通退格同口径）
+        if (this.docModel.getLines().length !== linesBefore) {
+          this.recalcOffsetFromCursor(200);
+          this.paperAnimateNext = true;
+          this.recalcPaperHeight('photo-overwrite-del');
+          this.animateGuide();
+        }
       }
       return;
     }
     // 批 68（任务 3）：退格也回位
     this.settlePaperOffset();
     const o = this.docModel.backspace();
+    // 照片插入 正文批：删掉整行照片时清文件；第一步只选中照片行时重绘高亮（文档未变）。
+    if (o.removedPhoto !== undefined && o.removedPhoto.length > 0) {
+      docStore.deletePhotoFile(o.removedPhoto);
+    }
+    if (o.photoSelected === true && !o.changed) {
+      this.syncRows();
+      return;
+    }
     if (o.changed) {
       this.syncRows();
       // 修 bug：删字后必须重新量化行宽，否则行尾光标仍读旧宽而停在原处
@@ -4243,7 +4352,9 @@ struct Index {
     let sheetHasContent: boolean = false;
     const sheetLines = this.docModel.getLines();
     for (let si = 0; si < sheetLines.length; si++) {
-      if (sheetLines[si].text.length > 0) {
+      // 照片插入 正文批：photo 非空即有内容（仅照片的纸照常归档、计页）。
+      const ph: string | undefined = sheetLines[si].photo;
+      if (sheetLines[si].text.length > 0 || (ph !== undefined && ph.length > 0)) {
         sheetHasContent = true;
         break;
       }
@@ -4295,7 +4406,9 @@ struct Index {
         const archived: DocLine[] = [];
         const curLines = this.docModel.getLines();
         for (let ai = 0; ai < curLines.length; ai++) {
-          archived.push({ text: curLines[ai].text, ribbon: curLines[ai].ribbon });
+          archived.push({
+            text: curLines[ai].text, ribbon: curLines[ai].ribbon, photo: curLines[ai].photo,
+          });
         }
         this.docModel.pushSheet(archived);
       }
@@ -4340,6 +4453,90 @@ struct Index {
     }, 300);
   }
 
+  /**
+   * 照片插入 正文批：功能行第七键「照片」的显式链。
+   * 快照 cursor.line → picker → copyToSandbox('photo') → 10 MB 校验 → insertPhotoLine(快照行)
+   * → syncRows → flushSave → 回读校验（不一致回退内存与界面＋错误行）。
+   * 用户取消／失败均不动原状态；新拷但未落盘的文件由启动清扫收（设计稿 A1/S8）。
+   */
+  private async insertPhotoFromPicker(): Promise<void> {
+    if (this.photoInsertBusy) {
+      hilog.info(DOMAIN, TAG, 'photo insert skipped: busy');
+      return;
+    }
+    if (this.paperChanging) {
+      hilog.info(DOMAIN, TAG, 'photo insert skipped: paperChanging');
+      return;
+    }
+    this.photoInsertBusy = true;
+    const snapshotLine: number = this.docModel.getCursor().line;
+    const beforeJson: string = JSON.stringify(this.docModel.toDocData());
+    try {
+      const host = this.getUIContext().getHostContext();
+      if (host === undefined || host === null) {
+        this.hintText = this.resolveString($r('app.string.photo_error'));
+        return;
+      }
+      const ctx: common.UIAbilityContext = host as common.UIAbilityContext;
+      const picked: PickedFile | null = await FileHelper.pickImage(ctx);
+      if (picked === null) {
+        return; // 用户取消：不动任何状态
+      }
+      const dest: string | null = await FileHelper.copyToSandbox(ctx, picked.uri, 'photo');
+      if (dest === null) {
+        this.hintText = this.resolveString($r('app.string.photo_error'));
+        return;
+      }
+      if (FileHelper.statOf(dest) > this.PHOTO_INLINE_MAX_BYTES) {
+        docStore.deletePhotoFile(dest);
+        this.hintText = this.resolveString($r('app.string.photo_error_size'));
+        return;
+      }
+      // 异步选图竞态（M6）：按快照行插入；快照行已不存在则回落文末并记日志。
+      const lineCount: number = this.docModel.getLines().length;
+      let atLine: number = snapshotLine;
+      if (atLine < 0 || atLine >= lineCount) {
+        atLine = lineCount - 1;
+        hilog.warn(DOMAIN, TAG, 'photo insert snapshot line missing snap=%{public}s lines=%{public}s fallback=end',
+          snapshotLine.toString(), lineCount.toString());
+      }
+      this.docModel.insertPhotoLine(dest, atLine);
+      this.syncRows();
+      this.recalcPaperHeight('photo-insert');
+      this.docsRev = this.docsRev + 1;
+      this.flushSave();
+      // M10 回读校验：save 后重新 load 比对 photo 字段。
+      const saved: DocData | null = docStore.load(this.docId);
+      let found: boolean = false;
+      if (saved !== null && saved.lines !== undefined) {
+        for (const line of saved.lines) {
+          if (line.photo !== undefined && line.photo === dest) {
+            found = true;
+            break;
+          }
+        }
+      }
+      if (!found) {
+        hilog.error(DOMAIN, TAG, 'photo insert readback mismatch doc=%{public}s path=%{public}s',
+          this.docId, dest);
+        this.docModel = new DocModel(JSON.parse(beforeJson) as DocData);
+        this.syncRows();
+        this.recalcPaperHeight('photo-insert-rollback');
+        this.docsRev = this.docsRev + 1;
+        this.hintText = this.resolveString($r('app.string.photo_error'));
+        return;
+      }
+      this.hintText = '';
+      hilog.info(DOMAIN, TAG, 'photo inserted doc=%{public}s line=%{public}s path=%{public}s',
+        this.docId, (atLine + 1).toString(), dest);
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'photo insert failed: %{public}s', JSON.stringify(e));
+      this.hintText = this.resolveString($r('app.string.photo_error'));
+    } finally {
+      this.photoInsertBusy = false;
+    }
+  }
+
   private onNewline(): void {
     // 批 68（任务 3）：回车也回位
     this.settlePaperOffset();
@@ -4359,8 +4556,10 @@ struct Index {
     const allLines = this.docModel.getLines();
     const cur = this.docModel.getCursor();
     const isLastLine: boolean = cur.line >= allLines.length - 1;
+    const curPhoto: string | undefined = allLines[cur.line].photo;
+    const curIsPhoto: boolean = curPhoto !== undefined && curPhoto.length > 0;
 
-    if (!isLastLine) {
+    if (!isLastLine && !curIsPhoto) {
       // 下方有内容：只「下移一行」，不插行、不挤下面。光标落到下一行文字末尾（与退行对称）
       const nextText: string = allLines[cur.line + 1].text;
       const nextLen: number = nextText.length;
@@ -4376,12 +4575,16 @@ struct Index {
         (cur.line + 1).toString(), nextLen.toString(),
         this.newlineCarriageTargetO.toFixed(1), allLines.length.toString());
     } else {
-      // 末行：先判行数上限（换纸），否则插一行
-      const maxRows: number = Math.max(1, Math.floor((this.paperHeightVp - 44 - 20) / this.lineHeightVp));
-      if (allLines.length >= maxRows) {
-        hilog.info(DOMAIN, TAG, 'newlineAtLastRow -> paperChange maxRows=%{public}s', maxRows.toString());
-        this.onPaperChange('newline-auto');
-        return;
+      // 末行：先判行数上限（换纸），否则插一行。
+      // 照片插入 正文批：在照片行上回车一律在其后插空文字行（即使下方还有内容），不换纸。
+      if (!curIsPhoto) {
+        const maxContentH: number = this.paperHeightVp - 44 - 20;
+        if (this.paperContentHeightVp() >= maxContentH) {
+          hilog.info(DOMAIN, TAG, 'newlineAtLastRow -> paperChange contentH=%{public}s max=%{public}s',
+            this.paperContentHeightVp().toFixed(1), maxContentH.toFixed(1));
+          this.onPaperChange('newline-auto');
+          return;
+        }
       }
       this.newlineMoveDown = false;
       this.newlineCarriageTargetO = 0;
@@ -4674,9 +4877,18 @@ struct Index {
   private syncRows(): void {
     const lines = this.docModel.getLines();
     const cursor = this.docModel.getCursor();
+    const selectedPhoto: number = this.docModel.getSelectedPhotoLine();
     const next: PaperRow[] = [];
     for (let i = 0; i < lines.length; i++) {
-      const row: PaperRow = { line: i, text: lines[i].text, ribbon: lines[i].ribbon, active: i === cursor.line };
+      const row: PaperRow = {
+        line: i, text: lines[i].text, ribbon: lines[i].ribbon, active: i === cursor.line,
+      };
+      const photo: string | undefined = lines[i].photo;
+      if (photo !== undefined && photo.length > 0) {
+        row.photo = photo;
+        row.photoHeightVp = this.photoSpanLines(photo) * this.lineHeightVp;
+        row.photoSelected = i === selectedPhoto;
+      }
       next.push(row);
     }
     this.rows = next;
@@ -5047,6 +5259,8 @@ struct Index {
         sx: this.xk(), sy: this.yk(),
         langActive: this.langZh,
         symbolActive: this.symbolMode,
+        photoLabel: this.resolveString($r('app.string.photo_button')),
+        onPhoto: (): void => { this.insertPhotoFromPicker(); },
         onLang: (): void => {
           // F5/R18：切引擎前先清掉上一引擎的候选与预编辑，避免残留
           this.cancelCompose();

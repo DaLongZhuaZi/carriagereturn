@@ -11,8 +11,8 @@
 |---|---|---|---|
 | 0 | 准备：核对 HEAD、设计稿落仓、进度文件 | 完成 | 见本文件所在提交 |
 | I1 | 模型与存储 | 完成 | 见「阶段 I1」提交 |
-| I2 | 打字页 | 进行中 | — |
-| I3 | 文档视图正文 | 待做 | — |
+| I2 | 打字页 | 完成 | 见「阶段 I2」提交 |
+| I3 | 文档视图正文 | 进行中 | — |
 | I4 | 导出 | 待做 | — |
 | I5 | 不动项核对 | 待做 | — |
 | I6 | 双机验真与 REPORT | 待做 | — |
@@ -53,4 +53,40 @@
 
 - 构建：`hvigorw ... assembleHap --no-daemon` → **BUILD SUCCESSFUL in 36 s 577 ms**，0 ERROR（WARN 为既有项）。
 - 单测留 I6 统一补。
+
+## 阶段 I2：打字页
+
+### 改动清单
+
+| 文件 | 改动 |
+|---|---|
+| `entry/src/main/ets/components/type26/Parts26.ets` | `FunctionCaps26` 六键改七键等分（`pitchVp` 除 7）；加 `onPhoto`／`photoLabel`；第七键锚点 `function_row__photo`；`PaperPanel26` 照片行渲染分支（Image 块、圆角 8、2vp 金色选中描边） |
+| `entry/src/main/ets/ui/PaperSheet.ets` | `PaperRow` 加可选 `photo`／`photoHeightVp`／`photoSelected` |
+| `entry/src/main/ets/pages/Index.ets` | 选图插入链；`syncRows` 带 photo；几何改累积行高；换纸归档带 photo；`rewrapOverwideLines` 跳过照片行；退格删文件；照片行回车/打字语义；功能行接线 |
+| `entry/src/main/resources/base/element/string.json` | 新增 `photo_button`＝「照片」 |
+
+### 实现要点
+
+- `Index.insertPhotoFromPicker()`：重入 guard（`photoInsertBusy`）→ 快照 `cursor.line` → `FileHelper.pickImage` →
+  `copyToSandbox(ctx, uri, 'photo')` → `stat` 超 10 MB 删拷贝＋`photo_error_size` 提示 → `insertPhotoLine(dest, 快照行)`
+  （快照行越界回落文末并 `hilog.warn`）→ `syncRows` → `recalcPaperHeight` → `flushSave` → 回读 `load` 比对 photo；
+  不一致把内存恢复到插入前 JSON 快照＋`photo_error` 提示。取消/失败不动原状态。
+- `photoSpanLines(photo)`：`image.createImageSource` → `getImageInfoSync(0)` 取宽高，按纸面文字区宽算显示高，
+  N＝clamp(ceil(H/行高),1,8)；缓存 key 含路径＋行高＋行宽，避免字号/纸宽变化后取旧值。
+- A2 累积几何：`rowHeightVp(i)`、`paperOffsetY(line)`、`paperContentHeightVp()`；`paperVisibleTargetVp`、
+  `paperScroll26`、`paperCursorY26`、`paperCursorYVp`、`recalcPaperHeight` 的 `paperTopTargetVp`、
+  换行 `maxRows` 判定、`advancePaperOneLine` 的 `texOffsetVp` 步进全部改累积行高。
+- `syncRows` 为照片行填 `photo`／`photoHeightVp`／`photoSelected`；`PaperPanel26` 照片行不参与文字编辑。
+- 换纸：`sheetHasContent` 计 photo；归档拷贝带 `photo`。
+- `rewrapOverwideLines`：遇到照片行 `idx++/guard++/continue`，不终止扫描；分行不带 photo。
+- 退格：`onDelete`（普通与覆盖两路）取 `EditOutcome.removedPhoto` 调 `docStore.deletePhotoFile`；
+  `photoSelected` 时只 `syncRows` 重绘高亮。照片行删除改变行数时重算纸顶/纸高。
+- 回车：Index 对照片行特判——即使下方有内容也插空文字行（不换纸），其余行维持原「下移一行」语义。
+- 打字：模型在照片行上先建空文字行（`lineBreak=true`），Index 收到后重算纸高/纸顶。
+
+### 验证
+
+- 构建：`hvigorw ... assembleHap --no-daemon` → **BUILD SUCCESSFUL in 22 s 479 ms**，0 ERROR。
+- 双机实拍留 I6。
+
 

@@ -103,6 +103,8 @@ interface CapArgs {
   idx: number;
   cb: () => void;
   active: boolean;
+  /** 照片插入 正文批：照片键的稳定锚点 id（其它键留空，内部补唯一 id）。 */
+  id: string;
 }
 
 @Component
@@ -362,11 +364,11 @@ export struct Lid26 {
 }
 
 // ---------------------------------------------------------------------------
-// 功能行（6 颗象牙键帽，融盖）
+// 功能行（7 颗象牙键帽，融盖；照片插入正文批由六键扩为七键）
 // ---------------------------------------------------------------------------
 @Component
 export struct FunctionCaps26 {
-  /** 行实际跨度（六键总宽，手机基准 216vp；Index 传 216×xk）。 */
+  /** 行实际跨度（七键总宽，手机基准 216vp；Index 传 216×xk）。 */
   @Prop widthVp: number = 216;
   @Prop heightVp: number = 67;
   /**
@@ -382,6 +384,8 @@ export struct FunctionCaps26 {
   @StorageLink('langLabel') langDyn: string = 'EN';
   @StorageLink('langZh') zhState: boolean = false;
   @Prop symbolActive: boolean = false;
+  /** 照片插入 正文批：第七键「照片」文案（Index 从资源键 photo_button 解析后传入）。 */
+  @Prop photoLabel: string = '照片';
   /** 批 71：功能行按下态（-1＝无）。与 KeyGrid.pressedId 同口径，驱动下沉 2vp + scaleY 0.94。 */
   @State pressedIdx: number = -1;
   onLang: () => void = (): void => {};
@@ -390,10 +394,12 @@ export struct FunctionCaps26 {
   onPaper: () => void = (): void => {};
   onBackLine: () => void = (): void => {};
   onSymbols: () => void = (): void => {};
+  /** 照片插入 正文批：第七键——在光标行后插入照片行。 */
+  onPhoto: () => void = (): void => {};
 
-  /** 键距＝键宽：行跨度扣掉轮位后六等分（双机同式，随 sx 缩放）。 */
+  /** 键距＝键宽：行跨度扣掉轮位后七等分（双机同式，随 sx 缩放）。 */
   private pitchVp(): number {
-    return (this.widthVp - this.wheelSlotVp) / 6;
+    return (this.widthVp - this.wheelSlotVp) / 7;
   }
 
   /** 键帽等比缩小系数：相对原 36·sx 键距的缩放（2026-11-30 功能行改排批）。 */
@@ -442,6 +448,8 @@ export struct FunctionCaps26 {
     // 原批 66 的 36×30·sx 键距在行左端让出滚花轮位后缩至 32.37×26.98·sx。
     .width(this.pitchVp()).height(30 * this.sx * this.capK())
     .position({ x: this.wheelSlotVp + (args.idx * this.pitchVp()), y: 3 * this.sx })
+    // 照片插入 正文批：照片键固定锚点 function_row__photo；其余键补唯一 id，避免空 id 重复。
+    .id(args.id.length > 0 ? args.id : 'function_cap__' + args.idx.toString())
     // 批 71（用户 2026-11-22 定）：功能键要有**和键盘一样的按下效果**。
     // 口径与 KeyGrid.capCell 完全一致：下沉 2vp（绝对值，不随 sx 缩放——键盘在平板也是 2vp）、
     // scaleY 0.94、90ms springMotion(0.34, 0.9)；按下态由本组件的 pressedIdx 驱动。
@@ -463,14 +471,17 @@ export struct FunctionCaps26 {
 
   build() {
     // F5/R17：标签直接由语言状态决定，不依赖父级拼好的字符串（原先切中文后仍显示 EN）
+    // 照片插入 正文批：六键改七键等分，第七键「照片」在行末。
     Stack({ alignContent: Alignment.TopStart }) {
       this.cap({ label: this.langDyn.length > 0 ? this.langDyn : 'EN', idx: 0,
-        cb: this.onLang, active: this.langActive || this.zhState })
-      this.cap({ label: '⌫', idx: 1, cb: this.onDelete, active: false })
-      this.cap({ label: '⏎', idx: 2, cb: this.onNewline, active: false })
-      this.cap({ label: '↻', idx: 3, cb: this.onPaper, active: false })
-      this.cap({ label: 'BL', idx: 4, cb: this.onBackLine, active: false })
-      this.cap({ label: 'Aa', idx: 5, cb: this.onSymbols, active: this.symbolActive })
+        cb: this.onLang, active: this.langActive || this.zhState, id: '' })
+      this.cap({ label: '⌫', idx: 1, cb: this.onDelete, active: false, id: '' })
+      this.cap({ label: '⏎', idx: 2, cb: this.onNewline, active: false, id: '' })
+      this.cap({ label: '↻', idx: 3, cb: this.onPaper, active: false, id: '' })
+      this.cap({ label: 'BL', idx: 4, cb: this.onBackLine, active: false, id: '' })
+      this.cap({ label: 'Aa', idx: 5, cb: this.onSymbols, active: this.symbolActive, id: '' })
+      this.cap({ label: this.photoLabel, idx: 6, cb: this.onPhoto, active: false,
+        id: 'function_row__photo' })
     }
     .width(this.widthVp).height(this.heightVp)
   }
@@ -767,16 +778,36 @@ export struct PaperPanel26 {
       // 墨色逐行取该行 ribbon（换色带只影响后续落字，已有行不变）；字体/字号/行高不变。
       Column() {
         ForEach(this.rows, (row: PaperRow, i: number) => {
-          Text(row.text.length > 0 ? row.text : ' ')
-            .fontSize(this.fontSizeVp)
-            .fontFamily(this.fontFamily)
-            .fontColor(inkColorOf(row))
-            .lineHeight(this.lineHeightVp)
+          if (row.photo !== undefined && row.photo.length > 0) {
+            // 照片插入 正文批：照片行渲染 Image 块（宽＝纸面文字区，高按 A2 的 N×行高，圆角 8）。
+            // 不参与文字编辑；第一步退格选中时画 2vp 金色描边（与纸纹导入行同视觉）。
+            Stack() {
+              Image('file://' + row.photo)
+                .width('100%').height('100%')
+                .objectFit(ImageFit.Cover)
+                .borderRadius(8)
+              if (row.photoSelected === true) {
+                Column().width('100%').height('100%')
+                  .border({ width: 2, color: '#c9a45c' })
+                  .borderRadius(8)
+              }
+            }
             .width(this.textW())
-            .textAlign(TextAlign.Start)
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Clip })
-        }, (row: PaperRow, i: number) => i.toString() + ':' + row.text + ':' + row.ribbon)
+            .height(row.photoHeightVp !== undefined && row.photoHeightVp > 0
+              ? row.photoHeightVp : this.lineHeightVp)
+          } else {
+            Text(row.text.length > 0 ? row.text : ' ')
+              .fontSize(this.fontSizeVp)
+              .fontFamily(this.fontFamily)
+              .fontColor(inkColorOf(row))
+              .lineHeight(this.lineHeightVp)
+              .width(this.textW())
+              .textAlign(TextAlign.Start)
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Clip })
+          }
+        }, (row: PaperRow, i: number) => i.toString() + ':' + row.text + ':' + row.ribbon +
+          ':' + (row.photo === undefined ? '' : row.photo))
       }
       .width(this.textW())
       .alignItems(HorizontalAlign.Start)
