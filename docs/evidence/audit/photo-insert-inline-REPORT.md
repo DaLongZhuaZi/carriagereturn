@@ -5,8 +5,8 @@
 - 设备：平板 MLR-AL10 `192.168.5.133:42355`（1600×2560）；手机 ADA-AL00U `2UCUT24724009680`（1224×2776）
 - 构建：`hvigorw --mode module -p product=default -p module=entry@default -p buildMode=debug assembleHap --no-daemon`
   （`DEVECO_SDK_HOME=G:\DevEco Studio 26\DevEco Studio\sdk`）
-- 产物：`entry/build/default/outputs/default/entry-default-signed.hap`，136,631,859 B；双机 `hdc install -r` 均
-  `install bundle successfully`。
+- 产物：`entry/build/default/outputs/default/entry-default-signed.hap`，136,632,519 B；双机 `hdc install -r` 均
+  `install bundle successfully`（最终构建，含 `displayLinesOf` 跳过照片行的收尾）。
 - 单测：`hvigorw ... test --no-daemon` → **40 tests / 40 Success / 0 Failure**（原 28＋本批 12）。
 
 ## 1. 结论
@@ -31,7 +31,7 @@ I6 期间发现并修复两个真实缺陷（均已包含在最终构建中）�
 | 项 | 结果 |
 |---|---|
 | 构建 | `assembleHap` **BUILD SUCCESSFUL**（最终构建 0 ERROR；WARN 均为既有项） |
-| 产物 | signed HAP 136,631,859 B |
+| 产物 | signed HAP 136,632,519 B（最终构建） |
 | 本地单测 | **40 tests / 40 Success / 0 Failure**（新增 12 条照片行语义） |
 | 新增单测 | insertPhotoLine、照片行上打字进新行、照片行回车插空行、两步退格（行内／文字行行首）、toPlainText 跳过、字数/标题不受影响、仅照片行非空、连续照片行、损坏数据归一化、老文档无字段、归档纸带 photo |
 
@@ -77,6 +77,7 @@ I6 期间发现并修复两个真实缺陷（均已包含在最终构建中）�
 | 4863 | 导出页 | 预览「e / 共 1 纸」——照片行不占导出行 |
 | 4864 | 导出照片提示 | 「本文档含 1 张照片，导出不包含照片」＋继续／取消 |
 | 4865 | 确认继续 | 进入系统「选择路径」保存面板 |
+| 4884 | 最终构建：文档视图两照片行 | 文字「e」在上、两张照片按行依次渲染；`displayLinesOf` 跳过照片行后标题/文字行正常 |
 
 ### 手机（1224×2776）
 

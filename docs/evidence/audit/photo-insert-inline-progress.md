@@ -177,9 +177,9 @@ M  entry/src/main/resources/base/element/string.json
 
 详见 `docs/evidence/audit/photo-insert-inline-REPORT.md`。摘要：
 
-- 构建 `assembleHap` **BUILD SUCCESSFUL**（0 ERROR）；signed HAP 136,631,859 B。
+- 构建 `assembleHap` **BUILD SUCCESSFUL**（0 ERROR）；signed HAP 136,632,519 B（最终构建）。
 - 本地单测 **40/40 Success**（原 28＋新增 12 条照片行语义）。
-- 双机实拍 4826–4883：插照片行、照片行上打字/回车、两步退格（含金色描边）、换纸归档、文档视图、
+- 双机实拍 4826–4884：插照片行、照片行上打字/回车、两步退格（含金色描边）、换纸归档、文档视图、
   回收站/恢复/彻底删除、仅照片行文档重启、文件缺失、导出提示与继续。
 - 文件证据：删行/删文档后 `imports/photo` 对应路径不存在（hdc stat + 应用 hilog `deletePhotoFile ok`）；
   照片字节数与 JSON 落盘路径一致（均 1,176,843 B）。

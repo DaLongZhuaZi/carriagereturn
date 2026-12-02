@@ -273,6 +273,7 @@ export struct DocumentViewPage {
   /**
    * 核查⑤-2 W1：显示行＝归档纸（按换纸顺序）＋当前纸。
    * 不插入任何分隔行；旧文档无 sheets 字段时只展平当前纸。
+   * 照片插入 正文批：照片行不产生文字行（正文渲染走 docLines 的 Image 分支）。
    */
   private displayLinesOf(data: DocData): string[] {
     const out: string[] = [];
@@ -280,11 +281,19 @@ export struct DocumentViewPage {
     for (let i = 0; i < sheets.length; i++) {
       const sheet: DocLine[] = sheets[i];
       for (let j = 0; j < sheet.length; j++) {
-        out.push(sheet[j].text);
+        const ln: DocLine = sheet[j];
+        if (ln.photo !== undefined && ln.photo.length > 0) {
+          continue;
+        }
+        out.push(ln.text);
       }
     }
     for (let k = 0; k < data.lines.length; k++) {
-      out.push(data.lines[k].text);
+      const ln: DocLine = data.lines[k];
+      if (ln.photo !== undefined && ln.photo.length > 0) {
+        continue;
+      }
+      out.push(ln.text);
     }
     return out;
   }
