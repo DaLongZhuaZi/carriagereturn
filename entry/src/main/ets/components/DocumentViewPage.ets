@@ -349,6 +349,8 @@ export struct DocumentViewPage {
       }
       .width('100%').height('100%').padding({ left: 18, right: 18 })
       .justifyContent(FlexAlign.End)
+      // 照片插入 封面批：日期层覆盖整张封面，必须点透，否则挡住下方的照片卡片点击
+      .hitTestBehavior(HitTestMode.Transparent)
     }
     .width(w).height(h)
     .opacity(this.revealN > 0 ? 1 : 0)

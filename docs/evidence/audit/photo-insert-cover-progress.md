@@ -14,7 +14,7 @@
 | C2 | 封面界面与选图 | 完成 | 见「阶段 C2」提交 |
 | C3 | 导出提示 | 完成 | 见「阶段 C3」提交 |
 | C4 | 不动项核对 | 完成 | 见「阶段 C4」提交 |
-| C5 | 测试与验真 | 未开始 | — |
+| C5 | 测试与验真 | 完成 | 见「阶段 C5」提交 |
 
 ## 阶段 0：准备
 
@@ -121,6 +121,19 @@ M entry/src/test/LocalUnit.test.ets                    （C1 单测）
 
 结论：无越界，无需回退。
 
-## 下一阶段
+## 阶段 C5：测试与验真（完成）
 
-C5：双机实拍四态（4809 起）、换图旧文件删除/删文档清理/回收站恢复、老文档与缺文件、导出提示；跑全套件；写 REPORT。
+详见 `docs/evidence/audit/photo-insert-cover-REPORT.md`。摘要：
+
+- 构建 **BUILD SUCCESSFUL in 24 s 846 ms**；本地单测 **28/28**。
+- 双机安装并实拍 4809–4825：无照片态、选图后、换图、移除确认弹窗、移除后、缺文件、回收站/恢复/彻底删除、导出提示与继续。
+- 文件证据：换图后旧路径不存在、新路径字节数一致；trash 后文件仍在、restore 后显图、purge 后 `imports/photo` 为空。
+- **C5 发现并修复**：`titleSheet` 日期层全幅覆盖吞掉照片卡片点击；加
+  `hitTestBehavior(HitTestMode.Transparent)` 后双机正常（该行为 C4 后唯一追加改动）。
+- 缺证如实记录：孤儿清扫无法在真机注入孤儿（hdc shell 无 app 沙箱写权限）；未找到 >10 MB 相册样本，超限拒收未做真机样本。
+- 取证工具：`tools/_photo_cover_c5.py`。
+
+## 收尾
+
+- 全部阶段完成；等待 Kit 复核，不合 main。
+- 前端 `git push origin photo-insert-cover` 并 `gh api` 核对远端 HEAD。
