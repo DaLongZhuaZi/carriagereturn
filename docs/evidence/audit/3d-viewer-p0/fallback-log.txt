@@ -1,0 +1,7 @@
+# 失败路径 hilog（测试构建：rawfile/3d/1920s-upright-p0.glb 临时替换为 9 字节非 GLB）
+12-03 05:35:34.177 ... ViewerP0: ViewerTestPage aboutToAppear mode=custom
+12-03 05:35:34.178 ... ViewerP0: display density=2.38
+12-03 05:35:34.193 ... ViewerP0: insets top=43.8 bottom=27.8
+12-03 05:35:34.217 E ViewerP0: load failed: Scene creation failed
+12-03 05:35:34.217 E ViewerP0: page load error, fallback to side.jpg: Scene creation failed
+# UI dump：控件文本 0 条（正面/右前/拆解/自动旋转/机身/顶盖/字臂组均不存在）

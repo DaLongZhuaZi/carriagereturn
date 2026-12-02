@@ -1,0 +1,38 @@
+12-03 05:40:02.790  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: ViewerTestAbility onCreate
+12-03 05:40:02.913  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: loadContent succeeded
+12-03 05:40:03.024  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: ViewerTestPage aboutToAppear mode=custom
+12-03 05:40:03.024  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: display density=2.38
+12-03 05:40:03.041  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: insets top=43.8 bottom=27.8
+12-03 05:40:03.088  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: Scene.load ok root=rootNode_ ms=63
+12-03 05:40:03.261  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: parts: body_frame=/rootNode_/Unnamed Node 1/root/typewriter_1920s_upright/ | top_cover=/rootNode_/Unnamed Node 1/root/typewriter_1920s_upright/ | typebar_basket=/rootNode_/Unnamed Node 1/root/typewriter_1920s_upright/ | carriage_platen=/rootNode_/Unnamed Node 1/root/typewriter_1920s_upright/ | keyboard=/rootNode_/Unnamed Node 1/root/typewriter_1920s_upright/ | paper_sheet=/rootNode_/Unnamed Node 1/root/typewriter_1920s_upright/
+12-03 05:40:03.261  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: load done ms=236
+12-03 05:40:03.262  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: hero vp=633.7x320.0 renderPx=1267x640 density=2.38
+12-03 05:40:03.262  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: page ready ms=236
+12-03 05:40:03.262  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: frame loop start
+12-03 05:40:04.128  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=34.7 frames=35
+12-03 05:40:05.128  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=60
+12-03 05:40:06.128  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=60
+12-03 05:40:07.129  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=60
+12-03 05:40:08.145  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=61
+12-03 05:40:09.146  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=60
+12-03 05:40:10.162  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=61
+12-03 05:40:11.161  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=60
+12-03 05:40:12.162  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=60
+12-03 05:40:13.163  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=60
+12-03 05:40:14.179  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=61
+12-03 05:40:15.179  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=60
+12-03 05:40:16.179  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=60
+12-03 05:40:17.179  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=60
+12-03 05:40:18.178  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=60
+12-03 05:40:19.195  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=61
+12-03 05:40:20.212  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=61
+12-03 05:40:21.228  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=61
+12-03 05:40:22.228  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=60
+12-03 05:40:23.244  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=61
+12-03 05:40:24.261  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=61
+12-03 05:40:25.278  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=61
+12-03 05:40:26.294  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=61
+12-03 05:40:27.311  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=61
+12-03 05:40:28.311  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=60
+12-03 05:40:29.312  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=60
+12-03 05:40:30.329  6440  6440 I A00000/com.dlzz.carriagereturn/ViewerP0: rotate fps=60.0 frames=61

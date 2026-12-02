@@ -6,6 +6,7 @@
  */
 
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { display } from '@kit.ArkUI';
 import { applyImmersive, Insets } from '../services/Immersive';
 import { PART_DEFS, PartDef, ViewerScene, ViewerCallbacks } from './ViewerScene';
 
@@ -25,7 +26,9 @@ struct ViewerTestPage {
   @State viewerH: number = 260;
 
   @State ready: boolean = false;
+  @State failed: boolean = false;
   @State errorText: string = '';
+  @State density: number = 1;
   @State loadMs: number = 0;
   @State infoText: string = '';
   @State nodeInfo: string = '';
@@ -46,8 +49,27 @@ struct ViewerTestPage {
 
   aboutToAppear(): void {
     hilog.info(DOMAIN, TAG, 'ViewerTestPage aboutToAppear mode=custom');
+    try {
+      this.density = display.getDefaultDisplaySync().densityPixels;
+    } catch (e) {
+      this.density = 1;
+    }
+    hilog.info(DOMAIN, TAG, 'display density=%{public}s', this.density.toFixed(2));
     this.setupImmersive();
     this.startLoadWith($rawfile('3d/1920s-upright-p0.glb'));
+  }
+
+  /** D2/N6：像素比上限 2.0，按 hero 的 vp 尺寸换算渲染目标像素。 */
+  private renderScale(): number {
+    return this.density > 2.0 ? 2.0 : this.density;
+  }
+
+  private renderWpx(): number {
+    return Math.round((this.winWidthVp - 40) * this.renderScale());
+  }
+
+  private renderHpx(): number {
+    return Math.round(this.heroHeightVp() * this.renderScale());
   }
 
 
@@ -75,12 +97,16 @@ struct ViewerTestPage {
         this.loadMs = ms;
         this.infoText = info;
         this.ready = true;
+        hilog.info(DOMAIN, TAG, 'hero vp=%{public}sx%{public}s renderPx=%{public}sx%{public}s density=%{public}s',
+          (this.winWidthVp - 40).toFixed(1), this.heroHeightVp().toFixed(1),
+          this.renderWpx().toString(), this.renderHpx().toString(), this.density.toFixed(2));
         hilog.info(DOMAIN, TAG, 'page ready ms=%{public}s', ms.toString());
       },
       onError: (msg: string): void => {
         this.errorText = msg;
         this.ready = false;
-        hilog.error(DOMAIN, TAG, 'page load error: %{public}s', msg);
+        this.failed = true;
+        hilog.error(DOMAIN, TAG, 'page load error, fallback to side.jpg: %{public}s', msg);
       },
       onPick: (idx: number, path: string): void => {
         this.selectedPart = idx;
@@ -113,17 +139,20 @@ struct ViewerTestPage {
   @Builder
   viewerArea() {
     Column() {
-      if (this.errorText.length > 0) {
-        Column() {
-          Text('模型加载失败').fontSize(15).fontColor('#e8ddc9')
-          Text(this.errorText).fontSize(12).fontColor('rgba(232,221,201,0.5)')
-            .margin({ top: 8 }).textAlign(TextAlign.Center)
-        }.justifyContent(FlexAlign.Center).width('100%').height('100%')
+      if (this.failed) {
+        // D3：加载失败静默回落现有 side.jpg；与模型绑定的控件由 controlsArea 一并隐藏。
+        Image($rawfile('machine/1920s-upright-side.jpg'))
+          .width('100%').height('100%')
+          .objectFit(ImageFit.Cover)
+          .borderRadius(12)
       } else if (this.ready && this.sceneOpt !== null) {
         Component3D(this.sceneOpt)
           .width('100%').height('100%')
           // 自定义场景没有内置手势；surface 不参与命中测试，触摸交给外层手势与页面 Scroll。
           .hitTestBehavior(HitTestMode.None)
+          // 像素比上限 2.0：渲染目标按 hero vp 尺寸 × min(density, 2.0)。
+          .renderWidth(this.getUIContext().px2vp(this.renderWpx()))
+          .renderHeight(this.getUIContext().px2vp(this.renderHpx()))
       } else {
         Column() {
           LoadingProgress().width(36).height(36).color('#c9a45c')
@@ -338,7 +367,9 @@ struct ViewerTestPage {
         Scroll() {
           Column() {
             this.viewerArea()
-            this.controlsArea()
+            if (!this.failed) {
+              this.controlsArea()
+            }
 
             ForEach([1, 2, 3, 4, 5, 6], (n: number) => {
               Text('滚动填充段落 ' + n.toString() + '：验证纵向拖动归页面 Scroll，横向拖动归转台。')
@@ -346,7 +377,10 @@ struct ViewerTestPage {
                 .width('100%').margin({ top: 12 })
             }, (n: number) => n.toString())
           }
-          .width('100%').padding({ left: 20, right: 20, bottom: this.bottomInset + 24 })
+          .width('100%')
+          .constraintSize({ minHeight: '100%' })
+          .justifyContent(FlexAlign.Start)
+          .padding({ left: 20, right: 20, bottom: this.bottomInset + 24 })
         }
         .layoutWeight(1).width('100%').scrollBar(BarState.Auto)
       }
