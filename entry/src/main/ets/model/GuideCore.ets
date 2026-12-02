@@ -37,9 +37,16 @@ export function isValidPage(page: string): boolean {
   return allPages().indexOf(page) >= 0;
 }
 
-/** 每页提示条数（2–4；本批统一 3）。 */
+/**
+ * 每页提示条数（2–4）。
+ * 收藏详情页因 3D 查看器新增第 4 步（锚点 collection_detail__viewer，P1 D10），
+ * 本批起为 4；其余页仍为 3。
+ */
 export function stepsExpected(page: string): number {
-  return isValidPage(page) ? 3 : 0;
+  if (!isValidPage(page)) {
+    return 0;
+  }
+  return page === GUIDE_PAGE_COLLECTION_DETAIL ? 4 : 3;
 }
 
 /** 页面提示的资源键：guide_<page>_<n>（string.json）。 */

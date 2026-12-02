@@ -26,12 +26,13 @@ test('14 个 page id 固定且合法', () => {
   assert.equal(mod.isValidPage('unknown'), false);
 });
 
-test('每页 2–4 条：本批固定 3 条', () => {
+test('每页 2–4 条：收藏详情 4 条，其余 3 条', () => {
   for (const p of mod.allPages()) {
     const n = mod.stepsExpected(p);
     assert.ok(n >= 2 && n <= 4, `${p} count=${n}`);
-    assert.equal(n, 3);
+    assert.equal(n, p === 'collection_detail' ? 4 : 3, `${p} count=${n}`);
   }
+  assert.equal(mod.stepsExpected('unknown'), 0);
 });
 
 test('资源键命名规则', () => {
@@ -43,8 +44,9 @@ test('资源键命名规则', () => {
   ]);
 });
 
-test('allResourceKeys 覆盖 14 页×3＋12 hint＋14 title＋4+1＋4＋新引导 11 且无重复', () => {
+test('allResourceKeys 覆盖 13 页×3＋收藏详情第 4 条＋12 hint＋14 title＋4+1＋4＋新引导 11 且无重复', () => {
   const keys = mod.allResourceKeys();
   assert.equal(new Set(keys).size, keys.length);
-  assert.equal(keys.length, 14 * 3 + 12 + 14 + 4 + 1 + 4 + 11);
+  assert.equal(keys.length, 14 * 3 + 1 + 12 + 14 + 4 + 1 + 4 + 11);
+  assert.ok(keys.includes('guide_collection_detail_4'), '缺收藏详情第 4 条键');
 });

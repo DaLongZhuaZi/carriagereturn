@@ -120,6 +120,7 @@ test('anchorId 全仓唯一且每页按 §6 配对表挂到目标组件', () => 
         'document_view__content', 'document_view__delete_btn',
         'typewriter__pullchain', 'typewriter__paper', 'typewriter__function_row',
         'collection_detail__progress', 'collection_detail__set_btn',
+        'collection_detail__viewer',
         'customize__machine', 'customize__manage_entry',
         'export__actions', 'export__share_btn',
         'pinyin__candidate', 'pinyin__userwords',
