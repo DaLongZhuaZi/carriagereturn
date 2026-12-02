@@ -1544,6 +1544,11 @@ struct Index {
     // 其余 16 款在换装页会静默回落到系统字体 → 17 行试写分不出差别）
     // 第 0 批：注册循环搬进 FontService（同一函数），Index 只调一次。
     const fontResult: FontRegisterResult = FontService.registerBundled(this.getUIContext(), FONTS);
+    // 2026-12-03 字体批：SDK 推荐通道——字体引擎 FontCollection.loadFontSync。
+    // 只有引擎加载成功的族名才在 genericFamilyFor 里直接使用（否则仍回落通用族）。
+    const engineOk: number = FontService.loadBundledViaEngine(FONTS);
+    hilog.info(DOMAIN, TAG, 'font engine load ok=%{public}s/%{public}s',
+      engineOk.toString(), FONTS.length.toString());
     // 批 53：把系统字体清单打进 hilog（看有没有内置等宽字体）
     try {
       const sysFonts: string[] = this.getUIContext().getFont().getSystemFontList();
@@ -1733,8 +1738,15 @@ struct Index {
   /** §6.1：正文 11.9vp（≈7vp/字 → 行宽 165vp ≈ 23 字）。 */
   private typeFontSize(): number { return 11.9; }   // 批 45：字距 7.14 不动，字号不随纸宽缩放
   /** 批 46：纸可见高随行数生长——起始 90vp（卷＋标题／首行），每行 +25vp，上限 306vp。 */
-  /** 批 54：把 17 款注册字体映射到系统实际可用的通用族（registerFont 平台层无效，见批 51–53）。 */
+  /**
+   * 2026-12-03 字体批：优先用**字体引擎已加载的真实族名**（FontCollection.loadFontSync）。
+   * 只有引擎加载失败的族名才回落到批 54 的通用族映射（monospace/serif/cursive），
+   * 避免不同字体被压成同一回落。导入字体（imp-*）加载成功时同样直接生效。
+   */
   private genericFamilyFor(family: string): string {
+    if (FontService.isEngineLoaded(family)) {
+      return family;
+    }
     const mono: string[] = ['CourierPrime', 'AnonymousPro', 'SpaceMono', 'XanhMono', 'SpecialElite'];
     const serif: string[] = ['IMFellEnglish', 'NotoSerifSC', 'LXGWWenKai', 'LongCang', 'ZhuqueFangsong'];
     if (mono.indexOf(family) >= 0) { return 'monospace'; }
@@ -2497,6 +2509,8 @@ struct Index {
       if (chosen === null) {
         // 导入字体（imp-*）：直接采用族名，不回落到随包默认
         this.fontFamily = family;
+        // 2026-12-03 字体批：字体牌同步显示导入字体的原始文件名（原实现留着上一款的名字）
+        this.fontPlateLabel = this.importedFontLabel(family);
         hilog.info(DOMAIN, TAG, 'apply imported font family=%{public}s', family);
         // 打字页换字体批：导入字体也要走同一套行宽/光标刷新（未收录族名按 0.6em 口径）
         this.refreshAfterFontChange();
@@ -2536,6 +2550,21 @@ struct Index {
       hilog.info(DOMAIN, TAG, 'font reflow mergedSoft=%{public}s lines=%{public}s',
         merged.toString(), this.docModel.getLines().length.toString());
     }
+  }
+
+  /**
+   * 2026-12-03 字体批：导入字体族名 `imp-<时间戳>-<原文件名>` → 原文件名。
+   * 其它族名走 fontDisplayNameByFamily（17 款内置显示专名，未知原样返回）。
+   */
+  private importedFontLabel(family: string): string {
+    if (family.indexOf('imp-') === 0) {
+      const rest: string = family.substring(4);
+      const dash: number = rest.indexOf('-');
+      if (dash >= 0 && dash < rest.length - 1) {
+        return rest.substring(dash + 1);
+      }
+    }
+    return fontDisplayNameByFamily(family);
   }
 
   /** 字体条显示名（'Courier Prime'）：族名无空格，不能直接当界面文字（第 5 批回批修正）。 */
@@ -3029,9 +3058,9 @@ struct Index {
   private measureAdvance(): void {
     try {
       const gf: string = this.genericFamilyFor(this.fontFamily);
-      // 打字页换字体批：registered 族名 MeasureUtils 看不到（会回落系统比例字体），
-      // 真正决定纸面宽度的是 genericFamilyFor 映射到的系统通用族。按通用族实测一张
-      // ASCII 字宽表并缓存（em 比例）；换字体后行宽/光标都按这张实际渲染宽度表算。
+      // 2026-12-03 字体批：genericFamilyFor 优先返回字体引擎已加载的真实族名（否则回落通用族），
+      // 与纸面 Text 的 fontFamily 同源。按该族实测一张 ASCII 字宽表并缓存（em 比例）；
+      // 换字体后行宽/光标都按这张实际渲染宽度表算。
       let table: number[] | undefined = this.asciiAdvCache.get(gf);
       if (table === undefined) {
         table = this.measureAsciiTable(gf);
@@ -3064,7 +3093,7 @@ struct Index {
     }
   }
 
-  /** 按通用族实测 ASCII 0x20–0x7E 每个字符的宽度（em）。 */
+  /** 按实际渲染族实测 ASCII 0x20–0x7E 每个字符的宽度（em）。 */
   private measureAsciiTable(genericFamily: string): number[] {
     const out: number[] = [];
     const fs: number = this.fontSizeVp > 0 ? this.fontSizeVp : 16;
@@ -3776,25 +3805,39 @@ struct Index {
 
   /** 批 36 §3.4：字体条点按直接轮换到下一个字体（不打开换装页）。 */
   private cycleFont(): void {
+    // 2026-12-03 字体批：轮换表＝17 款内置＋已导入且注册成功的字体（原实现漏掉导入字体）
+    const families: string[] = [];
+    for (let i = 0; i < FONTS.length; i++) {
+      families.push(FONTS[i].familyName);
+    }
+    const imported: ImportedFont[] = CustomizeStore.importedFonts();
+    for (let i = 0; i < imported.length; i++) {
+      if (imported[i].status === 'ok') {
+        families.push(imported[i].familyName);
+      }
+    }
+    if (families.length === 0) {
+      return;
+    }
     const family: string = CustomizeStore.fontFamily(this.machineKind as string);
     let idx: number = -1;
-    for (let i = 0; i < FONTS.length; i++) {
-      if (FONTS[i].familyName === family) {
+    for (let i = 0; i < families.length; i++) {
+      if (families[i] === family) {
         idx = i;
         break;
       }
     }
     // F5/R19：未设置字体（idx=-1）时首次点按要真的换一款（默认是 CourierPrime，
     // 落回下标 0 等于没变），所以从下一款开始
-    const next: number = idx < 0 ? (1 % FONTS.length) : ((idx + 1) % FONTS.length);
-    const fam: string = FONTS[next].familyName;
+    const next: number = idx < 0 ? (1 % families.length) : ((idx + 1) % families.length);
+    const fam: string = families[next];
     CustomizeStore.setFontFamily(this.machineKind as string, fam);
     this.applyMachineFont(fam);
     this.fontPrefsRev = this.fontPrefsRev + 1;
     statsService.recordEvent(StatsEvents.FONT_CHANGED);
     this.flushSave();
     hilog.info(DOMAIN, TAG, 'font cycle -> %{public}s (idx %{public}d/%{public}d)',
-      fam, next, FONTS.length);
+      fam, next, families.length);
   }
 
   /**

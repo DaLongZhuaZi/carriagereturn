@@ -9,7 +9,7 @@
 | E2 卷宗→文稿 | 完成 | 用户可见文案 15 个资源键＋zh_CN 1 键＋12 处代码字面量 |
 | E3 详情页点按互换 | 完成 | 点卡进打字机、右下角「预览」进文档视图、右上角「查看」已删、菜单同步 |
 | E4 纸张查看页 | 完成 | 左上角「纸张」；按实际纸张逐页渲染；零纸张不显示占位；标题页保持 |
-| E5 字体 | 未开始 | |
+| E5 字体 | 完成 | 根因：通用族映射把 17 款压成 3 组；改用 FontCollection.loadFontSync 后 17 款＋导入字体真实生效 |
 | E6 不动项核对 | 未开始 | |
 | E7 双机验真 + REPORT | 未开始 | |
 
@@ -68,3 +68,32 @@
 - `DocumentViewPage` 新增 `sheetGroups`：归档纸（换纸顺序）＋当前纸，逐张成卡渲染，有几张显示几张；空白纸不渲染，零纸张时右侧/下方为空、无占位。
 - 标题页（标题／日期／封面照片／添加照片）保持原实现，未改。
 - 实拍：5004（平板 2 张纸＝两张独立纸卡）、5005（平板零纸张＝右侧空、无占位）、5006（手机 1 张纸）。
+
+### E5 字体（2026-12-03）
+
+**修前复现**
+
+- 换装页 17 款内置字体清单：5025／5036／5037；字体管理页初始无导入字体（5026），后从 Download 导入 CaveatTest.ttf（5029／5030）。
+- 字体条连点 17 次、逐款拍纸面：**只有 3 种渲染**——mono 组（CourierPrime／SpecialElite／AnonymousPro／SpaceMono／XanhMono）、serif 组（IMFellEnglish／NotoSerifSC／LXGWWenKai／ZhuqueFangsong／LongCang）、cursive 组（MaShanZheng／ZhiMangXing／Caveat／Kalam／PatrickHand／ShadowsIntoLight／HomemadeApple）。同组内相邻帧逐像素差 0.000–0.07（仅光标/JPEG 噪声），跨组差 11–18。证据 5040–5043。
+- 导入字体应用后纸面仍是 cursive，字体牌还停在上一款「Homemade Apple」（5031／5032）。
+
+**根因**
+
+1. `genericFamilyFor` 把 17 款压成 3 个系统通用族：7 款手写体全落 `cursive`，同族内互不可分；5 款等宽、5 款衬线同理。
+2. 导入字体族名不在 `FONTS` 表，渲染仍走 `genericFamilyFor` → `cursive`，所以导入字体看起来没生效。
+3. 历史结论（批 51–53）是 `UIContext.registerFont` 注册后渲染不生效；SDK 在 `registerFont` 注释里明确建议改用字体引擎 `text.FontCollection.loadFontSync`。本次改走该通道，17/17 加载成功，真实字体渲染生效。
+
+**修复**
+
+- `FontService` 新增 `loadBundledViaEngine()`（17 款随包字体，`@kit.ArkGraphics2D` 的 `text.FontCollection.getGlobalInstance().loadFontSync`）；`registerFromFile` 也先走 loadFontSync，再保留旧 registerFont 兜底；记录 `engineLoaded`。
+- `Index.genericFamilyFor` 优先返回引擎已加载的真实族名；只有加载失败才回落旧的三通用族。
+- `applyMachineFont` 导入字体分支同步字体牌（显示原文件名，去掉 `imp-<ts>-` 前缀）；`cycleFont` 轮换表加入已导入且注册成功的字体（17+N）。
+- `measureAdvance`、纸面、候选栏、键盘 overlay、导出模板同源使用实际族名。
+
+**修后量测**
+
+- 17 款逐款 `advEng` 互不相同：10.11／8.85／8.68／9.26／10.11／8.42／9.44／9.10／8.01／6.48／6.47／6.57／6.88／8.43／7.00／6.91／9.33；逐款纸面截图 5008–5024 互不相同（相邻帧 diff 均非零）。
+- 导入字体：`loadFontSync private ok imp-…-CaveatTest`；应用后纸面 Caveat、字体牌 CaveatTest（5033）；重启后仍生效。
+- 设置页点选 Kalam → 回打字页纸面 Kalam、字体牌 Kalam（5038／5039）。
+- 字体条轮换 18 项（17 内置＋1 导入），从导入字体下一款回到 CourierPrime（hilog `idx 0/18`），5034／5035。
+- 已知（非本批引入）：键盘键帽 overlay 与候选栏跟纸面同源字体（批 54／F5 设计），换字体时一并变化。
