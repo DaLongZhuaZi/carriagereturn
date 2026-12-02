@@ -1,0 +1,72 @@
+12-03 05:13:04.704 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=cube ms=43
+12-03 05:13:04.716 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=cube-tex0 ms=11
+12-03 05:13:04.742 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=cube-tex5 ms=10
+12-03 05:13:04.748 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=cube-sharedmesh ms=3
+12-03 05:13:04.752 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=cube-stride12 ms=3
+12-03 05:13:04.758 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=cube-bigbuf ms=4
+12-03 05:13:04.763 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=cube-shared50 ms=3
+12-03 05:13:04.771 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=cube-unique50 ms=6
+12-03 05:13:04.777 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=cube-shared50-multi ms=4
+12-03 05:13:04.784 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=cube-sharedacc50 ms=5
+12-03 05:13:04.789 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=cube-idx-nuv ms=3
+12-03 05:13:04.793 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=idx-mesh2 ms=3
+12-03 05:13:04.796 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=idx-mesh3 ms=2
+12-03 05:13:04.800 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=idx-mesh30 ms=3
+12-03 05:13:04.806 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=cube-matrix ms=4
+12-03 05:13:04.810 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=cube-mirror ms=3
+12-03 05:13:04.814 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=cube-rot ms=2
+12-03 05:13:04.818 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=cube-scale ms=3
+12-03 05:13:04.825 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=hier-body ms=6
+12-03 05:13:04.830 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=hier-kbd ms=2
+12-03 05:13:04.841 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=full-simple ms=10
+12-03 05:13:04.846 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=notextures-noext ms=1 msg=Scene creation failed
+12-03 05:13:04.848 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=clean ms=1 msg=Scene creation failed
+12-03 05:13:04.849 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=clean-noext ms=1 msg=Scene creation failed
+12-03 05:13:04.850 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=clean-notextures ms=1 msg=Scene creation failed
+12-03 05:13:04.851 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=clean-oneMat ms=1 msg=Scene creation failed
+12-03 05:13:04.852 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=clean-oneMat-dupmesh ms=1 msg=Scene creation failed
+12-03 05:13:04.853 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=clean-repacked ms=1 msg=Scene creation failed
+12-03 05:13:04.891 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=full-tex-dedup ms=38
+12-03 05:13:04.905 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=clean-oneMat-dfs ms=1 msg=Scene creation failed
+12-03 05:13:04.922 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=clean-body ms=17
+12-03 05:13:04.944 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=clean-kbd ms=10
+12-03 05:13:04.951 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=clean-top ms=2 msg=Scene creation failed
+12-03 05:13:04.952 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=clean-basket ms=1 msg=Scene creation failed
+12-03 05:13:04.955 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=clean-carriage ms=3 msg=Scene creation failed
+12-03 05:13:04.968 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=clean-paper ms=13
+12-03 05:13:04.974 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=simple-top ms=2 msg=Scene creation failed
+12-03 05:13:04.976 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=simple-basket ms=2 msg=Scene creation failed
+12-03 05:13:04.977 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=simple-carriage ms=1 msg=Scene creation failed
+12-03 05:13:04.981 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=top-a ms=4
+12-03 05:13:04.988 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=top-b ms=4
+12-03 05:13:04.993 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=basket-a ms=3
+12-03 05:13:04.999 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=basket-b ms=3
+12-03 05:13:05.005 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=carriage-a ms=4
+12-03 05:13:05.011 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=carriage-b ms=4
+12-03 05:13:05.017 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=hier-top ms=4
+12-03 05:13:05.025 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=hier-basket ms=5
+12-03 05:13:05.032 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=hier-carriage ms=5
+12-03 05:13:05.037 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=simple-top-dupmesh ms=2 msg=Scene creation failed
+12-03 05:13:05.042 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=hier-top-dedupacc ms=5
+12-03 05:13:05.048 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=simple-top-repacked ms=3 msg=Scene creation failed
+12-03 05:13:05.078 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=full-simple-382 ms=29
+12-03 05:13:05.115 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=full-simple-382-stride ms=30
+12-03 05:13:05.158 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=full-tex ms=36
+12-03 05:13:05.206 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=full-tex-noext ms=33
+12-03 05:13:05.227 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=n2 ms=4
+12-03 05:13:05.236 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=n4 ms=5
+12-03 05:13:05.245 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=n8 ms=5
+12-03 05:13:05.251 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=n16 ms=4
+12-03 05:13:05.259 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=n24 ms=5
+12-03 05:13:05.267 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=n32 ms=5
+12-03 05:13:05.278 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=n48 ms=7
+12-03 05:13:05.290 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=n64 ms=8
+12-03 05:13:05.304 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe ok name=n100 ms=11
+12-03 05:13:05.311 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=body ms=2 msg=Scene creation failed
+12-03 05:13:05.312 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=keyboard ms=1 msg=Scene creation failed
+12-03 05:13:05.314 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=body-top ms=2 msg=Scene creation failed
+12-03 05:13:05.316 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=nonormal ms=2 msg=Scene creation failed
+12-03 05:13:05.317 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=notextures ms=1 msg=Scene creation failed
+12-03 05:13:05.319 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=conv ms=2 msg=Scene creation failed
+12-03 05:13:05.332 54719 54719 E A00000/com.dlzz.carriagereturn/ViewerP0: probe fail name=original ms=13 msg=Scene creation failed
+12-03 05:13:05.332 54719 54719 I A00000/com.dlzz.carriagereturn/ViewerP0: probe chosen=cube-tex0
