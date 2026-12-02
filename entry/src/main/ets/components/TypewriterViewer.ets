@@ -44,6 +44,18 @@ const DEFAULT_TARGET: Vec3 = { x: 0, y: 0.146, z: 0.010 };
 /** D3：加载超时按失败处理。 */
 const LOAD_TIMEOUT_MS: number = 8000;
 
+/**
+ * 机型 → GLB 资源。必须用字面量 $rawfile：拼接路径传给 Scene.load 时
+ * 资源 id 为 0，场景会「加载成功但空」（实测 2026-12-03，root 只有自建相机/灯）。
+ */
+const MODEL_RES: Record<string, Resource> = {
+  '1920s-upright': $rawfile('3d/1920s-upright.glb'),
+  '1930s-portable': $rawfile('3d/1930s-portable.glb'),
+  '1950s-streamlined': $rawfile('3d/1950s-streamlined.glb'),
+  '1960s-electric': $rawfile('3d/1960s-electric.glb'),
+  '2020s-modern': $rawfile('3d/2020s-modern.glb'),
+};
+
 export interface ViewerCallbacks {
   onReady: (loadMs: number) => void;
   onError: (msg: string) => void;
@@ -179,8 +191,8 @@ export class ViewerController {
       this.scene = loaded;
       const root: Node | null = loaded.root;
       const rootName: string = root === null ? 'null' : root.name;
-      hilog.info(DOMAIN, TAG, 'Scene.load ok root=%{public}s ms=%{public}s',
-        rootName, (Date.now() - t0).toString());
+      hilog.info(DOMAIN, TAG, 'Scene.load ok root=%{public}s children=%{public}s ms=%{public}s',
+        rootName, root === null ? '-' : root.children.count().toString(), (Date.now() - t0).toString());
 
       const rf: SceneResourceFactory = loaded.getResourceFactory();
       const cam: Camera = await rf.createCamera({ name: 'DetailCamera' });
@@ -188,8 +200,9 @@ export class ViewerController {
       cam.nearPlane = 0.02;
       cam.farPlane = 20;
       cam.enabled = true;
-      // 背景与卡片同色 #241c16，模型不浮在纯黑虚空里（D9）。
-      cam.clearColor = { r: 0.141, g: 0.110, b: 0.086, a: 1.0 };
+      // 背景与卡片同色 #241c16（D9）。ArkGraphics 3D 的 clearColor 是线性色，
+      // 直接填 sRGB 值会渲染成偏亮的 (105,92,83)；这里填 #241c16 的线性等价。
+      cam.clearColor = { r: 0.0177, g: 0.0116, b: 0.0080, a: 1.0 };
       this.camera = cam;
 
       loaded.environment.backgroundType = EnvironmentBackgroundType.BACKGROUND_NONE;
@@ -204,6 +217,12 @@ export class ViewerController {
       this.rig = defaultRig();
       this.applyCamera();
       loaded.renderFrame();
+      if (this.camera !== null) {
+        const cp: Vec3 = this.camera.position;
+        hilog.info(DOMAIN, TAG, 'camera eye=%{public}s,%{public}s,%{public}s',
+          cp.x.toFixed(3), cp.y.toFixed(3), cp.z.toFixed(3));
+      }
+      this.logHierarchy(loaded.root, 'after-init');
       const loadMs: number = Date.now() - t0;
       hilog.info(DOMAIN, TAG, 'load done ms=%{public}s', loadMs.toString());
       cb.onReady(loadMs);
@@ -243,6 +262,21 @@ export class ViewerController {
     this.camera.position = eye;
     this.camera.rotation = lookAtQuat(eye, DEFAULT_TARGET, { x: 0, y: 1, z: 0 });
     this.scene.renderFrame();
+  }
+
+  private logHierarchy(root: Node | null, when: string): void {
+    if (root === null) {
+      hilog.info(DOMAIN, TAG, 'hier %{public}s root=null', when);
+      return;
+    }
+    const n: number = root.children.count();
+    const names: string[] = [];
+    for (let i = 0; i < n && i < 12; i++) {
+      const c: Node | null = root.children.get(i);
+      names.push(c === null ? 'null' : c.name);
+    }
+    hilog.info(DOMAIN, TAG, 'hier %{public}s root=%{public}s children=%{public}s [%{public}s]',
+      when, root.name, n.toString(), names.join(','));
   }
 
   /** 相机状态变化后统一：应用相机并同步 chip 选中态。 */
@@ -507,7 +541,7 @@ export struct TypewriterViewer {
         this.onFps(fps);
       },
     };
-    this.controller.load($rawfile('3d/' + this.machineKind + '.glb'), cb);
+    this.controller.load(MODEL_RES[this.machineKind], cb);
   }
 
   private onTouchStart(): void {
