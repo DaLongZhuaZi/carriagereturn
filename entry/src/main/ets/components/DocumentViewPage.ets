@@ -48,8 +48,11 @@ export struct DocumentViewPage {
   @State revealN: number = 0;
   @State title: string = '';
   @State lines: string[] = [];
-  /** 照片插入 正文批：与 lines 同步的逐行结构（含照片行），供正文按行渲染。 */
-  @State docLines: DocLine[] = [];
+  /**
+   * E4（2026-12-03）：按实际纸张分组渲染——归档纸（换纸顺序）＋当前纸，每张一页。
+   * 只收有内容的纸；一张都没有时不渲染任何占位。
+   */
+  @State sheetGroups: DocLine[][] = [];
   /** 文内照片行显示高缓存（key＝路径＋可用宽）。 */
   private docPhotoHeightCache: Map<string, number> = new Map<string, number>();
   @State dossierName: string = '';
@@ -89,7 +92,7 @@ export struct DocumentViewPage {
   private load(): void {
     const data: DocData | null = docStore.load(this.docId);
     this.lines = data === null ? [] : this.displayLinesOf(data);
-    this.docLines = data === null ? [] : this.flattenDocLines(data);
+    this.sheetGroups = data === null ? [] : this.sheetGroupsOf(data);
     this.coverPhoto = this.existingCoverPhotoOf(data);
     const sum: DocSummary | null = this.findSummary();
     // 照片插入 正文批：标题取第一行非空文本（照片行 text 为空，自然跳过）。
@@ -273,7 +276,7 @@ export struct DocumentViewPage {
   /**
    * 核查⑤-2 W1：显示行＝归档纸（按换纸顺序）＋当前纸。
    * 不插入任何分隔行；旧文档无 sheets 字段时只展平当前纸。
-   * 照片插入 正文批：照片行不产生文字行（正文渲染走 docLines 的 Image 分支）。
+   * 照片插入 正文批：照片行不产生文字行（正文渲染走逐行 Image 分支）。
    */
   private displayLinesOf(data: DocData): string[] {
     const out: string[] = [];
@@ -298,31 +301,44 @@ export struct DocumentViewPage {
     return out;
   }
 
-  private bodyText(): string {
-    let out: string = '';
-    for (let i = 0; i < this.lines.length; i++) {
-      out += this.lines[i];
-      if (i < this.lines.length - 1) { out += '\n'; }
-    }
-    return out.length > 0 ? out : ' ';
-  }
-
   /**
-   * 照片插入 正文批：逐行结构＝归档纸（按换纸顺序）＋当前纸，顺序与 displayLinesOf 一致。
+   * E4：按实际纸张分组——归档纸（按换纸顺序）＋当前纸；只收有内容的纸。
+   * 一张有内容的纸都没有时返回空数组，页面不渲染任何纸张占位。
    * 照片行保留 photo 路径，供正文按行渲染 Image；文件缺失时 DocStore.load 已把 photo 归一化为空。
    */
-  private flattenDocLines(data: DocData): DocLine[] {
-    const out: DocLine[] = [];
+  private sheetGroupsOf(data: DocData): DocLine[][] {
+    const out: DocLine[][] = [];
     const sheets: DocLine[][] = data.sheets === undefined ? [] : data.sheets;
     for (let i = 0; i < sheets.length; i++) {
-      for (let j = 0; j < sheets[i].length; j++) {
-        out.push(sheets[i][j]);
+      if (this.groupHasContent(sheets[i])) {
+        out.push(sheets[i]);
       }
     }
-    for (let k = 0; k < data.lines.length; k++) {
-      out.push(data.lines[k]);
+    if (this.groupHasContent(data.lines)) {
+      out.push(data.lines);
     }
     return out;
+  }
+
+  /** 一张纸是否有可显示内容（非空文字或照片行）。 */
+  private groupHasContent(group: DocLine[]): boolean {
+    for (let i = 0; i < group.length; i++) {
+      const ln: DocLine = group[i];
+      if (ln.photo !== undefined && ln.photo.length > 0) {
+        return true;
+      }
+      if (ln.text.trim().length > 0) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** 纸张卡片的 ForEach key：序号＋行数＋首末行文本（内容变化时刷新）。 */
+  private sheetKey(group: DocLine[], gi: number): string {
+    const first: string = group.length > 0 ? group[0].text : '';
+    const last: string = group.length > 0 ? group[group.length - 1].text : '';
+    return 'sheet' + gi.toString() + ':' + group.length.toString() + ':' + first + ':' + last;
   }
 
   /** 文内照片行显示高：按可用宽算显示高，取整为 24vp 行高的整数倍（1..8），与打字页 A2 同口径。 */
@@ -437,16 +453,14 @@ export struct DocumentViewPage {
   }
 
   /**
-   * 平板（核查⑤ W2 / Q-1 / D-1 A）：正文按内容撑高，由外层 Scroll 独立滚动读全文；
-   * 去掉旧的 maxLines(20) 固定行数封顶。纸纹走 backgroundImage（与手机 F1 同一做法），
-   * 避免 height 100% 的 Image 在自适应高度容器里把正文压成 0 高；短内容仍撑满可视高度。
+   * E4（2026-12-03）：一张实际纸张一页——按内容撑高，纸纹走 backgroundImage。
+   * 每张纸各自成卡，有几张显示几张；空白纸在 sheetGroupsOf 已滤掉，不显示占位。
    */
   @Builder
-  paperBodyTablet(w: number) {
+  paperCard(group: DocLine[], w: number) {
     Stack({ alignContent: Alignment.TopStart }) {
-      // 照片插入 正文批：按 docLines 逐行渲染（文字 Text / 照片 Image 块），顺序与归档纸＋当前纸一致。
       Column() {
-        ForEach(this.docLines, (line: DocLine, i: number) => {
+        ForEach(group, (line: DocLine, i: number) => {
           this.bodyLine(line, w, i)
         }, (line: DocLine, i: number) => i.toString() + ':' + line.text + ':'
           + (line.photo === undefined ? '' : line.photo))
@@ -456,17 +470,30 @@ export struct DocumentViewPage {
       .hitTestBehavior(HitTestMode.None)
     }
     .width(w)
-    .constraintSize({ minHeight: '100%' })
-    .id('document_view__body')
+    .constraintSize({ minHeight: 240 })
     .backgroundImage($rawfile(PAPER_RAW[this.paperKey]))
     .backgroundImageSize(ImageSize.FILL)
-    .opacity(this.revealN > 1 ? 1 : 0)
-    .animation({ duration: 180, curve: Curve.EaseOut })
     .clip(true).borderRadius(8)
+    .margin({ bottom: 12 })
     .onClick(() => {
-      hilog.info(0x0000, 'DocumentView', 'body tapped doc=%{public}s', this.docId);
+      hilog.info(0x0000, 'DocumentView', 'paper tapped doc=%{public}s', this.docId);
       this.onEdit(this.docId);
     })
+  }
+
+  /** E4：纸张列表（归档纸在前、当前纸最后）；没有纸张时列表为空，不画占位。 */
+  @Builder
+  paperList(w: number) {
+    Column() {
+      ForEach(this.sheetGroups, (group: DocLine[], gi: number) => {
+        this.paperCard(group, w)
+      }, (group: DocLine[], gi: number) => this.sheetKey(group, gi))
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+    .id('document_view__body')
+    .opacity(this.revealN > 1 ? 1 : 0)
+    .animation({ duration: 180, curve: Curve.EaseOut })
   }
 
   /** 正文单行：照片行渲染 Image 块，文字行渲染 Text（空行保留一行高）。 */
@@ -487,37 +514,6 @@ export struct DocumentViewPage {
     }
   }
 
-  /**
-   * F1 手机：正文页按内容撑高（放进 Scroll 可上下读全文），纸纹走 backgroundImage，
-   * 避免 height 100% 的 Image 在自适应高度容器里把正文压成 0 高。
-   */
-  @Builder
-  paperBodyPhone(w: number) {
-    Stack({ alignContent: Alignment.TopStart }) {
-      // 照片插入 正文批：按 docLines 逐行渲染，与平板同一结构。
-      Column() {
-        ForEach(this.docLines, (line: DocLine, i: number) => {
-          this.bodyLine(line, w, i)
-        }, (line: DocLine, i: number) => i.toString() + ':' + line.text + ':'
-          + (line.photo === undefined ? '' : line.photo))
-      }
-      .padding(16).width('100%')
-      .alignItems(HorizontalAlign.Start)
-    }
-    .width(w)
-    .constraintSize({ minHeight: 360 })
-    .id('document_view__body')
-    .backgroundImage($rawfile(PAPER_RAW[this.paperKey]))
-    .backgroundImageSize(ImageSize.FILL)
-    .opacity(this.revealN > 1 ? 1 : 0)
-    .animation({ duration: 180, curve: Curve.EaseOut })
-    .clip(true).borderRadius(8)
-    .onClick(() => {
-      hilog.info(0x0000, 'DocumentView', 'body tapped doc=%{public}s', this.docId);
-      this.onEdit(this.docId);
-    })
-  }
-
   @Builder
   body() {
     Column() {
@@ -530,7 +526,8 @@ export struct DocumentViewPage {
             Column().width('100%').height(12)
             Scroll() {
               Column() {
-                this.paperBodyPhone(this.widthVp - 40)
+                // E4：按实际纸张逐页渲染（几张显示几张；没有纸张时为空）
+                this.paperList(this.widthVp - 40)
               }
               .width('100%')
             }
@@ -543,7 +540,8 @@ export struct DocumentViewPage {
               this.titleSheet((this.widthVp - 56) / 2, '100%')
               Column().width(16).height(16)
               Scroll() {
-                this.paperBodyTablet((this.widthVp - 56) / 2)
+                // E4：按实际纸张逐页渲染（几张显示几张；没有纸张时为空）
+                this.paperList((this.widthVp - 56) / 2)
               }
               .width((this.widthVp - 56) / 2)
               .height('100%')
