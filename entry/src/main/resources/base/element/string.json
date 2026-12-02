@@ -1103,6 +1103,38 @@
     {
       "name": "machine_cond_modern",
       "value": "保养良好、日常使用，键帽象牙白、机身薄荷绿，功能一切正常。"
+    },
+    {
+      "name": "photo_add",
+      "value": "添加照片"
+    },
+    {
+      "name": "photo_remove",
+      "value": "移除照片"
+    },
+    {
+      "name": "photo_remove_title",
+      "value": "移除这张照片？"
+    },
+    {
+      "name": "photo_remove_confirm",
+      "value": "移除后封面恢复无照片，需要时可重新选择。"
+    },
+    {
+      "name": "photo_export_warning",
+      "value": "本文档含 %d 张照片，导出不包含照片"
+    },
+    {
+      "name": "photo_error",
+      "value": "照片处理失败，请重试"
+    },
+    {
+      "name": "photo_error_size",
+      "value": "照片超过 10 MB，无法添加"
+    },
+    {
+      "name": "photo_export_continue",
+      "value": "继续导出"
     }
   ]
 }

@@ -11,8 +11,8 @@
 |---|---|---|---|
 | 0 | 准备：核对 HEAD、设计稿落仓 | 完成 | 见本文件所在提交 |
 | C1 | 模型与存储 | 完成 | 见「阶段 C1」提交 |
-| C2 | 封面界面与选图 | 未开始 | — |
-| C3 | 导出提示 | 未开始 | — |
+| C2 | 封面界面与选图 | 完成 | 见「阶段 C2」提交 |
+| C3 | 导出提示 | 进行中 | — |
 | C4 | 不动项核对 | 未开始 | — |
 | C5 | 测试与验真 | 未开始 | — |
 
@@ -44,6 +44,30 @@
 - 本地单测：`hvigorw ... test --no-daemon` → **28 tests / 28 Success / 0 Failure**（原 21 条全绿，新增 7 条全绿：set/clear/updatedAt/老文档/文件名时间戳＋hex/随机唯一性）。
 - 文件系统删文件与启动清扫留 C5 真机验。
 
+## 阶段 C2：封面界面与选图（完成）
+
+### 改动清单
+
+| 文件 | 改动 |
+|---|---|
+| `entry/src/main/ets/components/DocumentViewPage.ets` | `titleSheet` 复活照片卡片位；加 `@State coverPhoto / photoBusy / photoErrKind / confirmRemovePhoto`；`aboutToAppear→load()` 读 `meta.coverPhoto` 并做存在性检查；添加/换图/移除三条显式链；移除二次确认 AppDialog |
+| `entry/src/main/resources/base/element/string.json` | 新增 `photo_add`、`photo_remove`、`photo_remove_title`、`photo_remove_confirm`、`photo_export_warning`（`%d` 占位）；另加错误行与确认按钮 3 键：`photo_error`、`photo_error_size`、`photo_export_continue` |
+
+### 实现要点
+
+- 盒模型：照片卡片位在标题与日期之间，宽＝封面内容宽（卡片宽减左右 18vp 内边距），照片定高 120vp、`objectFit(ImageFit.Cover)`、圆角 8。手机 `titleSheet` 高按 `coverPhoto` 有无在 240／360 间切换；平板保持 100%。
+- 无照片态：金字「添加照片」行（`#c9a45c`、15fp，与纸纹导入行同视觉），锚点 `document_view__photo_add`。
+- 有照片态：`Image('file://' + coverPhoto)`，锚点 `document_view__photo_image`，点击＝换图；其下红色「移除照片」行，锚点 `document_view__photo_remove`。
+- 添加/换图链：`getHostContext()` → `FileHelper.pickImage` → `copyToSandbox(ctx, uri, 'photo')` → `stat` 超 10 MB 删拷贝拒收 → `new DocModel(data).setCoverPhoto(dest)` → `docStore.save` → 回读 `docStore.load` 比对 → 成功后删旧图。用户取消不动状态；失败回退旧照片＋错误行；新拷未落盘文件由启动清扫收。
+- 移除链：AppDialog（`photo_remove_title`／`photo_remove_confirm`）→ `clearCoverPhoto` → save → 回读校验 → 删文件；失败回退。
+- 文件缺失兜底：`load()` 用 `fileIo.accessSync` 检查，缺失按无照片显示（不回写）；`Image.onError` 同步清空显示。
+- 额外锚点：`document_view__photo_remove_confirm`、`document_view__photo_remove_cancel`（C5 自动化点击用）。
+
+### 验证
+
+- 构建 BUILD SUCCESSFUL；本地单测 28/28。
+- 双机四态实拍留 C5。
+
 ## 下一阶段
 
-C2：`DocumentViewPage` 封面照片卡片位、`@State coverPhoto`、添加/换图/移除三条显式链（含 10 MB 拒收与回读校验）、`string.json` 五个文案键、三个锚点 id。
+C3：导出入口检测封面照片，非空先弹 `photo_export_warning`（N＝封面数），确认后继续导出。

@@ -5,13 +5,27 @@
  * 点正文页进主屏编辑。沉浸式：两纸顶距 = topInset、底栏底距 = bottomInset。
  */
 
+import { common } from '@kit.AbilityKit';
+import { fileIo } from '@kit.CoreFileKit';
 import { DocData, DocLine, DocSummary } from '../model/DocModel';
+import { DocModel } from '../model/DocModelCore';
 import { docStore } from '../services/DocStore';
 import { dossierStore, Dossier } from '../services/DossierStore';
+import { FileHelper, PickedFile } from '../services/FileHelper';
 import { PageShell } from './PageShell';
 import { AppDialog } from './AppDialog';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { SpotlightStep } from './SpotlightOverlay';
+
+/** 照片插入 封面批：封面照片上限 10 MB（超限拒收，不写模型、不动旧图）。 */
+const PHOTO_MAX_BYTES: number = 10 * 1024 * 1024;
+/** 封面照片错误类别（复用纸纹导入的 errKind 形态）。 */
+const PHOTO_ERR_NONE: number = 0;
+const PHOTO_ERR_CTX: number = 1;
+const PHOTO_ERR_COPY: number = 2;
+const PHOTO_ERR_SIZE: number = 3;
+const PHOTO_ERR_SAVE: number = 4;
+const PHOTO_ERR_GENERIC: number = 5;
 
 const PAPER_RAW: Record<string, string> = {
   'letter': 'paper/paper-letter.jpg',
@@ -37,6 +51,14 @@ export struct DocumentViewPage {
   /** P2-7：默认值改 'letter'（PAPER_RAW 的键是小写，'LETTER' 查不到会回落成空图） */
   @State paperKey: string = 'letter';
   @State dateText: string = '';
+  /** 照片插入 封面批：封面照片沙箱路径（空＝无照片）。 */
+  @State coverPhoto: string = '';
+  /** 照片插入 封面批：选图/拷贝进行中（重入守卫，连点不开两个 picker）。 */
+  @State photoBusy: boolean = false;
+  /** 照片插入 封面批：错误类别（PHOTO_ERR_*；0＝无错误）。 */
+  @State photoErrKind: number = 0;
+  /** 照片插入 封面批：移除照片二次确认弹窗开关。 */
+  @State confirmRemovePhoto: boolean = false;
   onBack: () => void = (): void => {};
   onEdit: (id: string) => void = (): void => {};
   onDelete: (id: string) => void = (): void => {};
@@ -62,6 +84,7 @@ export struct DocumentViewPage {
   private load(): void {
     const data: DocData | null = docStore.load(this.docId);
     this.lines = data === null ? [] : this.displayLinesOf(data);
+    this.coverPhoto = this.existingCoverPhotoOf(data);
     const sum: DocSummary | null = this.findSummary();
     const first: string = this.lines.length > 0 ? this.lines[0] : '';
     this.title = sum !== null && sum.title.length > 0 ? sum.title
@@ -73,6 +96,155 @@ export struct DocumentViewPage {
     const did: string | null | undefined = sum === null ? null : sum.dossierId;
     const ds: Dossier | null = (did === undefined || did === null) ? null : dossierStore.find(did);
     this.dossierName = ds === null ? '未归档' : ds.name;
+  }
+
+  /**
+   * 照片插入 封面批（S13）：读封面照片路径并做存在性检查。
+   * 文件不存在时内存视为无照片（不回写磁盘），视图按无照片显示、不崩。
+   */
+  private existingCoverPhotoOf(data: DocData | null): string {
+    if (data === null || data.meta === undefined || data.meta.coverPhoto === undefined) {
+      return '';
+    }
+    const path: string = data.meta.coverPhoto;
+    if (path.length === 0) {
+      return '';
+    }
+    try {
+      if (!fileIo.accessSync(path)) {
+        hilog.warn(0x0000, 'DocumentView', 'cover photo missing %{public}s', path);
+        return '';
+      }
+      return path;
+    } catch (e) {
+      hilog.warn(0x0000, 'DocumentView', 'cover photo stat failed %{public}s', path);
+      return '';
+    }
+  }
+
+  /** 照片错误行文案（无错误返回空串，调用方按空不渲染）。 */
+  private photoErrorText(): ResourceStr {
+    if (this.photoErrKind === PHOTO_ERR_SIZE) {
+      return $r('app.string.photo_error_size');
+    }
+    if (this.photoErrKind === PHOTO_ERR_NONE) {
+      return '';
+    }
+    return $r('app.string.photo_error');
+  }
+
+  private fallbackTitle(): string {
+    return this.title.length > 0 ? this.title : '未命名';
+  }
+
+  /** 回读校验：取磁盘上此刻的 coverPhoto（取不到为空串）。 */
+  private savedCoverPhoto(): string {
+    const data: DocData | null = docStore.load(this.docId);
+    if (data === null || data.meta === undefined || data.meta.coverPhoto === undefined) {
+      return '';
+    }
+    return data.meta.coverPhoto;
+  }
+
+  /**
+   * 照片插入 封面批（C2）：添加／换图同一条显式链。
+   * picker → copyToSandbox('photo') → 超 10 MB 删拷贝拒收 → DocModel.setCoverPhoto →
+   * DocStore.save → 回读校验（不一致回退旧照片＋错误行）→ 成功后删旧图。
+   * 用户取消／失败均不动原状态；新拷但未落盘的文件由启动清扫收（设计稿 A1/S8）。
+   */
+  private async pickCoverPhoto(): Promise<void> {
+    if (this.photoBusy) {
+      return;
+    }
+    this.photoBusy = true;
+    this.photoErrKind = PHOTO_ERR_NONE;
+    const previous: string = this.coverPhoto;
+    try {
+      const host = this.getUIContext().getHostContext();
+      if (host === undefined || host === null) {
+        this.photoErrKind = PHOTO_ERR_CTX;
+        return;
+      }
+      const ctx: common.UIAbilityContext = host as common.UIAbilityContext;
+      const picked: PickedFile | null = await FileHelper.pickImage(ctx);
+      if (picked === null) {
+        return; // 用户取消：不动任何状态
+      }
+      const dest: string | null = await FileHelper.copyToSandbox(ctx, picked.uri, 'photo');
+      if (dest === null) {
+        this.photoErrKind = PHOTO_ERR_COPY;
+        return;
+      }
+      if (FileHelper.statOf(dest) > PHOTO_MAX_BYTES) {
+        docStore.deletePhotoFile(dest);
+        this.photoErrKind = PHOTO_ERR_SIZE;
+        return;
+      }
+      const data: DocData | null = docStore.load(this.docId);
+      if (data === null) {
+        this.photoErrKind = PHOTO_ERR_SAVE;
+        return;
+      }
+      const model: DocModel = new DocModel(data);
+      model.setCoverPhoto(dest);
+      docStore.save(this.docId, model.toDocData(), this.fallbackTitle());
+      // M10 回读校验：落盘后重新 load 比对 coverPhoto
+      if (this.savedCoverPhoto() !== dest) {
+        hilog.error(0x0000, 'DocumentView', 'cover photo readback mismatch doc=%{public}s', this.docId);
+        this.photoErrKind = PHOTO_ERR_SAVE;
+        this.coverPhoto = previous;
+        return;
+      }
+      this.coverPhoto = dest;
+      // 换图成功后才删旧文件（旧图落盘失败时保留，见设计稿 A1）
+      if (previous.length > 0 && previous !== dest) {
+        docStore.deletePhotoFile(previous);
+      }
+      hilog.info(0x0000, 'DocumentView', 'cover photo set doc=%{public}s path=%{public}s',
+        this.docId, dest);
+    } catch (e) {
+      hilog.error(0x0000, 'DocumentView', 'cover photo pick failed: %{public}s', JSON.stringify(e));
+      this.photoErrKind = PHOTO_ERR_GENERIC;
+      this.coverPhoto = previous;
+    } finally {
+      this.photoBusy = false;
+    }
+  }
+
+  /**
+   * 照片插入 封面批（C2）：移除链（AppDialog 确认后调用）。
+   * clearCoverPhoto → save → 回读校验 → 删文件；失败回退旧照片＋错误行。
+   */
+  private removeCoverPhoto(): void {
+    const previous: string = this.coverPhoto;
+    this.photoErrKind = PHOTO_ERR_NONE;
+    try {
+      const data: DocData | null = docStore.load(this.docId);
+      if (data === null) {
+        this.photoErrKind = PHOTO_ERR_SAVE;
+        return;
+      }
+      const model: DocModel = new DocModel(data);
+      model.clearCoverPhoto();
+      docStore.save(this.docId, model.toDocData(), this.fallbackTitle());
+      if (this.savedCoverPhoto().length > 0) {
+        hilog.error(0x0000, 'DocumentView', 'cover photo remove readback mismatch doc=%{public}s',
+          this.docId);
+        this.photoErrKind = PHOTO_ERR_SAVE;
+        this.coverPhoto = previous;
+        return;
+      }
+      this.coverPhoto = '';
+      if (previous.length > 0) {
+        docStore.deletePhotoFile(previous);
+      }
+      hilog.info(0x0000, 'DocumentView', 'cover photo removed doc=%{public}s', this.docId);
+    } catch (e) {
+      hilog.error(0x0000, 'DocumentView', 'cover photo remove failed: %{public}s',
+        JSON.stringify(e));
+      this.photoErrKind = PHOTO_ERR_GENERIC;
+      this.coverPhoto = previous;
+    }
   }
 
   private findSummary(): DocSummary | null {
@@ -128,11 +300,47 @@ export struct DocumentViewPage {
           .textAlign(TextAlign.Center).width('100%')
         Text(this.dossierName).fontSize(12).fontColor('#1a1a1a')
           .textAlign(TextAlign.Center).width('100%').margin({ top: 8 })
+
+        // 照片插入 封面批（I-3/P2-8 复活）：照片卡片位放在标题与日期之间。
+        // 盒模型：宽＝封面内容宽，照片定高 120vp、objectFit Cover 居中裁剪、圆角 8。
+        // 无照片显「添加照片」行（与纸纹导入行同视觉，金字）；有照片显图＋红色移除行。
+        Column() {
+          if (this.coverPhoto.length === 0) {
+            Row() {
+              Text($r('app.string.photo_add')).fontSize(15).fontColor('#c9a45c')
+                .opacity(this.photoBusy ? 0.5 : 1)
+              Blank()
+            }
+            .width('100%').height(52)
+            .id('document_view__photo_add')
+            .onClick(() => { this.pickCoverPhoto(); })
+          } else {
+            Column() {
+              // 点照片图本身换图（与添加同一条链）；加载失败按无照片显示，不崩。
+              Image('file://' + this.coverPhoto)
+                .width('100%').height(120).objectFit(ImageFit.Cover).borderRadius(8)
+                .id('document_view__photo_image')
+                .onClick(() => { this.pickCoverPhoto(); })
+                .onError(() => {
+                  hilog.warn(0x0000, 'DocumentView', 'cover photo load failed %{public}s', this.coverPhoto);
+                  this.coverPhoto = '';
+                })
+              Text($r('app.string.photo_remove')).fontSize(13).fontColor('#a33327')
+                .id('document_view__photo_remove')
+                .width('100%').textAlign(TextAlign.Center).margin({ top: 6 })
+                .onClick(() => { this.confirmRemovePhoto = true; })
+            }
+            .width('100%')
+          }
+          if (this.photoErrKind !== PHOTO_ERR_NONE) {
+            Text(this.photoErrorText()).fontSize(11).fontColor('#a33327')
+              .width('100%').margin({ top: 6 })
+          }
+        }
+        .width('100%').margin({ top: 14 })
       }
       .width('100%').height('100%').padding({ top: 28, left: 18, right: 18 })
 
-      // E7/I-3（D-2）：照片位「照片／待实现」占位先隐藏，照片插入功能本批不做；
-// 原 P2-8 的置灰卡片代码删掉，等相册选图接入时再连同功能一起加回。
       // P2-8：题注先留空（无题注不显示「题注」二字）；日期改相对布局，不用绝对 y
       Column() {
         Blank()
@@ -209,7 +417,8 @@ export struct DocumentViewPage {
         // 原先标题页 height('100%') 会吃掉全部高度，把正文页挤出容器裁掉。
         Column() {
           if (this.widthVp < 600) {
-            this.titleSheet(this.widthVp - 40, 240)
+            // 照片插入 封面批：手机封面有照片时 240 → 360（照片占 120vp）；平板保持 100%
+            this.titleSheet(this.widthVp - 40, this.coverPhoto.length > 0 ? 360 : 240)
             Column().width('100%').height(12)
             Scroll() {
               Column() {
@@ -300,6 +509,28 @@ export struct DocumentViewPage {
     }.width('100%').alignItems(HorizontalAlign.Start)
   }
 
+  /** 照片插入 封面批：移除封面照片二次确认（AppDialog，R35 同做法：确认/取消两行）。 */
+  @Builder
+  photoRemoveBody() {
+    Column() {
+      Text($r('app.string.photo_remove_title')).fontSize(17).fontWeight(FontWeight.Bold)
+        .fontColor('#e8ddc9')
+      Text($r('app.string.photo_remove_confirm')).fontSize(12).fontColor('rgba(232,221,201,0.75)')
+        .margin({ top: 10 })
+      Text($r('app.string.photo_remove')).fontSize(15).fontColor('#a33327')
+        .id('document_view__photo_remove_confirm')
+        .width('100%').textAlign(TextAlign.Center).margin({ top: 18 })
+        .onClick(() => {
+          this.confirmRemovePhoto = false;
+          this.removeCoverPhoto();
+        })
+      Text($r('app.string.cancel')).fontSize(15).fontColor('rgba(232,221,201,0.6)')
+        .id('document_view__photo_remove_cancel')
+        .width('100%').textAlign(TextAlign.Center).margin({ top: 16 })
+        .onClick(() => { this.confirmRemovePhoto = false; })
+    }.width('100%').alignItems(HorizontalAlign.Start)
+  }
+
   build() {
     // D2：根节点多余的 backgroundColor('#171310') 已删（渐变由 PageShell 统一给）
     Stack({ alignContent: Alignment.TopStart }) {
@@ -319,6 +550,14 @@ export struct DocumentViewPage {
         heightVp: this.heightVp,
         onClose: () => { this.confirmDel = false; },
         content: (): void => { this.delBody() },
+      })
+      // 照片插入 封面批：移除照片二次确认（遮罩/卡片由 AppDialog 内部同层兄弟实现）
+      AppDialog({
+        visible: this.confirmRemovePhoto,
+        widthVp: this.widthVp,
+        heightVp: this.heightVp,
+        onClose: () => { this.confirmRemovePhoto = false; },
+        content: (): void => { this.photoRemoveBody() },
       })
     }
     .width(this.widthVp).height(this.heightVp)
