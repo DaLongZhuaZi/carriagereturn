@@ -294,65 +294,67 @@ export struct DocumentViewPage {
 
   @Builder
   titleSheet(w: number, h: Length) {
-    Stack({ alignContent: Alignment.TopStart }) {
-      Column() {
-        Text(this.title).fontSize(18).fontWeight(FontWeight.Bold).fontColor('#1a1a1a')
-          .textAlign(TextAlign.Center).width('100%')
-        Text(this.dossierName).fontSize(12).fontColor('#1a1a1a')
-          .textAlign(TextAlign.Center).width('100%').margin({ top: 8 })
+    // 照片插入 封面批返修：标题、照片卡片、日期改为**同一条流式布局**。
+    // 原先日期是底边锚定的全幅覆盖层，手机有照片时标题页被父容器压短，
+    // 日期随底边上移压到照片/移除行上（4821 缺陷）。流式布局下日期永远在
+    // 移除行之后，配合 flexShrink(0) 保证标题页不被压短。
+    Column() {
+      Text(this.title).fontSize(18).fontWeight(FontWeight.Bold).fontColor('#1a1a1a')
+        .textAlign(TextAlign.Center).width('100%')
+      Text(this.dossierName).fontSize(12).fontColor('#1a1a1a')
+        .textAlign(TextAlign.Center).width('100%').margin({ top: 8 })
 
-        // 照片插入 封面批（I-3/P2-8 复活）：照片卡片位放在标题与日期之间。
-        // 盒模型：宽＝封面内容宽，照片定高 120vp、objectFit Cover 居中裁剪、圆角 8。
-        // 无照片显「添加照片」行（与纸纹导入行同视觉，金字）；有照片显图＋红色移除行。
-        Column() {
-          if (this.coverPhoto.length === 0) {
-            Row() {
-              Text($r('app.string.photo_add')).fontSize(15).fontColor('#c9a45c')
-                .opacity(this.photoBusy ? 0.5 : 1)
-              Blank()
-            }
-            .width('100%').height(52)
-            .id('document_view__photo_add')
-            .onClick(() => { this.pickCoverPhoto(); })
-          } else {
-            Column() {
-              // 点照片图本身换图（与添加同一条链）；加载失败按无照片显示，不崩。
-              Image('file://' + this.coverPhoto)
-                .width('100%').height(120).objectFit(ImageFit.Cover).borderRadius(8)
-                .id('document_view__photo_image')
-                .onClick(() => { this.pickCoverPhoto(); })
-                .onError(() => {
-                  hilog.warn(0x0000, 'DocumentView', 'cover photo load failed %{public}s', this.coverPhoto);
-                  this.coverPhoto = '';
-                })
-              Text($r('app.string.photo_remove')).fontSize(13).fontColor('#a33327')
-                .id('document_view__photo_remove')
-                .width('100%').textAlign(TextAlign.Center).margin({ top: 6 })
-                .onClick(() => { this.confirmRemovePhoto = true; })
-            }
-            .width('100%')
+      // 照片卡片位放在标题与日期之间。
+      // 盒模型：宽＝封面内容宽，照片定高 120vp、objectFit Cover 居中裁剪、圆角 8。
+      // 无照片显「添加照片」行（与纸纹导入行同视觉，金字）；有照片显图＋红色移除行。
+      Column() {
+        if (this.coverPhoto.length === 0) {
+          Row() {
+            Text($r('app.string.photo_add')).fontSize(15).fontColor('#c9a45c')
+              .opacity(this.photoBusy ? 0.5 : 1)
+            Blank()
           }
-          if (this.photoErrKind !== PHOTO_ERR_NONE) {
-            Text(this.photoErrorText()).fontSize(11).fontColor('#a33327')
-              .width('100%').margin({ top: 6 })
+          .width('100%').height(52)
+          .id('document_view__photo_add')
+          .onClick(() => { this.pickCoverPhoto(); })
+        } else {
+          Column() {
+            // 点照片图本身换图（与添加同一条链）；加载失败按无照片显示，不崩。
+            Image('file://' + this.coverPhoto)
+              .width('100%').height(120).objectFit(ImageFit.Cover).borderRadius(8)
+              .id('document_view__photo_image')
+              .onClick(() => { this.pickCoverPhoto(); })
+              .onError(() => {
+                hilog.warn(0x0000, 'DocumentView', 'cover photo load failed %{public}s', this.coverPhoto);
+                this.coverPhoto = '';
+              })
+            Text($r('app.string.photo_remove')).fontSize(13).fontColor('#a33327')
+              .id('document_view__photo_remove')
+              .width('100%').textAlign(TextAlign.Center).margin({ top: 6 })
+              .onClick(() => { this.confirmRemovePhoto = true; })
           }
+          .width('100%')
         }
-        .width('100%').margin({ top: 14 })
+        if (this.photoErrKind !== PHOTO_ERR_NONE) {
+          Text(this.photoErrorText()).fontSize(11).fontColor('#a33327')
+            .width('100%').margin({ top: 6 })
+        }
       }
-      .width('100%').height('100%').padding({ top: 28, left: 18, right: 18 })
+      .width('100%').margin({ top: 14 })
 
-      // P2-8：题注先留空（无题注不显示「题注」二字）；日期改相对布局，不用绝对 y
-      Column() {
-        Blank()
-        Text(this.dateText).fontSize(12).fontColor('rgba(232,221,201,0.6)')
-          .width('100%').textAlign(TextAlign.Start).margin({ bottom: 24 })
-      }
-      .width('100%').height('100%').padding({ left: 18, right: 18 })
-      .justifyContent(FlexAlign.End)
-      // 照片插入 封面批：日期层覆盖整张封面，必须点透，否则挡住下方的照片卡片点击
-      .hitTestBehavior(HitTestMode.Transparent)
+      // P2-8：题注先留空（无题注不显示「题注」二字）。
+      // Blank 在空间富余时把日期压到底部（保持原视觉）；空间不足时收缩为 0，
+      // 日期紧跟移除行之后，天然不会与照片重叠。
+      Blank()
+      Text(this.dateText).fontSize(12).fontColor('rgba(232,221,201,0.6)')
+        .width('100%').textAlign(TextAlign.Start).margin({ top: 8, bottom: 24 })
     }
     .width(w).height(h)
+    // 手机有照片时标题页需 360vp；父列里的 Scroll 带 layoutWeight，会挤压固定高度子项，
+    // minHeight 与 height 同值兜住，防止标题页被压短（缺陷根因），日期因此不再上移。
+    .constraintSize({ minHeight: h })
+    .padding({ top: 28, left: 18, right: 18 })
+    .alignItems(HorizontalAlign.Start)
     .opacity(this.revealN > 0 ? 1 : 0)
     .animation({ duration: 180, curve: Curve.EaseOut })
     .backgroundColor('#eee4ce').borderRadius(8)

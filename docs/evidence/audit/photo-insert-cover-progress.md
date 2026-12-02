@@ -133,7 +133,23 @@ M entry/src/test/LocalUnit.test.ets                    （C1 单测）
 - 缺证如实记录：孤儿清扫无法在真机注入孤儿（hdc shell 无 app 沙箱写权限）；未找到 >10 MB 相册样本，超限拒收未做真机样本。
 - 取证工具：`tools/_photo_cover_c5.py`。
 
+## 复核返修：手机封面日期被照片遮挡（2026-12-03）
+
+Kit 复核发现截图 4821 中手机有照片时日期被照片底边遮住。根因实测：`titleSheet` 原是
+「标题页 + 底边锚定日期覆盖层」两层，手机父列里的 `Scroll.layoutWeight(1)` 把请求 360vp 的
+标题页压到 244vp，日期随底边上移压到照片/移除行。
+
+修复（仅 `DocumentViewPage.ets`）：
+
+- `titleSheet` 改为单列流式：标题 → 归属 → 照片卡片/移除行 → `Blank()` → 日期；日期不再依赖底边覆盖层。
+- 根节点加 `.constraintSize({ minHeight: h })`，标题页恢复精确 360vp。
+- 删除原日期覆盖层与 `hitTestBehavior(Transparent)`。
+
+修后手机 dump：照片 y690–1095、移除行 y1115–1166、日期 y1491–1538、卡片 y404–1619（360vp）；
+日期完整显示在移除行下方。平板重拍 4809/4810，日期位置不变（y2271–2304）。手机 4820–4825 全部重拍。
+返修构建 BUILD SUCCESSFUL，单测 28/28。
+
 ## 收尾
 
-- 全部阶段完成；等待 Kit 复核，不合 main。
-- 前端 `git push origin photo-insert-cover` 并 `gh api` 核对远端 HEAD。
+- 全部阶段完成 + 复核返修完成；等待 Kit 复核，不合 main。
+- `git push origin photo-insert-cover` 并 `gh api` 核对远端 HEAD。
