@@ -18,7 +18,11 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { image } from '@kit.ImageKit';
 import { ExportService } from '../services/ExportService';
-import { ExportResult, formatDateText } from '../model/ExportCore';
+import { ExportTemplate } from '../components/ExportTemplate';
+import {
+  ExportResult, ExportLine, SaveResult, formatDateText, safeFileName,
+  EXPORT_TEMPLATE_W, EXPORT_TEMPLATE_H, EXPORT_BODY_LINES,
+} from '../model/ExportCore';
 import { resourceManager } from '@kit.LocalizationKit';
 import { util } from '@kit.ArkTS';
 import { deviceInfo } from '@kit.BasicServicesKit';
@@ -131,6 +135,11 @@ const KEYBAND_ASPECT_FOLD: number = 2048 / 853;
 const CARRIAGE_STRIP_ASPECT: number = 2048 / 287;
 const GROW_DURATION_MS: number = 60; // 硬曲线：纸移动 50–70ms，写死
 const BELL_REMAINING: number = 8;
+/**
+ * 2026-12-03 导出槽重做（E1）：纸张飞入动画的时间倍率。
+ * 1＝正式速度（全程约 640ms）；仅真机取帧取证时可临时放大，取完必须恢复 1。
+ */
+const SLOT_FLIGHT_SCALE: number = 1;
 /** 换纸计时打点开关（第 0 批；第 9 批 F12 起默认 true＝随正常构建开启；只写 hilog，不写 prefs、不上传；排查完也不回滚）。 */
 const PAPER_CHANGE_TRACE: boolean = true;
 /**
@@ -151,6 +160,13 @@ function emptyLayout(): KeymapLayout {
     machine: '', caps: [], spaceXMin: 0, spaceXMax: 0, spaceYMin: 0, spaceYMax: 0,
     hitRadius: 10, spaceR: 8, overlayColor: '#000000', overlayFontSize: 14, widthVp: 0, heightVp: 0,
   };
+}
+
+/** 2026-12-03 导出槽重做（E1）：直出 PDF 的逐纸渲染计划（页码全局连续）。 */
+interface SlotPagePlan {
+  lines: ExportLine[];
+  pageNo: number;
+  pageTotal: number;
 }
 
 // ---- 字符键盘表（不进 keymap json；按行顺序，与 4 行键位一一对应）----
@@ -301,8 +317,6 @@ struct Index {
   /** F5/R5：提示条可见（1.8s 自动收起）。 */
   @State hintVisible: boolean = false;
   private hintTimer: number = -1;
-  /** F5/R12：出纸槽直出兜底提示（如 image 不支持时回落 txt）。 */
-  @State slotHint: string = '';
   @State docTitle: string = '';
   /** 26 号稿：黄铜铭牌点按显示文档名（1.6s 后自动收起）。 */
   @State plateHint: boolean = false;
@@ -310,10 +324,39 @@ struct Index {
   @State plateGlow: boolean = false;
   /** 2026-11-29 拉链灯：打字页顶部灯光开关（暖光／冷暗；落盘，下次进页恢复）。 */
   @State lampOn: boolean = true;
-  /** 批 36：出纸槽滑出副本动画进度 0..1（300ms）。 */
-  @State slotFly: number = 0;
+  /**
+   * 2026-12-03 导出槽重做（E1）：纸张从纸区沿弧线飞进出纸槽。
+   * 旧「40vp 滑出副本」动画已删除，不与新飞入并存。
+   */
   @State slotFlyVisible: boolean = false;
-  /** 上次导出格式（出纸槽直出用；导出页保存时同步）。 */
+  @State slotFlyX: number = 0;
+  @State slotFlyY: number = 0;
+  @State slotFlyScaleX: number = 1;
+  @State slotFlyScaleY: number = 1;
+  @State slotFlyRotate: number = 0;
+  @State slotFlyOpacity: number = 1;
+  /** 落槽回弹：槽口下沉量（vp，由 TopZone26 渲染）。 */
+  @State slotBump: number = 0;
+  /** 飞行期间隐去真纸（副本从纸的原位起飞，看起来是同一张纸离机）。 */
+  @State slotPaperHidden: boolean = false;
+  /** 飞行副本的起始矩形（vp，绝对屏坐标）：x／y／宽／高。 */
+  @State slotFlyLeft: number = 0;
+  @State slotFlyTop: number = 0;
+  @State slotFlyW: number = 0;
+  @State slotFlyH: number = 0;
+  /** 导出槽结果卡：'' | empty | busy | ok | error。 */
+  @State slotResultVisible: boolean = false;
+  @State slotResultKind: string = '';
+  @State slotResultSaved: boolean = false;
+  @State slotResultLocation: string = '';
+  @State slotResultName: string = '';
+  @State slotResultFormat: string = 'text';
+  @State slotResultMsg: string = '';
+  @State slotResultShared: boolean = false;
+  @State slotResultBusyText: string = '';
+  /** 沙箱内的导出副本（分享入口用；空串＝没有可分享文件）。 */
+  @State slotResultSharePath: string = '';
+  /** 上次导出格式（出纸槽直出用；导出页保存时同步；落 prefs 跨启动保留）。 */
   @State lastExportFormat: string = 'text';
   @State inkColor: string = '#1a1a1a';
   @State keymapLayout: KeymapLayout = emptyLayout();
@@ -372,6 +415,21 @@ struct Index {
   private photoInsertBusy: boolean = false;
   /** 照片插入 正文批：照片行显示高 N（行高倍数）缓存，key＝沙箱路径。 */
   private photoSpanCache: Map<string, number> = new Map<string, number>();
+
+  // ---- 2026-12-03 导出槽重做（E1）----
+  /** 飞行／导出重入守卫（飞行到落盘完成期间不再响应槽点按）。 */
+  private slotAnimBusy: boolean = false;
+  /** 最近一次直出的字节（结果卡「保存到本地」复用；不放进 @State）。 */
+  private slotBytes: ArrayBuffer | null = null;
+  private slotExt: string = 'txt';
+  /** PDF 逐页渲染的临时 PNG（构建完即删）。 */
+  private slotTmpFiles: string[] = [];
+  /** 离屏模板当前页数据（createFromBuilder 一次性读取）。 */
+  private slotPageLines: ExportLine[] = [];
+  private slotPageNo: number = 1;
+  private slotPageTotal: number = 1;
+  private slotPageTitle: string = '';
+  private slotPageDate: string = '';
 
   @State paperHeightVp: number = PAPER_INITIAL_HEIGHT_VP;
   /** 纸宽 = 纸高 / 1.414（A4）。 */
@@ -1455,6 +1513,10 @@ struct Index {
       appPreferences.getNumber(PrefKeys.CUSTOM_CANDIDATE_COUNT, CANDIDATE_COUNT_DEFAULT));
     this.candChipFontSize = clampCandidateSize(
       appPreferences.getNumber(PrefKeys.CUSTOM_CANDIDATE_SIZE, CANDIDATE_SIZE_DEFAULT));
+    // 2026-12-03 导出槽重做（E1）：出纸槽沿用上次导出格式（跨启动保留；非法值回落 text）
+    const lastFmt: string = appPreferences.getString(PrefKeys.LAST_EXPORT_FORMAT, 'text');
+    this.lastExportFormat = (lastFmt === 'pdf' || lastFmt === 'image' || lastFmt === 'text')
+      ? lastFmt : 'text';
     // §7.4：系统键盘弹起时页面整体上移（OFFSET），保打击行可见
     try {
       // 用 UIContext 导出的 KeyboardAvoidMode（OFFSET=0 页面上移 / RESIZE=1），避开组件作用域同名枚举
@@ -3668,10 +3730,37 @@ struct Index {
     return false;
   }
 
-  /** 26 号稿 §8：出纸槽点按（按上次格式导出；格式选择在导出设置页，暂走导出页入口）。 */
+  /**
+   * 2026-12-03 导出槽重做（E1）：点按出纸槽 → 纸张从纸区沿弧线飞入槽口 → 落槽后按上次格式导出。
+   * 空文档不飞、直接给可见结果卡；飞行／落盘期间忽略重复点按。
+   */
   private onExportSlot(): void {
-    hilog.info(DOMAIN, TAG, 'export slot tap -> direct export format=%{public}s', this.lastExportFormat);
-    this.directExport();
+    if (this.slotAnimBusy) {
+      hilog.info(DOMAIN, TAG, 'export slot ignored: busy');
+      return;
+    }
+    this.flushSave();
+    const d: DocData | null = this.docId.length > 0 ? docStore.load(this.docId) : null;
+    if (d === null || !this.docHasText(d)) {
+      this.slotResultFormat = this.lastExportFormat;
+      this.slotResultKind = 'empty';
+      this.slotResultSaved = false;
+      this.slotResultLocation = '';
+      this.slotResultMsg = '';
+      this.slotResultShared = false;
+      this.slotResultVisible = true;
+      hilog.info(DOMAIN, TAG, 'export slot: empty document, no flight');
+      return;
+    }
+    this.slotAnimBusy = true;
+    this.slotResultVisible = false;
+    this.slotResultKind = '';
+    this.slotResultShared = false;
+    this.slotBytes = null;
+    this.slotResultSharePath = '';
+    hilog.info(DOMAIN, TAG, 'export slot tap -> flight then export format=%{public}s',
+      this.lastExportFormat);
+    this.playSlotFlight();
   }
 
   /** 26 号稿 §8：黄铜铭牌点按仅显示文档名（改名入口在文档列表页）。 */
@@ -3708,91 +3797,566 @@ struct Index {
       fam, next, FONTS.length);
   }
 
-  /** 批 36 §3.5：出纸槽直出——按上次格式导出，不弹格式选择；落盘到应用 exports/ 目录。 */
-  private async directExport(): Promise<void> {
-    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
-    if (ctx === undefined || ctx === null) {
-      hilog.error(DOMAIN, TAG, 'direct export: no context');
-      return;
-    }
-    if (this.docId.length === 0) {
-      hilog.error(DOMAIN, TAG, 'direct export: no docId');
-      return;
-    }
-    const fmt: string = this.lastExportFormat;
-    const dir: string = ctx.filesDir + '/exports';
-    try {
-      fs.mkdirSync(dir);
-    } catch (e) {
-      // 目录已存在
-    }
-    let outPath: string = dir + '/carriage-' + Date.now().toString();
-    let ok: boolean = false;
-    let fmtUsed: string = fmt;
-    if (fmt === 'image') {
-      // F5/R12（D10）：图片直出需要 ExportPage 的模板渲染，本路径不支持——
-      // 明确提示并回落纯文本，不再静默失败
-      fmtUsed = 'text';
-      this.showSlotHint('图片直出暂不支持，已改为导出纯文本');
-      hilog.info(DOMAIN, TAG, 'direct export image unsupported -> fallback text');
-    }
-    if (fmtUsed === 'pdf') {
-      outPath += '.pdf';
-      const meta = this.docModel.toDocData().meta;
-      const r: ExportResult = ExportService.buildPdf(this.docId, this.machineLabelText(),
-        this.docTitle, formatDateText(meta.createdAt), outPath);
-      ok = r.ok;
-      if (!r.ok) {
-        hilog.error(DOMAIN, TAG, 'direct export pdf failed: %{public}s', r.error);
-      }
-    } else {
-      outPath += '.txt';
-      const r: ExportResult = ExportService.buildTxt(this.docId);
-      if (r.ok && r.bytes !== null) {
-        try {
-          const f = fs.openSync(outPath, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
-          fs.writeSync(f.fd, r.bytes);
-          fs.closeSync(f);
-          ok = true;
-        } catch (e) {
-          hilog.error(DOMAIN, TAG, 'direct export write failed: %{public}s', JSON.stringify(e));
-        }
-      } else {
-        hilog.error(DOMAIN, TAG, 'direct export txt failed: %{public}s', r.error);
-      }
-    }
-    if (!ok) {
-      return;
-    }
-    statsService.recordEvent(StatsEvents.DOC_EXPORTED);
-    AchievementService.evaluate();
-    hilog.info(DOMAIN, TAG, 'direct export ok format=%{public}s path=%{public}s', fmtUsed, outPath);
-    this.playSlotFly();
-  }
-
-  /** F5/R12：出纸槽提示条（2.2s 自动收起）。 */
-  private showSlotHint(text: string): void {
-    this.slotHint = text;
-    setTimeout(() => { this.slotHint = ''; }, 2200);
-  }
-
-  /** 批 36 §3.5：纸片从出纸槽滑出 40vp 后淡出（300ms）。 */
-  private playSlotFly(): void {
+  /**
+   * E1：纸张从纸区沿弧线飞进出纸槽（两段上抛弧线＋落槽回弹），落槽后再执行导出。
+   * 旧「40vp 滑出副本」动画已删除，与本飞入不并存。
+   */
+  private playSlotFlight(): void {
+    const kb: number = this.kbShift;
+    const paperW: number = this.paperPanelWidthVp();
+    const paperH: number = Math.min(Math.max(this.paperGrowVp, 60), 320 * this.yk());
+    const viewportBottom: number = this.paperAreaHVp() + this.stageLayout26().topBarH;
+    const rawTop: number = viewportBottom - this.paperGrowVp + this.paperUserOffsetVp - kb;
+    const startTop: number = rawTop < 0 ? 0 : rawTop;
+    this.slotFlyLeft = (this.stageWidth - paperW) / 2;
+    this.slotFlyTop = startTop;
+    this.slotFlyW = paperW;
+    this.slotFlyH = paperH;
+    this.slotFlyX = 0;
+    this.slotFlyY = 0;
+    this.slotFlyScaleX = 1;
+    this.slotFlyScaleY = 1;
+    this.slotFlyRotate = 0;
+    this.slotFlyOpacity = 1;
     this.slotFlyVisible = true;
-    this.slotFly = 0;
+    this.slotPaperHidden = true;
+
+    const scx: number = this.slotFlyLeft + paperW / 2;
+    const scy: number = startTop + paperH / 2;
+    const ecx: number = 325 * this.xk();
+    const ecy: number = 54 * this.yk() - kb;
+    // 控制点抬到起终点上方：先上抛、再俯冲入槽，形成弧线。
+    // 夹在屏内（≥16·yk），否则纸会在弧顶飞出屏幕、中段出现空帧。
+    const mx: number = (scx + ecx) / 2;
+    const my: number = Math.max(16 * this.yk(), Math.min(scy, ecy) - 90 * this.yk());
+    const dx1: number = mx - scx;
+    const dy1: number = my - scy;
+    const dx2: number = ecx - scx;
+    const dy2: number = ecy - scy;
+    const endScale: number = Math.min(0.9, (46 * this.xk()) / paperW);
     const t0: number = Date.now();
-    hilog.info(DOMAIN, TAG, 'slot fly start ms=%{public}s dur=300', t0.toString());
+    hilog.info(DOMAIN, TAG,
+      'slot flight start ms=%{public}s from=(%{public}s,%{public}s) to=(%{public}s,%{public}s)',
+      t0.toString(), scx.toFixed(1), scy.toFixed(1), ecx.toFixed(1), ecy.toFixed(1));
+
     setTimeout(() => {
-      this.getUIContext().animateTo({ duration: 300, curve: Curve.EaseOut }, () => {
-        this.slotFly = 1;
+      this.getUIContext().animateTo({ duration: 200 * SLOT_FLIGHT_SCALE, curve: Curve.EaseOut }, () => {
+        this.slotFlyX = dx1;
+        this.slotFlyY = dy1;
+        this.slotFlyScaleX = 0.56;
+        this.slotFlyScaleY = 0.62;
+        this.slotFlyRotate = -8;
       });
     }, 16);
     setTimeout(() => {
+      this.getUIContext().animateTo({ duration: 260 * SLOT_FLIGHT_SCALE, curve: Curve.EaseInOut }, () => {
+        this.slotFlyX = dx2;
+        this.slotFlyY = dy2;
+        this.slotFlyScaleX = endScale;
+        this.slotFlyScaleY = endScale * 0.62;
+        this.slotFlyRotate = 5;
+      });
+    }, 220 * SLOT_FLIGHT_SCALE);
+    setTimeout(() => {
+      // 落槽：纸片压进槽口、淡出；槽口下沉回弹
+      this.getUIContext().animateTo({ duration: 110 * SLOT_FLIGHT_SCALE, curve: Curve.EaseIn }, () => {
+        this.slotFlyY = dy2 + 8 * this.yk();
+        this.slotFlyScaleY = endScale * 0.18;
+        this.slotFlyOpacity = 0;
+        this.slotBump = 2.5;
+      });
+    }, 490 * SLOT_FLIGHT_SCALE);
+    setTimeout(() => {
+      this.getUIContext().animateTo({ duration: 240 * SLOT_FLIGHT_SCALE, curve: Curve.EaseOut }, () => {
+        this.slotBump = 0;
+      });
+    }, 610 * SLOT_FLIGHT_SCALE);
+    setTimeout(() => {
       this.slotFlyVisible = false;
-      this.slotFly = 0;
-      hilog.info(DOMAIN, TAG, 'slot fly end ms=%{public}s elapsed=%{public}s',
+      this.slotPaperHidden = false;
+      hilog.info(DOMAIN, TAG, 'slot flight land ms=%{public}s elapsed=%{public}s',
         Date.now().toString(), (Date.now() - t0).toString());
-    }, 380);
+      this.runSlotExport(this.lastExportFormat).catch((e: BusinessError) => {
+        this.failSlotExport(e.message === undefined ? '' : e.message);
+      });
+    }, 640 * SLOT_FLIGHT_SCALE);
+  }
+
+  /**
+   * E1：落槽后执行导出。
+   * text＝整篇纯文本；pdf＝逐纸模板 PNG 合成多页 PDF；image＝当前纸模板 PNG（不再回落纯文本）。
+   * 产物先留一份在沙箱 exports/（分享入口），再走系统保存器让用户选一个看得见的位置。
+   */
+  private async runSlotExport(fmt: string): Promise<void> {
+    this.slotResultVisible = true;
+    this.slotResultKind = 'busy';
+    this.slotResultSaved = false;
+    this.slotResultLocation = '';
+    this.slotResultShared = false;
+    this.slotResultFormat = fmt;
+    this.slotResultMsg = '';
+    this.slotResultBusyText = this.resolveString($r('app.string.slot_export_building'));
+    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    if (ctx === undefined || ctx === null) {
+      this.failSlotExport('no context');
+      return;
+    }
+    const d: DocData | null = this.docId.length > 0 ? docStore.load(this.docId) : null;
+    if (d === null || !this.docHasText(d)) {
+      this.slotResultKind = 'empty';
+      this.slotAnimBusy = false;
+      return;
+    }
+    const title: string = this.slotTitleOf(d);
+    const dateText: string = formatDateText(d.meta.createdAt);
+    this.slotPageTitle = title;
+    this.slotPageDate = dateText;
+    const ext: string = fmt === 'pdf' ? 'pdf' : (fmt === 'image' ? 'png' : 'txt');
+    const name: string = safeFileName(title, ext, Date.now());
+    this.slotExt = ext;
+    this.slotResultName = name;
+    let bytes: ArrayBuffer | null = null;
+    try {
+      if (fmt === 'text') {
+        const r: ExportResult = ExportService.buildTxt(this.docId);
+        if (!r.ok || r.bytes === null) {
+          this.failSlotExport(r.error);
+          return;
+        }
+        bytes = r.bytes;
+      } else if (fmt === 'image') {
+        // 图片＝当前纸一页，走 ExportPage 同一条离屏模板渲染链
+        const plans: SlotPagePlan[] = this.slotPagePlans(d, false);
+        const plan: SlotPagePlan | null = plans.length > 0 ? plans[plans.length - 1] : null;
+        this.slotPageLines = plan === null ? [] : plan.lines.slice(0, EXPORT_BODY_LINES);
+        this.slotPageNo = 1;
+        this.slotPageTotal = 1;
+        const t: ExportResult = await ExportService.buildPngTemplate(this.getUIContext(),
+          this.docId, this.machineKind as string, title, dateText,
+          (): void => { this.slotTemplateBuilder(); });
+        if (!t.ok || t.bytes === null) {
+          this.failSlotExport(t.error);
+          return;
+        }
+        bytes = t.bytes;
+      } else {
+        // PDF＝逐纸模板（归档纸＋当前纸），多页合并；与导出页 PDF 同一视觉
+        const plans: SlotPagePlan[] = this.slotPagePlans(d, true);
+        const dir: string = ctx.filesDir + '/export-tmp';
+        try {
+          if (!fs.accessSync(dir)) {
+            fs.mkdirSync(dir, true);
+          }
+        } catch (e) {
+          hilog.warn(DOMAIN, TAG, 'slot export: mkdir tmp failed');
+        }
+        const pngPaths: string[] = [];
+        for (let i = 0; i < plans.length; i++) {
+          this.slotPageLines = plans[i].lines.slice(0, EXPORT_BODY_LINES);
+          this.slotPageNo = plans[i].pageNo;
+          this.slotPageTotal = plans[i].pageTotal;
+          const t: ExportResult = await ExportService.buildPngTemplate(this.getUIContext(),
+            this.docId, this.machineKind as string, title, dateText,
+            (): void => { this.slotTemplateBuilder(); });
+          if (!t.ok || t.bytes === null) {
+            this.failSlotExport(t.error);
+            return;
+          }
+          const pngPath: string = dir + '/' + safeFileName(title + '-' + (i + 1).toString(),
+            'png', Date.now() + i);
+          if (!ExportService.writeBytes(pngPath, t.bytes)) {
+            this.failSlotExport('png write failed');
+            return;
+          }
+          pngPaths.push(pngPath);
+          this.slotTmpFiles.push(pngPath);
+        }
+        if (pngPaths.length === 0) {
+          this.failSlotExport('no pages');
+          return;
+        }
+        const outPath: string = dir + '/' + name;
+        const r2: ExportResult = pngPaths.length > 1
+          ? ExportService.buildPdfFromImages(pngPaths, outPath)
+          : ExportService.buildPdfFromImage(pngPaths[0], outPath);
+        if (!r2.ok || r2.bytes === null) {
+          this.failSlotExport(r2.error);
+          return;
+        }
+        bytes = r2.bytes;
+      }
+    } catch (e) {
+      const err: BusinessError = e as BusinessError;
+      this.failSlotExport(err.message === undefined ? '' : err.message);
+      return;
+    } finally {
+      this.cleanSlotTmp();
+    }
+    if (bytes === null) {
+      this.failSlotExport('no bytes');
+      return;
+    }
+    this.slotBytes = bytes;
+
+    // 沙箱留一份：分享入口读它；也是应用自己的导出记录（不再只是临时提示条）
+    const exportsDir: string = ctx.filesDir + '/exports';
+    try {
+      if (!fs.accessSync(exportsDir)) {
+        fs.mkdirSync(exportsDir, true);
+      }
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'slot export: mkdir exports failed');
+    }
+    const sandboxPath: string = exportsDir + '/' + name;
+    if (!ExportService.writeBytes(sandboxPath, bytes)) {
+      hilog.warn(DOMAIN, TAG, 'slot export: sandbox copy failed path=%{public}s', sandboxPath);
+    } else {
+      this.slotResultSharePath = sandboxPath;
+    }
+    statsService.recordEvent(StatsEvents.DOC_EXPORTED);
+    AchievementService.evaluate();
+    this.setLastExportFormat(fmt);
+    hilog.info(DOMAIN, TAG, 'slot export built format=%{public}s bytes=%{public}s sandbox=%{public}s',
+      fmt, bytes.byteLength.toString(), sandboxPath);
+
+    // 系统保存器：让用户选一个看得见的位置；取消不算失败
+    this.slotResultBusyText = this.resolveString($r('app.string.slot_export_saving'));
+    const sr: SaveResult = await FileHelper.saveBytes(ctx, name, ext, bytes);
+    if (sr.status === 'ok') {
+      this.slotResultKind = 'ok';
+      this.slotResultSaved = true;
+      this.slotResultLocation = this.slotLocationOf(sr.uri);
+      hilog.info(DOMAIN, TAG, 'slot export saved format=%{public}s uri=%{public}s', fmt, sr.uri);
+    } else if (sr.status === 'cancel') {
+      this.slotResultKind = 'ok';
+      this.slotResultSaved = false;
+      hilog.info(DOMAIN, TAG, 'slot export save cancelled format=%{public}s', fmt);
+    } else {
+      this.failSlotExport(sr.error);
+      return;
+    }
+    this.slotAnimBusy = false;
+  }
+
+  /** E1：导出失败——结果卡错误态，解除重入守卫。 */
+  private failSlotExport(msg: string): void {
+    this.slotResultVisible = true;
+    this.slotResultKind = 'error';
+    this.slotResultMsg = msg.length > 0 ? msg : 'export failed';
+    this.slotAnimBusy = false;
+    this.cleanSlotTmp();
+    hilog.error(DOMAIN, TAG, 'slot export failed: %{public}s', this.slotResultMsg);
+  }
+
+  /** E1：清理 PDF 逐页渲染的临时 PNG。 */
+  private cleanSlotTmp(): void {
+    for (let i = 0; i < this.slotTmpFiles.length; i++) {
+      try {
+        fs.unlinkSync(this.slotTmpFiles[i]);
+      } catch (e) {
+        hilog.warn(DOMAIN, TAG, 'slot tmp clean failed');
+      }
+    }
+    this.slotTmpFiles = [];
+  }
+
+  /** E1：拆分一篇的逐纸行（归档纸在前＋当前纸最后；照片行不进导出）。 */
+  private slotGroupsOf(d: DocData): ExportLine[][] {
+    const groups: ExportLine[][] = [];
+    const sheets: DocLine[][] = d.sheets === undefined ? [] : d.sheets;
+    for (let si = 0; si < sheets.length; si++) {
+      const rows: ExportLine[] = [];
+      for (const line of sheets[si]) {
+        if (line.photo !== undefined && line.photo.length > 0) {
+          continue;
+        }
+        rows.push({ text: line.text, ribbon: line.ribbon as string });
+      }
+      groups.push(rows);
+    }
+    const cur: ExportLine[] = [];
+    for (const line of d.lines) {
+      if (line.photo !== undefined && line.photo.length > 0) {
+        continue;
+      }
+      cur.push({ text: line.text, ribbon: line.ribbon as string });
+    }
+    groups.push(cur);
+    return groups;
+  }
+
+  /** E1：逐页计划。all=true 整篇逐纸（PDF）；false 只取当前纸（图片）。 */
+  private slotPagePlans(d: DocData, all: boolean): SlotPagePlan[] {
+    const groups: ExportLine[][] = this.slotGroupsOf(d);
+    const plans: SlotPagePlan[] = [];
+    const from: number = all ? 0 : Math.max(0, groups.length - 1);
+    for (let i = from; i < groups.length; i++) {
+      plans.push({ lines: groups[i], pageNo: 0, pageTotal: 0 });
+    }
+    const total: number = plans.length;
+    for (let i = 0; i < total; i++) {
+      plans[i].pageNo = i + 1;
+      plans[i].pageTotal = total;
+    }
+    return plans;
+  }
+
+  /** E1：直出标题（当前纸首个非空行，最长 24 字；与导出页同口径）。 */
+  private slotTitleOf(d: DocData): string {
+    for (let i = 0; i < d.lines.length; i++) {
+      const t: string = d.lines[i].text.trim();
+      if (t.length > 0) {
+        return t.length > 24 ? t.substring(0, 24) : t;
+      }
+    }
+    return this.resolveString($r('app.string.doc_untitled'));
+  }
+
+  /** E1：模板字体（与打字页／导出页同源；未设置回落 CourierPrime）。 */
+  private slotFontFamily(): string {
+    const fam: string = CustomizeStore.fontFamily(this.machineKind as string);
+    return fam.length > 0 ? fam : 'CourierPrime';
+  }
+
+  /** E1：记录并持久化上次导出格式（出纸槽下次沿用）。 */
+  private setLastExportFormat(fmt: string): void {
+    if (fmt !== 'text' && fmt !== 'pdf' && fmt !== 'image') {
+      return;
+    }
+    this.lastExportFormat = fmt;
+    appPreferences.setString(PrefKeys.LAST_EXPORT_FORMAT, fmt);
+  }
+
+  /** E1：保存器 uri → 人可读位置（Download/文件名；其它目录取末两段）。 */
+  private slotLocationOf(uri: string): string {
+    try {
+      const clean: string = uri.split('?')[0];
+      const marker: string = '/Download/';
+      const i: number = clean.indexOf(marker);
+      if (i >= 0) {
+        return 'Download/' + decodeURIComponent(clean.substring(i + marker.length));
+      }
+      const parts: string[] = clean.split('/');
+      if (parts.length >= 2) {
+        return decodeURIComponent(parts[parts.length - 2] + '/' + parts[parts.length - 1]);
+      }
+      return clean;
+    } catch (e) {
+      return uri;
+    }
+  }
+
+  /** E1：结果卡「保存到本地」——用最近一次直出的字节再开一次保存器。 */
+  private async slotSaveAgain(): Promise<void> {
+    if (this.slotBytes === null || this.slotResultKind === 'busy') {
+      return;
+    }
+    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    if (ctx === undefined || ctx === null) {
+      this.failSlotExport('no context');
+      return;
+    }
+    this.slotResultBusyText = this.resolveString($r('app.string.slot_export_saving'));
+    this.slotResultKind = 'busy';
+    const data: ArrayBuffer = this.slotBytes;
+    const sr: SaveResult = await FileHelper.saveBytes(ctx, this.slotResultName, this.slotExt, data);
+    if (sr.status === 'ok') {
+      this.slotResultKind = 'ok';
+      this.slotResultSaved = true;
+      this.slotResultLocation = this.slotLocationOf(sr.uri);
+      hilog.info(DOMAIN, TAG, 'slot export re-save ok uri=%{public}s', sr.uri);
+    } else if (sr.status === 'cancel') {
+      this.slotResultKind = 'ok';
+      hilog.info(DOMAIN, TAG, 'slot export re-save cancelled');
+    } else {
+      this.failSlotExport(sr.error);
+    }
+  }
+
+  /** E1：结果卡「分享」——分享沙箱副本（唯一入口 ShareService；只证明面板调起）。 */
+  private async slotShare(): Promise<void> {
+    if (this.slotResultSharePath.length === 0 || this.slotResultKind === 'busy') {
+      return;
+    }
+    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    if (ctx === undefined || ctx === null) {
+      this.failSlotExport('no context');
+      return;
+    }
+    const utd: string = this.slotResultFormat === 'pdf' ? 'general.pdf'
+      : (this.slotResultFormat === 'image' ? 'general.png' : 'general.plain-text');
+    const sr: ShareResult = await ShareService.shareFile(ctx, this.slotResultSharePath, utd);
+    if (sr.shown) {
+      this.slotResultShared = true;
+      statsService.recordEvent(StatsEvents.DOC_SHARED);
+      AchievementService.evaluate();
+      hilog.info(DOMAIN, TAG, 'slot export share panel shown path=%{public}s',
+        this.slotResultSharePath);
+    } else {
+      this.slotResultShared = false;
+      this.slotResultMsg = sr.error;
+      hilog.error(DOMAIN, TAG, 'slot export share failed: %{public}s', sr.error);
+    }
+  }
+
+  /** E1：结果卡文案（格式标签走资源）。 */
+  private slotFormatLabel(fmt: string): string {
+    if (fmt === 'pdf') {
+      return this.resolveString($r('app.string.export_fmt_pdf'));
+    }
+    if (fmt === 'image') {
+      return this.resolveString($r('app.string.export_fmt_image'));
+    }
+    return this.resolveString($r('app.string.export_fmt_text'));
+  }
+
+  private slotResultTitle(): string {
+    if (this.slotResultKind === 'empty') {
+      return this.resolveString($r('app.string.slot_export_empty_title'));
+    }
+    if (this.slotResultKind === 'busy') {
+      return this.resolveString($r('app.string.slot_export_busy'));
+    }
+    if (this.slotResultKind === 'error') {
+      return this.resolveString($r('app.string.slot_export_failed'));
+    }
+    const fmtLabel: string = this.slotFormatLabel(this.slotResultFormat);
+    const done: string = this.resolveString($r('app.string.slot_export_done'));
+    return fmtLabel.length > 0 ? done + ' · ' + fmtLabel : done;
+  }
+
+  private slotCardWidth(): number {
+    const w: number = this.stageWidth - 24;
+    return w < 360 ? w : 360;
+  }
+
+  /** E1：离屏模板 builder（createFromBuilder 要求组件作用域的 @Builder）。 */
+  @Builder
+  slotTemplateBuilder() {
+    Stack() {
+      ExportTemplate({
+        docId: this.docId,
+        machineKind: this.machineKind as string,
+        title: this.slotPageTitle,
+        dateText: this.slotPageDate,
+        dossierName: '',
+        sheetLines: this.slotPageLines,
+        pageNo: this.slotPageNo,
+        pageTotal: this.slotPageTotal,
+        paperBg: '#eee4ce',
+        fontFamily: this.slotFontFamily(),
+        inkColor: findRibbon(this.ribbon).inkColor,
+        inkPerLine: true,
+        visTitle: true,
+        visMachine: true,
+        visDate: true,
+        visBody: true,
+        visPageNo: true,
+      })
+    }
+    .width(EXPORT_TEMPLATE_W)
+    .height(EXPORT_TEMPLATE_H)
+    .clip(true)
+  }
+
+  /**
+   * E1：导出槽结果卡——常驻到用户关闭；含保存位置与分享入口。
+   * 状态：empty（空文档）／busy（生成或保存中）／ok（已导出，含是否已保存）／error。
+   */
+  @Builder
+  slotResultCard() {
+    Column() {
+      Row() {
+        Text(this.slotResultTitle())
+          .fontSize(15).fontWeight(FontWeight.Bold).fontColor('#e8ddc9').layoutWeight(1)
+        Text($r('app.string.slot_export_close'))
+          .fontSize(13).fontColor('rgba(232,221,201,0.6)')
+          .padding({ left: 12, top: 4, bottom: 4 })
+          .id('slot_export_close')
+          .onClick(() => { this.slotResultVisible = false; })
+      }
+      .width('100%').alignItems(VerticalAlign.Center)
+
+      if (this.slotResultKind === 'busy') {
+        Row() {
+          LoadingProgress().width(16).height(16).color('#c9a45c')
+          Text(this.slotResultBusyText.length > 0
+            ? this.slotResultBusyText : this.resolveString($r('app.string.slot_export_busy')))
+            .fontSize(13).fontColor('rgba(232,221,201,0.75)').margin({ left: 8 })
+        }
+        .width('100%').margin({ top: 12 })
+        .id('slot_export_busy')
+      } else if (this.slotResultKind === 'empty') {
+        Text($r('app.string.slot_export_empty'))
+          .fontSize(13).fontColor('rgba(232,221,201,0.75)')
+          .width('100%').margin({ top: 10 })
+          .id('slot_export_empty')
+      } else if (this.slotResultKind === 'ok') {
+        if (this.slotResultSaved) {
+          Text($r('app.string.slot_export_location'))
+            .fontSize(11).fontColor('rgba(232,221,201,0.5)')
+            .width('100%').margin({ top: 10 })
+          Text(this.slotResultLocation)
+            .fontSize(12).fontColor('#c9a45c')
+            .width('100%').maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .id('slot_export_location')
+        } else {
+          Text($r('app.string.slot_export_not_saved'))
+            .fontSize(12).fontColor('rgba(232,221,201,0.7)')
+            .width('100%').margin({ top: 10 })
+            .id('slot_export_not_saved')
+        }
+        if (this.slotResultShared) {
+          Text($r('app.string.slot_export_shared'))
+            .fontSize(11).fontColor('rgba(201,164,92,0.9)')
+            .width('100%').margin({ top: 6 })
+        }
+        Row() {
+          Text($r('app.string.slot_export_save'))
+            .fontSize(13).fontColor('#e8ddc9')
+            .layoutWeight(1).height(36).textAlign(TextAlign.Center)
+            .borderRadius(18).backgroundColor('#3a2f22')
+            .id('slot_export_save')
+            .onClick(() => {
+              this.slotSaveAgain().catch((e: BusinessError) => {
+                this.failSlotExport(e.message === undefined ? '' : e.message);
+              });
+            })
+          Column().width(10)
+          Text($r('app.string.slot_export_share'))
+            .fontSize(13).fontColor('#e8ddc9')
+            .layoutWeight(1).height(36).textAlign(TextAlign.Center)
+            .borderRadius(18)
+            .border({ width: 1, color: 'rgba(232,221,201,0.3)' })
+            .id('slot_export_share')
+            .onClick(() => {
+              this.slotShare().catch((e: BusinessError) => {
+                this.slotResultMsg = e.message === undefined ? '' : e.message;
+              });
+            })
+        }
+        .width('100%').margin({ top: 12 })
+        .id('slot_export_actions')
+      } else if (this.slotResultKind === 'error') {
+        Text($r('app.string.slot_export_failed'))
+          .fontSize(13).fontColor('#d98a7c').width('100%').margin({ top: 8 })
+        Text(this.slotResultMsg)
+          .fontSize(11).fontColor('rgba(232,221,201,0.55)')
+          .width('100%').maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .margin({ top: 4 })
+          .id('slot_export_error')
+      }
+    }
+    .width(this.slotCardWidth())
+    .padding(16)
+    .backgroundColor('rgba(30,24,18,0.96)')
+    .border({ width: 1, color: '#c9a45c' })
+    .borderRadius(12)
+    .position({ x: (this.stageWidth - this.slotCardWidth()) / 2, y: 92 * this.yk() })
+    .shadow({ radius: 24, color: '#00000066', offsetX: 0, offsetY: 10 })
+    .id('slot_export_card')
   }
 
   private onCapDown(cap: CapDef): void {
@@ -5248,6 +5812,8 @@ struct Index {
       soundOn: this.soundEnabled,
       guideEnabled: this.guideEnabled,
       achGlow: this.plateGlow,
+      // 2026-12-03 导出槽重做：纸张落槽时的槽口下沉回弹
+      slotBump: this.slotBump,
       onExportSlot: (): void => { this.onExportSlot(); },
     })
       .id('p26_top_zone')
@@ -5280,6 +5846,8 @@ struct Index {
       // 装纸/出纸动画：paperGrowVp 就是「可见纸高」（0 → 内容高），flex 下直接当纸高用，
       // 不再手算 y=362·sy−paperGrowVp 的位移（T3：PAPER_W／paperGrow 位移退役）
       paperHVp: this.paperGrowVp,
+      // 2026-12-03 导出槽重做（E1）：飞行期间真纸隐去，副本从原位起飞
+      paperHidden: this.slotPaperHidden,
       sx: this.xk(), sy: this.yk(),
       offsetXVp: this.carriageOffsetVp,
       // 批 68：纸的滑动位移（任务 2）与换纸飞行位移（任务 4），均在 Carriage26 内叠加到 translate
@@ -5847,19 +6415,37 @@ struct Index {
 
 
 
-        // 出纸槽滑出副本（300ms，纸片从槽口向上 40vp 后淡出）
+        // 2026-12-03 导出槽重做（E1）：纸张从纸区沿弧线飞进出纸槽（飞行副本，落槽后淡出）。
+        // 旧「40vp 滑出副本」动画已删除，与本飞入不并存。
         if (this.slotFlyVisible) {
-          Column()
-            .width(46 * this.xk()).height(10 * this.yk())
-            .linearGradient({
-              direction: GradientDirection.Bottom,
-              colors: [['#fbf6e8', 0.0], ['#eee4ce', 0.6], ['#cfc4ad', 1.0]],
-            })
-            .borderRadius(1)
-            .border({ width: 1, color: '#8a7f6b' })
-            .position({ x: 302 * this.xk() + this.machineOffsetX26(), y: 62 * this.yk() - 40 * this.yk() * this.slotFly })
-            .opacity(1 - this.slotFly)
-            .hitTestBehavior(HitTestMode.None)
+          Stack({ alignContent: Alignment.TopStart }) {
+            Column()
+              .width('100%').height('100%')
+              .backgroundColor('#f4ecd8')
+              .borderRadius(1.5)
+              .border({ width: 1, color: '#c9bda3' })
+            Column() {
+              ForEach(this.rows.slice(0, 8), (row: PaperRow, i: number) => {
+                Text(row.text.length > 0 ? row.text : ' ')
+                  .fontSize(this.fontSizeVp * 0.9).lineHeight(this.lineHeightVp)
+                  .fontColor(findRibbon(row.ribbon as RibbonKind).inkColor)
+                  .fontFamily(this.genericFamilyFor(this.fontFamily))
+                  .width('100%').maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+              }, (row: PaperRow, i: number) => 'slotfly' + i.toString())
+            }
+            .width('100%').padding({ left: 18, right: 14, top: 14 })
+            .alignItems(HorizontalAlign.Start)
+          }
+          .width(this.slotFlyW).height(this.slotFlyH)
+          .position({ x: this.slotFlyLeft, y: this.slotFlyTop })
+          .translate({ x: this.slotFlyX, y: this.slotFlyY })
+          .scale({ x: this.slotFlyScaleX, y: this.slotFlyScaleY })
+          .rotate({ angle: this.slotFlyRotate })
+          .opacity(this.slotFlyOpacity)
+          .shadow({ radius: 18, color: '#00000055', offsetX: 0, offsetY: 8 })
+          .hitTestBehavior(HitTestMode.None)
+          .id('slot_fly_paper')
         }
 
         // 批 64（T2）：顶盖已搬进 Stage26 的 topCoverZone 槽位（见 @Builder stageTopCover）
@@ -5887,16 +6473,9 @@ struct Index {
             .hitTestBehavior(HitTestMode.None)
         }
 
-        // F5/R12：出纸槽提示条（如 image 直出回落 txt），2.2s 后由状态清掉
-        if (this.slotHint.length > 0) {
-          Text(this.slotHint)
-            .fontSize(13).fontColor('#e8ddc9').textAlign(TextAlign.Center)
-            .width(280 * this.xk()).height(28 * this.yk())
-            .backgroundColor('#3a2f22')
-            .border({ width: 1, color: '#c9a45c' })
-            .borderRadius(8)
-            .position({ x: (this.stageWidth - 280 * this.xk()) / 2, y: 70 * this.yk() })
-            .hitTestBehavior(HitTestMode.None)
+        // 2026-12-03 导出槽重做（E1）：结果卡（保存位置＋分享入口；常驻到用户关闭）
+        if (this.slotResultVisible) {
+          this.slotResultCard()
         }
 
 
@@ -6048,7 +6627,7 @@ struct Index {
             return this.prepareExport(scope, dossierId);
           },
           onSaved: (format: string): void => {
-            this.lastExportFormat = format;
+            this.setLastExportFormat(format);
             statsService.recordEvent(StatsEvents.DOC_EXPORTED);
             // 第 9 批 F5：导出即边界——记完事件立刻判定一次（不等下一次保存）
             AchievementService.evaluate();

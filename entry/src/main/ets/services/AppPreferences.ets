@@ -40,6 +40,8 @@ export class PrefKeys {
   static readonly CANVAS_ENABLED: string = 'canvas.enabled';
   /** 2026-11-29 拉链灯批：打字页顶部灯光开关（true=暖光亮，false=冷暗）。 */
   static readonly TYPING_LAMP_ON: string = 'typing.lamp.on';
+  /** 2026-12-03 导出槽重做批：上次导出格式（text／pdf／image；出纸槽直出沿用）。 */
+  static readonly LAST_EXPORT_FORMAT: string = 'export.lastFormat';
 
   // ---- 第 0 批：命名空间与登记规则（新键一律走前缀；不许各组件裸写字符串）----
   /** 引导：`guide.<page>.seen`；首次启动引导复用既有 ONBOARDING_SEEN 键。 */
@@ -174,6 +176,7 @@ export class PrefRegistry {
       { key: PrefKeys.UI_PART_PREFIX + '<part>.<machine>', type: 'string', defaultValue: '', owner: 'P27', note: '标准件变体 40 键（8 件×5 机型；值域 PartVariants）', removeAfter: '—' },
       { key: PrefKeys.ANIM_MODE_PREFIX, type: 'string', defaultValue: 'realistic', owner: 'B23', note: '每机动画模式：`anim.mode.<machine>` = realistic／simulated（19 号稿；缺省写实）' },
       { key: PrefKeys.TYPING_LAMP_ON, type: 'boolean', defaultValue: 'true', owner: 'PC-20261129', note: '拉链灯：打字页顶部灯光（true=暖光，false=冷暗；缺省开）' },
+      { key: PrefKeys.LAST_EXPORT_FORMAT, type: 'string', defaultValue: 'text', owner: 'ED-20261203', note: '上次导出格式（text／pdf／image；出纸槽直出沿用）' },
     ];
   }
 
@@ -189,7 +192,7 @@ export class PrefRegistry {
       PrefKeys.PAPER, PrefKeys.DELETE_MODE,
       PrefKeys.STATS_PAPER_KINDS,
       PrefKeys.CUSTOM_ENABLED, PrefKeys.CUSTOM_FONT_IMPORTED, PrefKeys.CUSTOM_PAPER_PRESETS,
-      PrefKeys.TYPING_LAMP_ON,
+      PrefKeys.TYPING_LAMP_ON, PrefKeys.LAST_EXPORT_FORMAT,
     ];
     if (fixed.indexOf(key) >= 0) {
       return true;

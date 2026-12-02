@@ -47,6 +47,11 @@ export struct Carriage26 {
   @Prop paperWVp: number = 288.1;
   /** 可见纸高（内容高／装纸生长量，0＝还没出纸）。 */
   @Prop paperHVp: number = 306.4;
+  /**
+   * 2026-12-03 导出槽重做（E1）：导出飞行期间隐去真纸——
+   * 飞行副本从纸的原位起飞，看起来是同一张纸离机，而不是纸上又叠一张。
+   */
+  @Prop paperHidden: boolean = false;
   @Prop @Watch('onGeomChange') sx: number = 1;
   @Prop @Watch('onGeomChange') sy: number = 1;
   /** 字车行程 V（vp，0 → −65）。 */
@@ -200,6 +205,7 @@ export struct Carriage26 {
                 colors: [['#00000014', 0.0], ['#00000000', 1.0]],
               })
               .shadow({ radius: 11, color: '#00000040', offsetX: 0, offsetY: 3 })
+              .opacity(this.paperHidden ? 0 : 1)
               .flexShrink(0)
               .hitTestBehavior(HitTestMode.None)
             // 活纸：纸高＝内容高，底端由 justifyContent(End) 固定
@@ -233,6 +239,8 @@ export struct Carriage26 {
                 lampPaperWide: this.lampPaperWide(),
               })
                 .id('p35_paper')
+                // 2026-12-03 导出槽重做（E1）：飞行期间隐去真纸（副本从原位起飞）
+                .opacity(this.paperHidden ? 0 : 1)
                 .flexShrink(0)
                 .hitTestBehavior(HitTestMode.None)
             }

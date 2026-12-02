@@ -196,6 +196,8 @@ export struct TopZone26 {
   @Prop guideEnabled: boolean = true;
   /** 成就解锁高亮（铭牌亮起）。 */
   @Prop achGlow: boolean = false;
+  /** 2026-12-03 导出槽重做：纸张落槽时的槽口下沉回弹量（vp，0＝静止）。 */
+  @Prop slotBump: number = 0;
   onExportSlot: () => void = (): void => {};
 
   build() {
@@ -217,6 +219,8 @@ export struct TopZone26 {
             .position({ x: 3 * this.sx, y: 1 * this.sy })
         }
         .width(50 * this.sx).height(12 * this.sy)
+        // 2026-12-03 导出槽重做：落槽回弹（只动渲染位移，不改命中区尺寸）
+        .translate({ y: this.slotBump })
         .id('p26_export_slot')
         .accessibilityText('出纸槽')
         .accessibilityLevel('yes')
