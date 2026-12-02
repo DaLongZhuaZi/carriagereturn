@@ -162,3 +162,11 @@
 4. 换装页色带入口只做了「选蓝→新行蓝色」的实拍，未对三色逐一拍；链路与顶盖拨片同为 `applyRibbon`。
 5. 门图/四区像素基线未在本批重拍——本批改动不触及门图四区（纸面文字之外），
    且未在默认短内容下改变布局；建议 Kit 复核时按 §5 仪式复跑。
+
+## 6. 附：node 静态套件现状
+
+`node --test tools/tests` 有 8 项失败，均为 main `bd46d75` 既有漂移，与本批改动无关：
+`CanvasTypewriter.ets` 不存在（3 个文件级 ENOENT）、`SettingsPage/SettingsRow dailyGoal`、
+`Index 缺 typewriter__function_row`、`CustomizePage fontSize @Prop` 形态、字号两例。
+已核对基底：`CanvasTypewriter.ets` 在 bd46d75 即不存在、`typewriter__function_row` 在 bd46d75
+的 Index 中也为 0 匹配。本批要求的 Hypium 本地单测（49 条）BUILD SUCCESSFUL。
