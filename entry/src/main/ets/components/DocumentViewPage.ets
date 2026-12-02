@@ -7,6 +7,7 @@
 
 import { common } from '@kit.AbilityKit';
 import { fileIo } from '@kit.CoreFileKit';
+import { image } from '@kit.ImageKit';
 import { DocData, DocLine, DocSummary } from '../model/DocModel';
 import { DocModel } from '../model/DocModelCore';
 import { docStore } from '../services/DocStore';
@@ -47,6 +48,10 @@ export struct DocumentViewPage {
   @State revealN: number = 0;
   @State title: string = '';
   @State lines: string[] = [];
+  /** 照片插入 正文批：与 lines 同步的逐行结构（含照片行），供正文按行渲染。 */
+  @State docLines: DocLine[] = [];
+  /** 文内照片行显示高缓存（key＝路径＋可用宽）。 */
+  private docPhotoHeightCache: Map<string, number> = new Map<string, number>();
   @State dossierName: string = '';
   /** P2-7：默认值改 'letter'（PAPER_RAW 的键是小写，'LETTER' 查不到会回落成空图） */
   @State paperKey: string = 'letter';
@@ -84,9 +89,17 @@ export struct DocumentViewPage {
   private load(): void {
     const data: DocData | null = docStore.load(this.docId);
     this.lines = data === null ? [] : this.displayLinesOf(data);
+    this.docLines = data === null ? [] : this.flattenDocLines(data);
     this.coverPhoto = this.existingCoverPhotoOf(data);
     const sum: DocSummary | null = this.findSummary();
-    const first: string = this.lines.length > 0 ? this.lines[0] : '';
+    // 照片插入 正文批：标题取第一行非空文本（照片行 text 为空，自然跳过）。
+    let first: string = '';
+    for (const s of this.lines) {
+      if (s.trim().length > 0) {
+        first = s;
+        break;
+      }
+    }
     this.title = sum !== null && sum.title.length > 0 ? sum.title
       : (first.length > 0 ? first : '未命名');
     this.paperKey = sum === null ? 'letter' : (sum.paper as string);
@@ -285,6 +298,60 @@ export struct DocumentViewPage {
     return out.length > 0 ? out : ' ';
   }
 
+  /**
+   * 照片插入 正文批：逐行结构＝归档纸（按换纸顺序）＋当前纸，顺序与 displayLinesOf 一致。
+   * 照片行保留 photo 路径，供正文按行渲染 Image；文件缺失时 DocStore.load 已把 photo 归一化为空。
+   */
+  private flattenDocLines(data: DocData): DocLine[] {
+    const out: DocLine[] = [];
+    const sheets: DocLine[][] = data.sheets === undefined ? [] : data.sheets;
+    for (let i = 0; i < sheets.length; i++) {
+      for (let j = 0; j < sheets[i].length; j++) {
+        out.push(sheets[i][j]);
+      }
+    }
+    for (let k = 0; k < data.lines.length; k++) {
+      out.push(data.lines[k]);
+    }
+    return out;
+  }
+
+  /** 文内照片行显示高：按可用宽算显示高，取整为 24vp 行高的整数倍（1..8），与打字页 A2 同口径。 */
+  private docPhotoHeight(photo: string, widthVp: number): number {
+    const key: string = photo + '|' + widthVp.toFixed(0);
+    const cached: number | undefined = this.docPhotoHeightCache.get(key);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const lineH: number = 24;
+    let span: number = 1;
+    try {
+      let src: image.ImageSource | null = null;
+      try {
+        src = image.createImageSource(photo);
+      } catch (e) {
+        src = image.createImageSource('file://' + photo);
+      }
+      if (src !== null) {
+        const info: image.ImageInfo = src.getImageInfoSync(0);
+        src.release();
+        const iw: number = info.size.width;
+        const ih: number = info.size.height;
+        const dispW: number = widthVp - 32 > 40 ? widthVp - 32 : 40;
+        if (iw > 0 && ih > 0) {
+          span = Math.ceil((dispW * ih / iw) / lineH);
+          if (span < 1) { span = 1; }
+          if (span > 8) { span = 8; }
+        }
+      }
+    } catch (e) {
+      span = 1;
+    }
+    const h: number = span * lineH;
+    this.docPhotoHeightCache.set(key, h);
+    return h;
+  }
+
   /** 删除确认文案按档：direct＝不可恢复；ask/trash＝进回收站可恢复（M-4）。 */
   private deleteConfirmText(): ResourceStr {
     return this.deleteMode === 'direct'
@@ -368,11 +435,16 @@ export struct DocumentViewPage {
   @Builder
   paperBodyTablet(w: number) {
     Stack({ alignContent: Alignment.TopStart }) {
-      Text(this.bodyText())
-        .fontSize(15).lineHeight(24).fontColor('#1a1a1a')
-        .fontFamily('CourierPrime, Noto Serif SC')
-        .padding(16).width('100%')
-        .hitTestBehavior(HitTestMode.None)
+      // 照片插入 正文批：按 docLines 逐行渲染（文字 Text / 照片 Image 块），顺序与归档纸＋当前纸一致。
+      Column() {
+        ForEach(this.docLines, (line: DocLine, i: number) => {
+          this.bodyLine(line, w, i)
+        }, (line: DocLine, i: number) => i.toString() + ':' + line.text + ':'
+          + (line.photo === undefined ? '' : line.photo))
+      }
+      .padding(16).width('100%')
+      .alignItems(HorizontalAlign.Start)
+      .hitTestBehavior(HitTestMode.None)
     }
     .width(w)
     .constraintSize({ minHeight: '100%' })
@@ -388,6 +460,24 @@ export struct DocumentViewPage {
     })
   }
 
+  /** 正文单行：照片行渲染 Image 块，文字行渲染 Text（空行保留一行高）。 */
+  @Builder
+  bodyLine(line: DocLine, w: number, i: number) {
+    if (line.photo !== undefined && line.photo.length > 0) {
+      Image('file://' + line.photo)
+        .width('100%')
+        .height(this.docPhotoHeight(line.photo, w))
+        .objectFit(ImageFit.Cover)
+        .borderRadius(8)
+        .margin({ top: 4, bottom: 4 })
+    } else {
+      Text(line.text.length > 0 ? line.text : ' ')
+        .fontSize(15).lineHeight(24).fontColor('#1a1a1a')
+        .fontFamily('CourierPrime, Noto Serif SC')
+        .width('100%')
+    }
+  }
+
   /**
    * F1 手机：正文页按内容撑高（放进 Scroll 可上下读全文），纸纹走 backgroundImage，
    * 避免 height 100% 的 Image 在自适应高度容器里把正文压成 0 高。
@@ -395,10 +485,15 @@ export struct DocumentViewPage {
   @Builder
   paperBodyPhone(w: number) {
     Stack({ alignContent: Alignment.TopStart }) {
-      Text(this.bodyText())
-        .fontSize(15).lineHeight(24).fontColor('#1a1a1a')
-        .fontFamily('CourierPrime, Noto Serif SC')
-        .padding(16).width('100%')
+      // 照片插入 正文批：按 docLines 逐行渲染，与平板同一结构。
+      Column() {
+        ForEach(this.docLines, (line: DocLine, i: number) => {
+          this.bodyLine(line, w, i)
+        }, (line: DocLine, i: number) => i.toString() + ':' + line.text + ':'
+          + (line.photo === undefined ? '' : line.photo))
+      }
+      .padding(16).width('100%')
+      .alignItems(HorizontalAlign.Start)
     }
     .width(w)
     .constraintSize({ minHeight: 360 })

@@ -621,8 +621,8 @@ export struct ExportPage {
   }
 
   /**
-   * 照片插入 封面批（C3）：按当前导出范围统计照片数。
-   * 封面批只计封面一张；整卷宗范围把各篇封面相加。文案 N 由调用方格式化。
+   * 照片插入：按当前导出范围统计照片数（封面＋全部正文照片行；归档纸计入）。
+   * 整卷宗范围把各篇相加。文案 N 由调用方格式化。
    */
   private photoCountForExport(): number {
     if (this.range === 'dossier') {

@@ -12,8 +12,8 @@
 | 0 | 准备：核对 HEAD、设计稿落仓、进度文件 | 完成 | 见本文件所在提交 |
 | I1 | 模型与存储 | 完成 | 见「阶段 I1」提交 |
 | I2 | 打字页 | 完成 | 见「阶段 I2」提交 |
-| I3 | 文档视图正文 | 进行中 | — |
-| I4 | 导出 | 待做 | — |
+| I3 | 文档视图正文 | 完成 | 见「阶段 I3」提交 |
+| I4 | 导出 | 进行中 | — |
 | I5 | 不动项核对 | 待做 | — |
 | I6 | 双机验真与 REPORT | 待做 | — |
 
@@ -88,5 +88,30 @@
 
 - 构建：`hvigorw ... assembleHap --no-daemon` → **BUILD SUCCESSFUL in 22 s 479 ms**，0 ERROR。
 - 双机实拍留 I6。
+
+## 阶段 I3：文档视图正文
+
+### 改动清单
+
+| 文件 | 改动 |
+|---|---|
+| `entry/src/main/ets/components/DocumentViewPage.ets` | 加 `@State docLines: DocLine[]`，`load()` 与 `lines` 同步填；`paperBodyTablet`／`paperBodyPhone` 改按 `docLines` 逐行渲染（共用 `bodyLine`：文字走 Text，照片走 Image 块）；标题推导改为首个非空文本行 |
+| `entry/src/main/ets/services/ExportService.ets` | `coverPhotoCountOf` 扩展为封面＋当前纸全部照片行＋归档纸全部照片行（导出提示 N） |
+| `entry/src/main/ets/components/ExportPage.ets` | 仅更新计数注释（逻辑沿用 `ExportService.coverPhotoCountOf`） |
+
+### 实现要点
+
+- `flattenDocLines(data)`：归档纸在前、当前纸在后，与 `displayLinesOf` 同序；照片行保留 `photo`。
+  `DocStore.load` 已把缺失文件归一化为空，视图按空行显示、不崩。
+- 正文逐行渲染：照片行 `Image('file://' + photo)` 宽 100%、高按 24vp 行高的 1–8 倍（`docPhotoHeight`，
+  与打字页 A2 同口径），Cover＋圆角 8；文字行保留原 15fp/24vp 字体与行高。
+- `lines: string[]` 保留（标题与兼容用）；`bodyText()` 保留但不再参与渲染。
+- 导出提示 N 现在含正文照片；文案键 `photo_export_warning` 不变。
+
+### 验证
+
+- 构建：`hvigorw ... assembleHap --no-daemon` → **BUILD SUCCESSFUL in 24 s 181 ms**，0 ERROR。
+- 双机实拍留 I6。
+
 
 
