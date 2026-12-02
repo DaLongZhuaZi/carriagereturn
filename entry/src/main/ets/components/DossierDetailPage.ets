@@ -573,20 +573,10 @@ export struct DossierDetailPage {
                       .fontFamily('CourierPrime, Noto Serif SC')
                       .maxLines(3).textOverflow({ overflow: TextOverflow.Clip })
                       .padding(10).width('100%')
-                    // U-6／D-3 方案 A：右上角「查看」由深底 pill 角标改为**金色文字链**，
-                    // 与卡片下方「编辑」同字号（12 号）同金色（#c9a45c），去掉深底 pill，两处「可点」归一。
-                    // 行为不变：文字本身不挂 onClick，点按冒泡到外层缩略图 Stack → onOpenDoc（文档视图）。
-                    Row() {
-                      Text($r('app.string.doc_view'))
-                        .fontSize(12).fontColor('#c9a45c')
-                        .padding({ left: 10, right: 4, top: 6, bottom: 6 })
-                        .id('doc_view_badge_' + p.id)
-                    }
-                    .width('100%').justifyContent(FlexAlign.End).padding({ right: 4, top: 2 })
                   }
                   .width('100%').height(150).clip(true).borderRadius(12)
-                  // §5.3：点缩略图进「文档视图」（阅读视图）；「编辑」文字链直接进主屏编辑（§5.2）
-                  .onClick(() => { this.onOpenDoc(p.id); })
+                  // E3（2026-12-03）：点纸卡直接进打字机编辑；预览入口改到卡片右下角
+                  .onClick(() => { this.onOpenPaper(p.id); })
 
                   Text(p.title.length > 0 ? p.title : '未命名')
                     .fontSize(17).fontColor('#e8ddc9').margin({ top: 8 }).maxLines(1)
@@ -596,9 +586,10 @@ export struct DossierDetailPage {
                     .fontSize(12).fontColor('rgba(232,221,201,0.6)').margin({ top: 2 })
                   Row() {
                     Blank()
-                    Text($r('app.string.doc_edit')).fontSize(12).fontColor('#c9a45c')
-                      .id('open_' + p.id)
-                      .onClick(() => { this.onOpenPaper(p.id); })
+                    // E3（2026-12-03）：右下角「预览」进文档视图（原「编辑」进打字机，与点卡互换）
+                    Text($r('app.string.doc_view')).fontSize(12).fontColor('#c9a45c')
+                      .id('preview_' + p.id)
+                      .onClick(() => { this.onOpenDoc(p.id); })
                     // 第 6 批 F10：⋯ 收「重命名纸／删除」两项（删除不再裸放在卡片上）
                     Stack() {
                       AppIcon({ kind: 'more', iconSize: 18, color: 'rgba(232,221,201,0.6)' })
@@ -689,7 +680,7 @@ export struct DossierDetailPage {
   @Builder
   paperMenuBody() {
     Column() {
-      // E3/I-2：⋯ 菜单与卡片文案同步——查看（文档视图）／编辑（打字机）
+      // E3（2026-12-03）：⋯ 菜单与卡片文案同步——预览（文档视图）／编辑（打字机）
       Text($r('app.string.doc_view')).fontSize(15).fontColor('#e8ddc9')
         .id('paper_menu_view')
         .width('100%').textAlign(TextAlign.Center)
