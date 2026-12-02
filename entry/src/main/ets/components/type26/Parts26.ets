@@ -786,11 +786,8 @@ export struct PaperPanel26 {
                 .width('100%').height('100%')
                 .objectFit(ImageFit.Cover)
                 .borderRadius(8)
-              if (row.photoSelected === true) {
-                Column().width('100%').height('100%')
-                  .border({ width: 2, color: '#c9a45c' })
-                  .borderRadius(8)
-              }
+                // 第一步退格选中：2vp 金色描边（与纸纹导入行同视觉）。
+                .border({ width: row.photoSelected === true ? 2 : 0, color: '#c9a45c' })
             }
             .width(this.textW())
             .height(row.photoHeightVp !== undefined && row.photoHeightVp > 0
@@ -807,7 +804,9 @@ export struct PaperPanel26 {
               .textOverflow({ overflow: TextOverflow.Clip })
           }
         }, (row: PaperRow, i: number) => i.toString() + ':' + row.text + ':' + row.ribbon +
-          ':' + (row.photo === undefined ? '' : row.photo))
+          ':' + (row.photo === undefined ? '' : row.photo) +
+          ':' + (row.photoSelected === true ? '1' : '0') +
+          ':' + (row.active ? '1' : '0'))
       }
       .width(this.textW())
       .alignItems(HorizontalAlign.Start)

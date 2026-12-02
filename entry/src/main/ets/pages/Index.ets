@@ -4179,6 +4179,8 @@ struct Index {
       // 照片插入 正文批：覆盖退格删掉照片行时删文件；第一步只选中则重绘高亮。
       if (o2.removedPhoto !== undefined && o2.removedPhoto.length > 0) {
         docStore.deletePhotoFile(o2.removedPhoto);
+        // 删行与删文件同拍落盘：否则 JSON 仍引用已删文件，直到下次编辑才修正。
+        this.flushSave();
       }
       if (o2.photoSelected === true) {
         this.syncRows();
@@ -4208,6 +4210,8 @@ struct Index {
     // 照片插入 正文批：删掉整行照片时清文件；第一步只选中照片行时重绘高亮（文档未变）。
     if (o.removedPhoto !== undefined && o.removedPhoto.length > 0) {
       docStore.deletePhotoFile(o.removedPhoto);
+      // 删行与删文件同拍落盘：否则 JSON 仍引用已删文件，直到下次编辑才修正。
+      this.flushSave();
     }
     if (o.photoSelected === true && !o.changed) {
       this.syncRows();

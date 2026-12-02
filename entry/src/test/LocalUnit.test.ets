@@ -198,7 +198,6 @@ export default function localUnitTest() {
     });
 
     // ---- 照片插入 封面批：封面照片字段与文件名唯一性 ----
-
     it('set_cover_photo_writes_meta', 0, () => {
       doc.setCoverPhoto('/data/storage/el2/base/files/imports/photo/1-abcd-cat.jpg');
       expect(doc.toDocData().meta.coverPhoto)
@@ -255,6 +254,185 @@ export default function localUnitTest() {
       }
       // 同一毫秒、同一原名连续 20 次，目标名必须能区分（随机 hex 碰撞概率极低）
       expect(seen.size > 1).assertTrue();
+    });
+
+    // ---- 照片插入 正文批：照片行模型语义 ----
+
+    it('insert_photo_line_adds_photo_row_after_cursor', 0, () => {
+      doc.insertText('a', 40);
+      doc.newline();
+      doc.setCursor({ line: 1, offset: 0 });
+      const out = doc.insertPhotoLine('/p1.jpg');
+      expect(out.changed).assertTrue();
+      expect(out.lineBreak).assertFalse();
+      expect(doc.getLines().length).assertEqual(3);
+      expect(doc.getLines()[2].photo).assertEqual('/p1.jpg');
+      expect(doc.getLines()[2].text).assertEqual('');
+      expect(doc.getCursor().line).assertEqual(2);
+      expect(doc.getCursor().offset).assertEqual(0);
+    });
+
+    it('typing_on_photo_row_creates_text_line_after', 0, () => {
+      doc.insertText('a', 40);
+      doc.setCursor({ line: 0, offset: 1 });
+      doc.insertPhotoLine('/p1.jpg');
+      expect(doc.getCursor().line).assertEqual(1);
+      const out = doc.insertText('b', 40);
+      expect(out.lineBreak).assertTrue();
+      expect(doc.getLines().length).assertEqual(3);
+      expect(doc.getLines()[1].text).assertEqual('');
+      expect(doc.getLines()[1].photo).assertEqual('/p1.jpg');
+      expect(doc.getLines()[2].text).assertEqual('b');
+      expect(doc.getCursor().line).assertEqual(2);
+      expect(doc.getCursor().offset).assertEqual(1);
+    });
+
+    it('newline_on_photo_row_inserts_empty_text_line', 0, () => {
+      const data: DocData = {
+        lines: [
+          { text: 'a', ribbon: RibbonKind.BLACK },
+          { text: '', ribbon: RibbonKind.BLACK, photo: '/p1.jpg' },
+          { text: 'z', ribbon: RibbonKind.BLACK },
+        ],
+        cursor: { line: 1, offset: 0 },
+        meta: emptyDoc().meta,
+      };
+      const m: DocModel = new DocModel(data);
+      const out = m.newline();
+      expect(out.changed).assertTrue();
+      expect(m.getLines().length).assertEqual(4);
+      expect(m.getLines()[2].text).assertEqual('');
+      expect(m.getLines()[2].photo === undefined).assertTrue();
+      expect(m.getCursor().line).assertEqual(2);
+      expect(m.getCursor().offset).assertEqual(0);
+    });
+
+    it('backspace_on_photo_row_takes_two_steps', 0, () => {
+      doc.insertText('a', 40);
+      doc.setCursor({ line: 0, offset: 1 });
+      doc.insertPhotoLine('/p1.jpg');
+      expect(doc.getCursor().line).assertEqual(1);
+      // 第一步：只选中，不删行
+      const first = doc.backspace();
+      expect(first.changed).assertFalse();
+      expect(first.photoSelected).assertTrue();
+      expect(doc.getSelectedPhotoLine()).assertEqual(1);
+      expect(doc.getLines().length).assertEqual(2);
+      // 第二步：删行并回填 removedPhoto，光标到上一行行尾
+      const second = doc.backspace();
+      expect(second.changed).assertTrue();
+      expect(second.removedPhoto).assertEqual('/p1.jpg');
+      expect(doc.getLines().length).assertEqual(1);
+      expect(doc.getCursor().line).assertEqual(0);
+      expect(doc.getCursor().offset).assertEqual(1);
+      expect(doc.getSelectedPhotoLine()).assertEqual(-1);
+    });
+
+    it('backspace_at_text_line_start_selects_previous_photo_row', 0, () => {
+      const data: DocData = {
+        lines: [
+          { text: 'a', ribbon: RibbonKind.BLACK },
+          { text: '', ribbon: RibbonKind.BLACK, photo: '/p1.jpg' },
+          { text: 'b', ribbon: RibbonKind.BLACK },
+        ],
+        cursor: { line: 2, offset: 0 },
+        meta: emptyDoc().meta,
+      };
+      const m: DocModel = new DocModel(data);
+      const first = m.backspace();
+      expect(first.photoSelected).assertTrue();
+      expect(m.getSelectedPhotoLine()).assertEqual(1);
+      expect(m.getCursor().line).assertEqual(1);
+      expect(m.getCursor().offset).assertEqual(0);
+      const second = m.backspace();
+      expect(second.removedPhoto).assertEqual('/p1.jpg');
+      expect(m.getLines().length).assertEqual(2);
+      // 当前文字行前移一位，光标停在它的行首
+      expect(m.getCursor().line).assertEqual(1);
+      expect(m.getCursor().offset).assertEqual(0);
+    });
+
+    it('plain_text_skips_photo_rows', 0, () => {
+      const data: DocData = {
+        lines: [
+          { text: 'a', ribbon: RibbonKind.BLACK },
+          { text: '', ribbon: RibbonKind.BLACK, photo: '/p1.jpg' },
+          { text: 'b', ribbon: RibbonKind.BLACK },
+        ],
+        cursor: { line: 0, offset: 0 },
+        meta: emptyDoc().meta,
+      };
+      const m: DocModel = new DocModel(data);
+      expect(m.toPlainText()).assertEqual('a\nb\n');
+    });
+
+    it('photo_row_does_not_affect_char_count_or_title', 0, () => {
+      const data: DocData = {
+        lines: [
+          { text: '', ribbon: RibbonKind.BLACK, photo: '/p1.jpg' },
+          { text: 'title', ribbon: RibbonKind.BLACK },
+        ],
+        cursor: { line: 1, offset: 5 },
+        meta: emptyDoc().meta,
+      };
+      const m: DocModel = new DocModel(data);
+      expect(m.charCount()).assertEqual(5);
+      expect(m.title('fallback')).assertEqual('title');
+    });
+
+    it('photo_only_doc_is_not_empty', 0, () => {
+      const data: DocData = {
+        lines: [{ text: '', ribbon: RibbonKind.BLACK, photo: '/p1.jpg' }],
+        cursor: { line: 0, offset: 0 },
+        meta: emptyDoc().meta,
+      };
+      const m: DocModel = new DocModel(data);
+      expect(m.isEmpty()).assertFalse();
+      expect(m.toDocData().lines[0].photo).assertEqual('/p1.jpg');
+    });
+
+    it('insert_photo_after_photo_row_allows_consecutive_photos', 0, () => {
+      doc.insertPhotoLine('/p1.jpg');
+      expect(doc.getCursor().line).assertEqual(1);
+      doc.insertPhotoLine('/p2.jpg');
+      expect(doc.getLines().length).assertEqual(3);
+      expect(doc.getLines()[1].photo).assertEqual('/p1.jpg');
+      expect(doc.getLines()[2].photo).assertEqual('/p2.jpg');
+      expect(doc.getCursor().line).assertEqual(2);
+    });
+
+    it('photo_row_ignores_text_on_construction', 0, () => {
+      const data: DocData = {
+        lines: [{ text: 'corrupt', ribbon: RibbonKind.BLACK, photo: '/p1.jpg' }],
+        cursor: { line: 0, offset: 0 },
+        meta: emptyDoc().meta,
+      };
+      const m: DocModel = new DocModel(data);
+      expect(m.getLines()[0].text).assertEqual('');
+      expect(m.getLines()[0].photo).assertEqual('/p1.jpg');
+    });
+
+    it('old_doc_line_without_photo_is_text_line', 0, () => {
+      const data: DocData = {
+        lines: [{ text: 'old', ribbon: RibbonKind.BLACK }],
+        cursor: { line: 0, offset: 3 },
+        meta: emptyDoc().meta,
+      };
+      const m: DocModel = new DocModel(data);
+      expect(m.getLines()[0].photo === undefined).assertTrue();
+      expect(m.getLines()[0].text).assertEqual('old');
+    });
+
+    it('archived_sheets_keep_photo_rows', 0, () => {
+      const data: DocData = {
+        lines: [{ text: 'now', ribbon: RibbonKind.BLACK }],
+        cursor: { line: 0, offset: 3 },
+        meta: emptyDoc().meta,
+        sheets: [[{ text: '', ribbon: RibbonKind.BLACK, photo: '/old.jpg' }]],
+      };
+      const m: DocModel = new DocModel(data);
+      expect(m.getSheets().length).assertEqual(1);
+      expect(m.getSheets()[0][0].photo).assertEqual('/old.jpg');
     });
   });
 }

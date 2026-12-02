@@ -15,7 +15,7 @@
 | I3 | 文档视图正文 | 完成 | 见「阶段 I3」提交 |
 | I4 | 导出 | 完成 | 见「阶段 I4」提交 |
 | I5 | 不动项核对 | 完成 | 见「阶段 I5」提交 |
-| I6 | 双机验真与 REPORT | 进行中 | — |
+| I6 | 双机验真与 REPORT | 完成 | 见「阶段 I6」提交 |
 
 ## 阶段 0：准备
 
@@ -172,3 +172,31 @@ M  entry/src/main/resources/base/element/string.json
 
 
 
+
+## 阶段 I6：测试与验真
+
+详见 `docs/evidence/audit/photo-insert-inline-REPORT.md`。摘要：
+
+- 构建 `assembleHap` **BUILD SUCCESSFUL**（0 ERROR）；signed HAP 136,631,859 B。
+- 本地单测 **40/40 Success**（原 28＋新增 12 条照片行语义）。
+- 双机实拍 4826–4883：插照片行、照片行上打字/回车、两步退格（含金色描边）、换纸归档、文档视图、
+  回收站/恢复/彻底删除、仅照片行文档重启、文件缺失、导出提示与继续。
+- 文件证据：删行/删文档后 `imports/photo` 对应路径不存在（hdc stat + 应用 hilog `deletePhotoFile ok`）；
+  照片字节数与 JSON 落盘路径一致（均 1,176,843 B）。
+- A2 几何：插前 `lines=2 grow=94.2 top=295.6` → 插后 `lines=3 grow=323.1 top=267.0` →
+  删后逐项复原 `lines=2 grow=94.2 top=295.6`；期望值与实测一致。
+
+### I6 发现并修复的缺陷
+
+| 缺陷 | 根因 | 修复 |
+|---|---|---|
+| 第一步退格的金色描边不显示 | `PaperPanel26` 的 ForEach key 不含选中态，行不重建 | key 加 `photoSelected`/`active`；描边改挂在 Image 上 |
+| 删照片行只删文件不落盘 | `onDelete` 原本不保存 | `removedPhoto` 非空时同拍 `flushSave()` |
+
+修复前证据 4835／4836，修复后证据 4841／4842；其余截图均来自最终构建。
+
+### 未验项（如实记录）
+
+- 10 MB 超限拒收：相册无 >10 MB 样本，未真机触发。
+- 正文批无「换图」控件，按删行＋重插等价验证。
+- 孤儿清扫未注入孤儿（hdc 无应用沙箱写权限）。
