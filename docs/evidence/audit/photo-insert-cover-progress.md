@@ -13,7 +13,7 @@
 | C1 | 模型与存储 | 完成 | 见「阶段 C1」提交 |
 | C2 | 封面界面与选图 | 完成 | 见「阶段 C2」提交 |
 | C3 | 导出提示 | 完成 | 见「阶段 C3」提交 |
-| C4 | 不动项核对 | 未开始 | — |
+| C4 | 不动项核对 | 完成 | 见「阶段 C4」提交 |
 | C5 | 测试与验真 | 未开始 | — |
 
 ## 阶段 0：准备
@@ -85,6 +85,42 @@
 - 构建 BUILD SUCCESSFUL；本地单测 28/28。
 - 实拍提示弹窗留 C5。
 
+## 阶段 C4：不动项核对（完成）
+
+核对命令：`git diff --name-status 0eb338d..HEAD`。改动文件共 12 个（含 2 个文档、1 个新文件）：
+
+```
+M entry/src/main/ets/components/DocumentViewPage.ets   （C2 允许）
+M entry/src/main/ets/components/ExportPage.ets         （C3 允许）
+M entry/src/main/ets/entryability/EntryAbility.ets     （C1 启动清扫，允许）
+M entry/src/main/ets/model/DocModel.ets                （C1：仅 DocMeta 加 coverPhoto）
+M entry/src/main/ets/model/DocModelCore.ets            （C1：仅新增 set/clearCoverPhoto）
+A entry/src/main/ets/model/PhotoNaming.ets             （C1 新文件，纯逻辑）
+M entry/src/main/ets/services/DocStore.ets             （C1 允许）
+M entry/src/main/ets/services/ExportService.ets        （C3 允许）
+M entry/src/main/ets/services/FileHelper.ets           （C1 允许）
+M entry/src/main/resources/base/element/string.json    （C2 文案键）
+M entry/src/test/LocalUnit.test.ets                    （C1 单测）
+```
+
+逐项确认（均**未改动**）：
+
+| 不动项 | 结论 | 证据 |
+|---|---|---|
+| `DocLine` | 未改 | `git diff 0eb338d..HEAD -- entry/src/main/ets/model/DocModel.ets` 仅 `DocMeta` 尾部新增 `coverPhoto?`，`DocLine` 接口无 diff |
+| `DocModelCore` 行编辑方法 | 未改 | diff 仅新增 `setCoverPhoto`/`clearCoverPhoto`；`insertText`/`backspace`/`newline`/`overwriteBack`/`isEmpty` 等零改动 |
+| `pages/Index.ets` | 未改 | 不在 `--name-status` 列表 |
+| Index 几何函数 | 未改 | 同上（Index 整文件未动） |
+| `ExportTemplate.ets` | 未改 | 不在列表 |
+| 纸纹、色带、换纸归档 | 未改 | 相关文件（CustomizeStore/PaperCustomPage/Index 归档逻辑）均不在列表 |
+| `DossierPage.ets`、列表卡片 | 未改 | 不在列表 |
+| `FunctionRow.ets` | 未改 | 不在列表（死导入，与本批无关） |
+| `components/PaperSheet.ets`、`PaperStage.ets` | 未改 | 不在列表 |
+
+补充：`DocStore.save` / `load` 无 diff（仅新增方法与 `removePermanently` 钩子）；`photos` 清扫对 `lines/sheets.photo` 采用宽松读盘结构，未给 `DocLine` 加字段。
+
+结论：无越界，无需回退。
+
 ## 下一阶段
 
-C4：核对 `git diff` 不动项（DocLine、行编辑、Index、几何、ExportTemplate、纸纹/色带/换纸、DossierPage、列表卡片、FunctionRow、PaperSheet/PaperStage）。
+C5：双机实拍四态（4809 起）、换图旧文件删除/删文档清理/回收站恢复、老文档与缺文件、导出提示；跑全套件；写 REPORT。
