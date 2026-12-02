@@ -10,8 +10,8 @@
 | E3 详情页点按互换 | 完成 | 点卡进打字机、右下角「预览」进文档视图、右上角「查看」已删、菜单同步 |
 | E4 纸张查看页 | 完成 | 左上角「纸张」；按实际纸张逐页渲染；零纸张不显示占位；标题页保持 |
 | E5 字体 | 完成 | 根因：通用族映射把 17 款压成 3 组；改用 FontCollection.loadFontSync 后 17 款＋导入字体真实生效 |
-| E6 不动项核对 | 未开始 | |
-| E7 双机验真 + REPORT | 未开始 | |
+| E6 不动项核对 | 完成 | ExportTemplate／DocStore／DocModelCore／DocModel／CandidateBar／rawfile 零改动；键名无删除；照片/换色链未动 |
+| E7 双机验真 + REPORT | 完成 | 49 条单测全绿；双机 E1–E5 实拍；REPORT 落 `export-dossier-fixes-REPORT.md` |
 
 ## 记录
 
@@ -97,3 +97,20 @@
 - 设置页点选 Kalam → 回打字页纸面 Kalam、字体牌 Kalam（5038／5039）。
 - 字体条轮换 18 项（17 内置＋1 导入），从导入字体下一款回到 CourierPrime（hilog `idx 0/18`），5034／5035。
 - 已知（非本批引入）：键盘键帽 overlay 与候选栏跟纸面同源字体（批 54／F5 设计），换字体时一并变化。
+
+### E6 不动项核对（2026-12-03）
+
+- `git diff 8578410..HEAD`：`ExportTemplate.ets`／`DocStore.ets`／`DocModelCore.ets`／`DocModel.ets`／
+  `CandidateBar.ets`／`entry/src/main/resources/rawfile/**` 全部为空。
+- 照片插入封面与正文：DocStore／DocModelCore 照片逻辑未动；DocumentViewPage 标题页照片卡与照片行 `bodyLine` 保持；
+  照片单测 12 条全绿。
+- 换色/换字体刷新链：DocModelCore（runs）与色带文件未动；换字体仍走 `refreshAfterFontChange` 原链。
+- 键名：无删除/改名，仅新增 15 个 `slot_export_*` 字符串键与 `export.lastFormat` 偏好键；素材零改动。
+
+### E7 双机验真 + REPORT（2026-12-03）
+
+- 单测：`hvigorw ... test` → 49 条全部 Success、0 失败（基线一致）。Node 静态套件基线与 HEAD 同为 8 项既有失败，零新增。
+- 平板实拍 5044–5052：主页「文稿」、字体轮换、槽导出图片结果卡、纸张 2 张/0 张、点卡进打字机、预览。
+- 手机实拍 5053–5063：主页「文稿」、字体轮换、空文档结果卡、槽导出飞行＋纯文本结果卡、纸张 1 张/0 张、
+  点卡进打字机、预览。
+- REPORT：`docs/evidence/audit/export-dossier-fixes-REPORT.md`（含缺陷、根因、修复、修后量测、已知缺口）。
