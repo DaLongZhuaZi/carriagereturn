@@ -100,7 +100,6 @@ import { CANDIDATE_COUNT_DEFAULT, CANDIDATE_SIZE_DEFAULT, clampCandidateCount, c
 import { CustomizeStore, PaperValues } from '../services/CustomizeStore';
 import { deleteModeOf, volumeToPref, prefToVolume, paperPrefOf } from '../model/SettingsCore';
 import { clampFontSize, effectiveFontSize, lineHeightOf, ImportedFont } from '../model/CustomizeCore';
-import { hasAsciiMetrics, asciiAdvanceEm, averageAsciiEm } from '../model/FontMetrics';
 import { slotOf } from '../model/LeverStateCore';
 import { BLUEPRINT_1920 } from '../machines/1920s/Blueprint';
 import { BLUEPRINT_1930 } from '../machines/1930s/Blueprint';
@@ -267,6 +266,12 @@ struct Index {
   /** 实测单字 advance（vp）：隐藏 Text 量宽得到，中英分开。 */
   @State advEngVp: number = 0;
   @State advCjkVp: number = 0;
+  /**
+   * 打字页换字体批：按**实际渲染通用族**（monospace/serif/cursive）实测并缓存的
+   * ASCII 0x20–0x7E 字宽表（单位 em，按 fontSizeVp 折算）。比例字体不再一刀切 0.6em。
+   */
+  private asciiAdvCache: Map<string, number[]> = new Map<string, number[]>();
+  private asciiAdv: number[] = [];
   /** 整行渲染实测宽（隐藏 Text 的 onAreaChange）。 */
   @State lineWidthMeasuredVp: number = -1;
   private audioService: AudioService = new AudioService();
@@ -2961,25 +2966,60 @@ struct Index {
   /** 实测单字 advance（MeasureUtils，px→vp）：字号或字体变时重测。 */
   private measureAdvance(): void {
     try {
-      const mu = this.getUIContext().getMeasureUtils();
-      const ePx: number = mu.measureText({ textContent: 'V', fontSize: this.fontSizeVp, fontFamily: this.genericFamilyFor(this.fontFamily) });
-      const cPx: number = mu.measureText({ textContent: '永', fontSize: this.fontSizeVp, fontFamily: this.genericFamilyFor(this.fontFamily) });
-      // Courier Prime 的 hmtx 实测 1228/2048 = 0.600 em（fontTools 直读 ttf）。
-      // MeasureUtils 看不到 registerFont 注册的族名（会回落系统比例字体），故只记录、不回写。
-      // 打字页换字体批：字宽改为按**当前字体**查 ttf 离线表（FontMetrics），
-      // 窄字体不再沿用 0.6em 的宽口径（否则换窄字体后仍按旧宽提前换行）。
-      this.advEngVp = this.fontSizeVp * averageAsciiEm(this.fontFamily);
+      const gf: string = this.genericFamilyFor(this.fontFamily);
+      // 打字页换字体批：registered 族名 MeasureUtils 看不到（会回落系统比例字体），
+      // 真正决定纸面宽度的是 genericFamilyFor 映射到的系统通用族。按通用族实测一张
+      // ASCII 字宽表并缓存（em 比例）；换字体后行宽/光标都按这张实际渲染宽度表算。
+      let table: number[] | undefined = this.asciiAdvCache.get(gf);
+      if (table === undefined) {
+        table = this.measureAsciiTable(gf);
+        // 空格若量到 0（个别后端不给空白宽度），补一个常见比例，避免空格不占宽。
+        if (table[0] <= 0.01) {
+          table[0] = 0.3;
+        }
+        this.asciiAdvCache.set(gf, table);
+        hilog.info(DOMAIN, TAG, 'ascii table measured family=%{public}s n=%{public}s',
+          gf, table.length.toString());
+      }
+      this.asciiAdv = table;
+      let sum: number = 0;
+      for (let i = 0; i < table.length; i++) {
+        sum = sum + table[i];
+      }
+      const avgEm: number = table.length > 0 ? sum / table.length : 0.6;
+      this.advEngVp = this.fontSizeVp * avgEm;
       this.advCjkVp = this.fontSizeVp;
-      const iPx: number = mu.measureText({ textContent: 'i', fontSize: this.fontSizeVp, fontFamily: this.genericFamilyFor(this.fontFamily) });
-      const mPx: number = mu.measureText({ textContent: 'm', fontSize: this.fontSizeVp, fontFamily: this.genericFamilyFor(this.fontFamily) });
+      const iPx: number = this.measureOne('i', gf);
+      const mPx: number = this.measureOne('m', gf);
       hilog.info(DOMAIN, TAG,
-        'advance eng=%{public}s cjk=%{public}s i=%{public}s m=%{public}s fs=%{public}s mono=%{public}s',
+        'advance eng=%{public}s cjk=%{public}s i=%{public}s m=%{public}s sp=%{public}s fs=%{public}s mono=%{public}s gf=%{public}s',
         this.advEngVp.toFixed(2), this.advCjkVp.toFixed(2),
         this.getUIContext().px2vp(iPx).toFixed(2), this.getUIContext().px2vp(mPx).toFixed(2),
-        this.fontSizeVp.toFixed(2), Math.abs(iPx - mPx) < 0.5 ? 'true' : 'false');
+        (this.fontSizeVp * table[0]).toFixed(2),
+        this.fontSizeVp.toFixed(2), Math.abs(iPx - mPx) < 0.5 ? 'true' : 'false', gf);
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'measureAdvance failed');
     }
+  }
+
+  /** 按通用族实测 ASCII 0x20–0x7E 每个字符的宽度（em）。 */
+  private measureAsciiTable(genericFamily: string): number[] {
+    const out: number[] = [];
+    const fs: number = this.fontSizeVp > 0 ? this.fontSizeVp : 16;
+    for (let code = 32; code <= 126; code++) {
+      const px: number = this.measureOne(String.fromCharCode(code), genericFamily);
+      out.push(this.getUIContext().px2vp(px) / fs);
+    }
+    return out;
+  }
+
+  private measureOne(ch: string, genericFamily: string): number {
+    if (ch.length === 0) {
+      return 0;
+    }
+    return this.getUIContext().getMeasureUtils().measureText({
+      textContent: ch, fontSize: this.fontSizeVp, fontFamily: genericFamily,
+    });
   }
 
   /** 字宽一律用实测 advance；未测到前退回字号（不作长期口径）。 */
@@ -2989,10 +3029,10 @@ struct Index {
     if (this.isFullWidth(code)) {
       return this.advCjkVp > 0 ? this.advCjkVp : this.fontSizeVp;
     }
-    // 打字页换字体批：ASCII 按当前字体的 ttf 字宽表逐字取宽（比例字体不再一刀切 0.6em）；
-    // 表外字符（导入字体/扩展拉丁）回落到该字体的平均字宽。
-    if (code >= 32 && code <= 126) {
-      return this.fontSizeVp * asciiAdvanceEm(this.fontFamily, code);
+    // 打字页换字体批：ASCII 按当前渲染通用族的实测字宽表逐字取宽（比例字体不再一刀切 0.6em）；
+    // 表外字符（扩展拉丁等）回落到该族的平均字宽。
+    if (code >= 32 && code <= 126 && this.asciiAdv.length === 95) {
+      return this.fontSizeVp * this.asciiAdv[code - 32];
     }
     return this.advEngVp > 0 ? this.advEngVp : this.fontSizeVp * 0.6;
   }
@@ -4080,10 +4120,8 @@ struct Index {
     } catch (e) {
       nextMeas = -1;
     }
-    // 打字页换字体批：随包字体已有 ttf 精确字宽表，nextRaw 就是渲染宽度口径；
-    // 只有导入字体（表外）才继续用实测兜底，避免系统回落比例字体把行提前打断。
-    const hasExactMetrics: boolean = hasAsciiMetrics(this.fontFamily);
-    if ((nextRaw > limit || (!hasExactMetrics && nextMeas >= 0 && nextMeas > limit))
+    // 打字页换字体批：nextRaw 与 nextMeas 都按实际渲染通用族量宽（asciiAdv 表 + 整行实测），两者同源。
+    if ((nextRaw > limit || (nextMeas >= 0 && nextMeas > limit))
       && this.docModel.getCursor().offset > 0) {
       hilog.info(DOMAIN, TAG,
         'autoWrap by position offset=%{public}s strikeX=%{public}s nextRaw=%{public}s limit=%{public}s',
@@ -4118,8 +4156,10 @@ struct Index {
     if (outcome.marginBell) {
       this.audioService.playBell();
     }
-    // 行满自动换行：同样走换行回位，不许让字车条停在行末位置开始下一行
-    if (this.docModel.getCursor().offset > this.charsPerLine()) {
+    // 行满自动换行：同样走换行回位，不许让字车条停在行末位置开始下一行。
+    // 换字体批：位置换行 + 整行实测都已按真实渲染宽度判断；只有字宽表测量失败（asciiAdv 为空）
+    // 时才退回旧的「平均字宽×列数」兜底，否则窄字体会被提前打断。
+    if (this.asciiAdv.length === 0 && this.docModel.getCursor().offset > this.charsPerLine()) {
       this.onNewline(true);
     }
     // 每次落字后把光标矩形推给输入法，候选窗跟着走
