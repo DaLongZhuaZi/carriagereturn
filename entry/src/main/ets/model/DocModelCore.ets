@@ -115,6 +115,21 @@ export class DocModel {
     this.meta.ribbon = kind;
   }
 
+  /**
+   * 照片插入 封面批：设置封面照片（沙箱绝对路径）。
+   * 归整篇文档元数据，不归某页纸；空串按清空处理。
+   */
+  setCoverPhoto(path: string): void {
+    this.meta.coverPhoto = path.length > 0 ? path : undefined;
+    this.meta.updatedAt = Date.now();
+  }
+
+  /** 照片插入 封面批：清空封面照片（老文档缺省即无照片，JSON 自动省略该字段）。 */
+  clearCoverPhoto(): void {
+    this.meta.coverPhoto = undefined;
+    this.meta.updatedAt = Date.now();
+  }
+
   /** 当前文档是否只有一行且为空（用于判断"新纸"）。 */
   isEmpty(): boolean {
     return this.lines.length === 1 && this.lines[0].text.length === 0;

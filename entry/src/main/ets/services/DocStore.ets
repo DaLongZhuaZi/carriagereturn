@@ -26,6 +26,23 @@ const TAG: string = 'DocStore';
 const DOC_DIR: string = 'documents';
 const TEXT_DIR: string = 'documents-text';
 const INDEX_FILE: string = 'documents-index.json';
+/** 照片插入 封面批：照片文件子目录（与 FileHelper.copyToSandbox 的 'photo' 参数同源）。 */
+const PHOTO_DIR: string = 'imports/photo';
+
+/** 清扫用宽松读盘结构：只关心照片路径，不要求完整文档字段（含正文批的 lines/sheets.photo）。 */
+interface PhotoScanMeta {
+  coverPhoto?: string;
+}
+
+interface PhotoScanLine {
+  photo?: string;
+}
+
+interface PhotoScanDoc {
+  meta?: PhotoScanMeta;
+  lines?: PhotoScanLine[];
+  sheets?: PhotoScanLine[][];
+}
 
 /** 一份文档的落盘索引项（状态字段见 model/DocStoreStateCore）。 */
 export interface DocIndexEntry extends DocIndexRecord {
@@ -134,10 +151,116 @@ export class DocStore {
     if (!this.initialized) {
       return false;
     }
+    // 照片插入 封面批（A1）：删文档前清本篇封面照片文件（槽位独占，无引用检查）。
+    // 进回收站不删文件；housekeeping 的 30 天过期清理复用本方法，随之继承。
+    const data: DocData | null = this.load(id);
+    if (data !== null && data.meta !== undefined && data.meta.coverPhoto !== undefined) {
+      this.deletePhotoFile(data.meta.coverPhoto);
+    }
     this.unlinkIfPresent(this.docPath(id));
     this.unlinkIfPresent(this.textPath(id));
     this.removeFromIndex(id);
     return true;
+  }
+
+  /**
+   * 照片插入 封面批（A1）：删一张照片文件。
+   * 槽位独占，无引用检查；删失败只记日志不阻断（文件缺失也按失败记 warn）。
+   */
+  deletePhotoFile(path: string): void {
+    if (path.length === 0) {
+      return;
+    }
+    try {
+      fs.unlinkSync(path);
+      hilog.info(DOMAIN, TAG, 'deletePhotoFile ok %{public}s', path);
+    } catch (e) {
+      const err: BusinessError = e as BusinessError;
+      hilog.warn(DOMAIN, TAG, 'deletePhotoFile failed %{public}s: %{public}s', path,
+        err.message === undefined ? '' : err.message);
+    }
+  }
+
+  /**
+   * 照片插入 封面批（A1）：启动时清扫 `imports/photo` 目录，删掉不被任何文档引用的文件。
+   * 范围：全库（含回收站文档）逐篇读 JSON，收集 coverPhoto、当前 lines 与全部 sheets 的 photo。
+   * 只在应用启动时调一次；不阻塞打字热路径。返回删除文件数。
+   */
+  sweepOrphanPhotos(): number {
+    if (!this.initialized) {
+      return 0;
+    }
+    const photoDir: string = this.baseDir + '/' + PHOTO_DIR;
+    let names: string[] = [];
+    try {
+      if (!fs.accessSync(photoDir)) {
+        return 0;
+      }
+      names = fs.listFileSync(photoDir);
+    } catch (e) {
+      const err: BusinessError = e as BusinessError;
+      hilog.warn(DOMAIN, TAG, 'sweepOrphanPhotos list failed: %{public}s',
+        err.message === undefined ? '' : err.message);
+      return 0;
+    }
+    if (names.length === 0) {
+      return 0;
+    }
+    const referenced: Set<string> = new Set<string>();
+    const index: DocIndex = this.readIndex();
+    for (const entry of index.entries) {
+      try {
+        const text: string = this.readText(this.docPath(entry.id));
+        if (text.length === 0) {
+          continue;
+        }
+        const data: PhotoScanDoc = JSON.parse(text) as PhotoScanDoc;
+        this.collectPhotoRefs(data, referenced);
+      } catch (e) {
+        // 单篇损坏不影响其它文档：跳过，其照片按孤儿处理
+      }
+    }
+    let removed: number = 0;
+    for (const name of names) {
+      const full: string = photoDir + '/' + name;
+      if (!referenced.has(full)) {
+        try {
+          fs.unlinkSync(full);
+          removed += 1;
+        } catch (e) {
+          const err: BusinessError = e as BusinessError;
+          hilog.warn(DOMAIN, TAG, 'sweepOrphanPhotos unlink failed %{public}s: %{public}s', full,
+            err.message === undefined ? '' : err.message);
+        }
+      }
+    }
+    hilog.info(DOMAIN, TAG, 'sweepOrphanPhotos scanned=%{public}s removed=%{public}s',
+      names.length.toString(), removed.toString());
+    return removed;
+  }
+
+  /** 收集一份文档引用的照片路径（封面＋正文行＋归档纸）。 */
+  private collectPhotoRefs(data: PhotoScanDoc, out: Set<string>): void {
+    if (data.meta !== undefined && data.meta.coverPhoto !== undefined &&
+      data.meta.coverPhoto.length > 0) {
+      out.add(data.meta.coverPhoto);
+    }
+    if (data.lines !== undefined) {
+      for (const line of data.lines) {
+        if (line.photo !== undefined && line.photo.length > 0) {
+          out.add(line.photo);
+        }
+      }
+    }
+    if (data.sheets !== undefined) {
+      for (const sheet of data.sheets) {
+        for (const line of sheet) {
+          if (line.photo !== undefined && line.photo.length > 0) {
+            out.add(line.photo);
+          }
+        }
+      }
+    }
   }
 
   /** 第 6 批 F10：30 天过期清理（EntryAbility init 后调一次；纯逻辑在 DocStoreStateCore）。 */

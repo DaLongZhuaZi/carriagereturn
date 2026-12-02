@@ -1,6 +1,7 @@
 import { describe, beforeEach, it, expect } from '@ohos/hypium';
 import { DocModel, emptyDoc } from '../main/ets/model/DocModelCore';
 import { DocData, MachineKind, RibbonKind } from '../main/ets/model/DocModel';
+import { photoFileName, randomHex4 } from '../main/ets/model/PhotoNaming';
 
 /**
  * 回车 · 文档模型内核单测（本地单测，无需真机）
@@ -194,6 +195,66 @@ export default function localUnitTest() {
       const again: DocModel = new DocModel(data);
       expect(again.getLines()[0].text).assertEqual('hi');
       expect(again.getCursor().offset).assertEqual(2);
+    });
+
+    // ---- 照片插入 封面批：封面照片字段与文件名唯一性 ----
+
+    it('set_cover_photo_writes_meta', 0, () => {
+      doc.setCoverPhoto('/data/storage/el2/base/files/imports/photo/1-abcd-cat.jpg');
+      expect(doc.toDocData().meta.coverPhoto)
+        .assertEqual('/data/storage/el2/base/files/imports/photo/1-abcd-cat.jpg');
+    });
+
+    it('set_cover_photo_updates_updated_at', 0, () => {
+      doc.getMeta().updatedAt = 1;
+      doc.setCoverPhoto('/x.jpg');
+      expect(doc.getMeta().updatedAt > 1).assertTrue();
+    });
+
+    it('clear_cover_photo_empties_meta', 0, () => {
+      doc.setCoverPhoto('/x.jpg');
+      doc.clearCoverPhoto();
+      expect(doc.toDocData().meta.coverPhoto === undefined).assertTrue();
+    });
+
+    it('clear_cover_photo_updates_updated_at', 0, () => {
+      doc.setCoverPhoto('/x.jpg');
+      doc.getMeta().updatedAt = 1;
+      doc.clearCoverPhoto();
+      expect(doc.getMeta().updatedAt > 1).assertTrue();
+    });
+
+    it('old_doc_without_cover_photo_is_treated_as_none', 0, () => {
+      // 模拟老文档 JSON：meta 里根本没有 coverPhoto 字段
+      const base = emptyDoc();
+      const data: DocData = {
+        lines: [{ text: 'old', ribbon: RibbonKind.BLACK }],
+        cursor: { line: 0, offset: 3 },
+        meta: base.meta,
+      };
+      const restored: DocModel = new DocModel(data);
+      expect(restored.getMeta().coverPhoto === undefined).assertTrue();
+      expect(restored.toDocData().meta.coverPhoto === undefined).assertTrue();
+    });
+
+    it('copy_to_sandbox_name_has_timestamp_and_hex', 0, () => {
+      const stamp: number = 1733200000000;
+      const name: string = photoFileName(stamp, randomHex4(), 'cat.jpg');
+      expect(name.startsWith('1733200000000-')).assertTrue();
+      expect(name.endsWith('-cat.jpg')).assertTrue();
+      // 时间戳 + '-' + 4 位 hex + '-' + 原名
+      expect(name.length).assertEqual('1733200000000-'.length + 4 + '-cat.jpg'.length);
+    });
+
+    it('random_hex_is_4_chars_and_names_are_unique', 0, () => {
+      const seen: Set<string> = new Set<string>();
+      for (let i = 0; i < 20; i++) {
+        const hex: string = randomHex4();
+        expect(hex.length).assertEqual(4);
+        seen.add(photoFileName(1733200000000, hex, 'same.jpg'));
+      }
+      // 同一毫秒、同一原名连续 20 次，目标名必须能区分（随机 hex 碰撞概率极低）
+      expect(seen.size > 1).assertTrue();
     });
   });
 }

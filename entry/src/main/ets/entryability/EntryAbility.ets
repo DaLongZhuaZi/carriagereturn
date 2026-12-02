@@ -30,6 +30,8 @@ export default class EntryAbility extends UIAbility {
     docStore.init(this.context.filesDir);
     // 第 6 批 F10：回收站 30 天过期清理（保留期缺省 30；纯逻辑可单测）
     docStore.housekeeping(Date.now());
+    // 照片插入 封面批（A1）：启动时清扫一次 imports/photo 孤儿文件（全库含回收站）
+    docStore.sweepOrphanPhotos();
     dossierStore.init(this.context.filesDir);
     appPreferences.init(this.context as common.UIAbilityContext);
     // 第 5 批回批 F7（D2）：折叠订阅挂 Ability onCreate 一次；onDestroy 全量 off

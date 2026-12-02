@@ -79,6 +79,11 @@ export interface DocMeta {
   sheetNo?: number;
   /** 第 12 批 ②：本篇文档用过的纸总数（无翻页时恒等于 sheetNo）。 */
   sheetCount?: number;
+  /**
+   * 照片插入 封面批：封面照片在应用沙箱内的绝对路径。
+   * 可选字段：老文档无此字段即无照片；图片字节绝不进 JSON，只存路径。
+   */
+  coverPhoto?: string;
 }
 
 /** 刻度光标。line 为 lines 下标，offset 为该行内字符偏移（0..text.length）。 */

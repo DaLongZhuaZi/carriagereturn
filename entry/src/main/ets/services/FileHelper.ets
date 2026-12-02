@@ -14,6 +14,7 @@ import { picker, fileIo as fs } from '@kit.CoreFileKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { SaveResult } from '../model/ExportCore';
+import { photoFileName, randomHex4 } from '../model/PhotoNaming';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'FileHelper';
@@ -191,6 +192,18 @@ export class FileHelper {
     return FileHelper.sizeOf(uri);
   }
 
+  /** 生成沙箱内不冲突的目标路径：`时间戳-4位随机hex-原名`，已存在则重试。 */
+  private static uniqueDest(dir: string, name: string): string {
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const dest: string = dir + '/' + photoFileName(Date.now(), randomHex4(), name);
+      if (!fs.accessSync(dest)) {
+        return dest;
+      }
+    }
+    // 极端情况（20 次都撞）仍给出唯一名：加序号段，宁可长一点也不再碰撞。
+    return dir + '/' + Date.now().toString() + '-' + randomHex4() + '-r-' + name;
+  }
+
   /**
    * 把 picker 选中的 uri 拷贝到应用沙箱（字体导入 / 纸纹导入都要先落到可读路径）。
    * @returns 沙箱绝对路径；失败 null。
@@ -205,7 +218,9 @@ export class FileHelper {
           fs.mkdirSync(dir, true);
         }
         const name: string = FileHelper.nameOf(uri);
-        const dest: string = dir + '/' + Date.now().toString() + '-' + name;
+        // 照片插入 封面批（设计稿 §二 A1）：目标名＝时间戳-4 位随机 hex-原名；
+        // 目标已存在时换新后缀重试，保证同一毫秒内同名两次选图不碰撞。
+        const dest: string = FileHelper.uniqueDest(dir, name);
         // 第 8 批 R3 修复：picker 给的是 `file://` URI，`copyFileSync(uri, dest)` 只认真实路径，
         // 真机实测直接抛 13900002「No such file or directory」→ 页面显示「文件无法写入沙箱」。
         // 改为「按 URI 打开源 fd → 目标 fd → 按 fd 复制」，这是文档给的 URI 读写方式。
