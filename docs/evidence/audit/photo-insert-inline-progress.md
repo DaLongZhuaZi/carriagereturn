@@ -14,8 +14,8 @@
 | I2 | 打字页 | 完成 | 见「阶段 I2」提交 |
 | I3 | 文档视图正文 | 完成 | 见「阶段 I3」提交 |
 | I4 | 导出 | 完成 | 见「阶段 I4」提交 |
-| I5 | 不动项核对 | 进行中 | — |
-| I6 | 双机验真与 REPORT | 待做 | — |
+| I5 | 不动项核对 | 完成 | 见「阶段 I5」提交 |
+| I6 | 双机验真与 REPORT | 进行中 | — |
 
 ## 阶段 0：准备
 
@@ -133,6 +133,42 @@
 
 - 构建：`hvigorw ... assembleHap --no-daemon` → **BUILD SUCCESSFUL in 28 s 938 ms**，0 ERROR。
 - 导出一致性实拍留 I6。
+
+## 阶段 I5：不动项核对
+
+`git diff --name-status 032851b..HEAD`（I5 提交前）：
+
+```
+A  docs/evidence/audit/photo-insert-inline-progress.md
+M  entry/src/main/ets/components/DocumentViewPage.ets
+M  entry/src/main/ets/components/ExportPage.ets
+M  entry/src/main/ets/components/ExportTemplate.ets
+M  entry/src/main/ets/components/type26/Parts26.ets
+M  entry/src/main/ets/model/DocModel.ets
+M  entry/src/main/ets/model/DocModelCore.ets
+M  entry/src/main/ets/model/ExportCore.ets
+M  entry/src/main/ets/pages/Index.ets
+M  entry/src/main/ets/services/DocStore.ets
+M  entry/src/main/ets/services/ExportService.ets
+M  entry/src/main/ets/ui/PaperSheet.ets
+M  entry/src/main/resources/base/element/string.json
+```
+
+逐项确认：
+
+| 不动项 | 结论 | 证据 |
+|---|---|---|
+| `services/ExportService.ets` 除导出提示计数外不动 | 符合 | diff 仅 `coverPhotoCountOf`（任务书 I3 要求 N＝封面＋全部照片行）与其注释；`buildPdf`／`buildTxt`／模板构建零改动 |
+| `components/DossierPage.ets`、列表卡片、缩略图 | 未改 | 不在 name-status 列表；`previewFromJson` 未改（照片行 text 为空自然跳过） |
+| `components/FunctionRow.ets` | 未改 | 不在列表（死导入，与本批无关） |
+| `components/PaperSheet.ets`、`PaperStage.ets`（及 `PaperDataSource`） | 未改 | 不在列表；本批改的是 `ui/PaperSheet.ets` 的 `PaperRow` 契约（任务书 I2 明确要求） |
+| 纸纹、色带逻辑 | 未改 | 除 I2 点名的 `rewrapOverwideLines` 与几何函数外无相关文件改动 |
+| `DocStore.save` 签名与写盘结构 | 未改 | diff 无 `save(` 变更；仅 `load` 归一化／`plainTextOf`／`removePermanently`／新增辅助方法与 `deletePhotoFile` 区域 |
+| `DocLine`／模型以外字段 | 符合 | `DocModel.ets` 仅 `DocLine` 加 `photo?` |
+| `buildPdf` | 未改 | diff 无该函数改动 |
+
+结论：改动均在任务书 I1–I4 授权范围内，无越界。
+
 
 
 
