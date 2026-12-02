@@ -56,7 +56,7 @@ struct ViewerTestPage {
     }
     hilog.info(DOMAIN, TAG, 'display density=%{public}s', this.density.toFixed(2));
     this.setupImmersive();
-    this.startLoadWith($rawfile('3d/1920s-upright-p0.glb'));
+    this.startLoadWith($rawfile('3d/1920s-upright.glb'));
   }
 
   /** D2/N6：像素比上限 2.0，按 hero 的 vp 尺寸换算渲染目标像素。 */
