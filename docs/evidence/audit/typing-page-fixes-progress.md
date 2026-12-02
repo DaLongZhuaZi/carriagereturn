@@ -16,8 +16,8 @@
 | F3 | 长按空格连输 | 完成 | `987357c` |
 | F4 | 候选栏翻页热区 | 完成 | `987357c` |
 | F5 | 候选栏字体跟随 | 完成 | `987357c` |
-| F6 | 不动项核对 | 待开始 | — |
-| F7 | 双机验真与完工报告 | 待开始 | — |
+| F6 | 不动项核对 | 完成 | 见报告提交 |
+| F7 | 双机验真与完工报告 | 完成 | 见报告提交 |
 
 ## 阶段 F0：任务书与进度文件落仓
 
@@ -113,3 +113,25 @@
 
 - `hvigorw ... test --no-daemon`：BUILD SUCCESSFUL（无断言失败）。
 - 用例数：40 → **49**（新增 9 条：行内墨色分段 6 条＋软换行合并/分行 3 条）。
+
+## 阶段 F6：不动项核对（完成）
+
+- 照片行/封面照片：`DocStore`、照片文件管理、`DocModelCore` 照片分支未改；照片 12 条单测仍绿。
+- 导出/txt/搜索：`ExportCore`/`ExportPage`/`ExportService`/`ExportTemplate`/`DocumentViewPage`/
+  `DocStore.plainTextOf` 无 diff。
+- 旧文档色带：无 `runs` 的旧行仍按整行 `ribbon` 渲染；`validRuns` 长度不符即丢弃。
+- `CandidateBar` 死代码：未改。
+- 新增字符串键：无；`.bak`：无。
+- 唯一连带可感知变化：默认 monospace 实测 advance 0.624em（旧 0.600em），行容量 32→30，
+  属 F2「按实际渲染字宽重算」范围；字号变更也复用软换行合并重排。
+
+## 阶段 F7：双机验真与完工报告（完成）
+
+- 最终构建：`assembleHap` BUILD SUCCESSFUL，signed HAP **136,683,202 B**；双机装同一 HAP。
+- 单测：`hvigorw ... test --no-daemon` BUILD SUCCESSFUL；用例 40→**49**（新增 9 条）。
+- 平板验收：F1 4904/4905、F2 4919/4920、F3 4909、F4 4915/4916/4917、F5 4913/4914、
+  换装页色带 4934；F6/F7 见报告。
+- 手机验收：F1 4921–4924、F2 4931–4933、F3 4925、F4 4926–4928、F5 4928/4929 与
+  回升 4935–4937（切回 Courier 候选栏像素 diff=0）。
+- 报告：`docs/evidence/audit/typing-page-fixes-REPORT.md`（缺陷复现/根因/修复/修后量测/已知缺口）。
+- 分支 `typing-page-fixes` 已推 origin；不合 main，等 Kit 复核。
