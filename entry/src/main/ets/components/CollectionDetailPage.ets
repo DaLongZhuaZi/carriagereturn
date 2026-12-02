@@ -1,15 +1,20 @@
 /**
  * 回车 · 收藏详情页（§3）+ 沉浸式（§2.10）
  *
- * 顶部 side 大图；中部 keyboard 与 carriage 特写左右并排；下部史实文字 15vp/行高 24vp；
- * 史实之后是「进度」区（总字数／连续天数／用过纸张种类，F14 非阈值项）＋"待定"条件行；
- * 底部「设为当前机器」深色按钮（全宽 48vp，底距 = bottomInset）。
+ * 顶部 hero 槽位为 3D 查看器（P1，D1）；中部 keyboard 与 carriage 特写左右并排；
+ * 下部史实文字 15vp/行高 24vp；史实之后是「进度」区（总字数／连续天数／用过纸张种类，F14 非阈值项）
+ * ＋"待定"条件行；底部「设为当前机器」深色按钮（全宽 48vp，底距 = bottomInset）。
  * 锁定态铁律：本页只对已解锁机器开放（入口在 CollectionPage 已拦）。
  * 阈值项 Q2 未决期间一律显示"待定（阈值待批准）"，不显示 5000 字/7 天/3 次等数字。
+ *
+ * P1 新增区块按设计稿 D11 顺序：viewer → 零件信息条（未选中时为提示）→ 视角 chip 行
+ * → 自动旋转/复位行。拆解 Slider 与零件 List 属 P2，本批不做。
+ * 加载失败（D3）时与模型绑定的全部控件一并隐藏，只留回落图与原有区块。
  */
 
 import { PageShell } from './PageShell';
 import { SpotlightStep } from './SpotlightOverlay';
+import { TypewriterViewer, ViewerController } from './TypewriterViewer';
 
 // P2-5：史实文字走 string.json
 const M_INFO: Record<string, Resource> = {
@@ -19,6 +24,18 @@ const M_INFO: Record<string, Resource> = {
   '1960s-electric': $r('app.string.machine_info_1960s'),
   '2020s-modern': $r('app.string.machine_info_modern'),
 };
+
+// P1：6 个视角预设文案（顺序与 ViewerCore.VIEWER_PRESETS 一致）
+const PRESET_LABELS: Resource[] = [
+  $r('app.string.viewer_preset_front'),
+  $r('app.string.viewer_preset_right_front'),
+  $r('app.string.viewer_preset_left'),
+  $r('app.string.viewer_preset_back'),
+  $r('app.string.viewer_preset_top'),
+  $r('app.string.viewer_preset_keyboard'),
+];
+
+const PRESET_INDEXES: number[] = [0, 1, 2, 3, 4, 5];
 
 @Component
 export struct CollectionDetailPage {
@@ -36,12 +53,83 @@ export struct CollectionDetailPage {
 
   @State revealN: number = 0;
 
+  // P1：查看器状态。控件只在模型就绪后出现；失败时全部隐藏（D3）。
+  @State viewerReady: boolean = false;
+  @State viewerFailed: boolean = false;
+  @State chipIndex: number = -1;
+  @State autoRotate: boolean = true;
+
+  private viewerCtl: ViewerController = new ViewerController();
+
   aboutToAppear(): void {
     // D6：收藏详情补入场动画（60ms 逐块）；第 4 批扩到 4 块（进度区为第 4 块）
+    // P1：viewer 与新增控件并入第 1 块（revealN > 0），后续编号不动。
     this.revealN = 0;
     for (let i = 0; i < 4; i++) {
       setTimeout(() => { this.revealN = i + 1; }, i * 60);
     }
+  }
+
+  /** hero 高度：手机 260vp / 平板 320vp（D1，P0 定稿）。 */
+  private heroHeight(): number {
+    return this.widthVp >= 600 ? 320 : 260;
+  }
+
+  @Builder
+  modelControls() {
+    // 零件信息条（D11 第 2 块）：P1 无点选，常显提示。
+    Text($r('app.string.viewer_hint'))
+      .fontSize(12).fontColor('rgba(232,221,201,0.5)')
+      .width('100%').margin({ top: 8 }).maxLines(1)
+
+    // 视角 chip 行（D5，第 3 块）
+    Scroll() {
+      Row() {
+        ForEach(PRESET_INDEXES, (i: number) => {
+          Text(PRESET_LABELS[i])
+            .fontSize(12)
+            .fontColor(this.chipIndex === i ? '#1a1713' : '#e8ddc9')
+            .backgroundColor(this.chipIndex === i ? '#c9a45c' : '#2e2620')
+            .borderRadius(16)
+            .padding({ left: 14, right: 14, top: 7, bottom: 7 })
+            .margin({ right: 8 })
+            .onClick(() => {
+              this.viewerCtl.applyPreset(i);
+            })
+        }, (i: number) => i.toString())
+      }
+    }
+    .scrollable(ScrollDirection.Horizontal)
+    .scrollBar(BarState.Off)
+    .width('100%').margin({ top: 12 })
+
+    // 自动旋转 + 复位（D8，第 5 块）
+    Row() {
+      Text($r('app.string.viewer_autorotate'))
+        .fontSize(15).fontColor('#e8ddc9')
+      Toggle({ type: ToggleType.Switch, isOn: this.autoRotate })
+        .selectedColor('#c9a45c')
+        .margin({ left: 8 })
+        .onChange((on: boolean) => {
+          this.autoRotate = on;
+          this.viewerCtl.setAutoRotate(on);
+        })
+      Blank()
+      Button() {
+        Row() {
+          SymbolGlyph($r('sys.symbol.arrow_counterclockwise'))
+            .fontSize(14).fontColor(['#e8ddc9'])
+          Text($r('app.string.viewer_reset'))
+            .fontSize(12).fontColor('#e8ddc9').margin({ left: 4 })
+        }
+      }
+      .backgroundColor('#2e2620').borderRadius(16)
+      .height(32).padding({ left: 12, right: 12 })
+      .onClick(() => {
+        this.viewerCtl.reset();
+      })
+    }
+    .width('100%').margin({ top: 12 })
   }
 
   @Builder
@@ -49,13 +137,35 @@ export struct CollectionDetailPage {
     Column() {
         Scroll() {
           Column() {
-            // 顶部 side 大图
-            Image($rawfile('machine/' + this.machineKind + '-side.jpg'))
-              .width('100%').height(260).objectFit(ImageFit.Cover).borderRadius(12)
-              .opacity(this.revealN > 0 ? 1 : 0)
-              .animation({ duration: 180, curve: Curve.EaseOut })
+            // 第 1 块（P1）：3D 查看器 + 模型控件
+            Column() {
+              Column() {
+                TypewriterViewer({
+                  machineKind: this.machineKind,
+                  heroHeight: this.heroHeight(),
+                  contentWidth: this.widthVp - 40,
+                  controller: this.viewerCtl,
+                  onReadyChange: (ready: boolean, failed: boolean): void => {
+                    this.viewerReady = ready;
+                    this.viewerFailed = failed;
+                  },
+                  onChipChange: (index: number): void => {
+                    this.chipIndex = index;
+                  },
+                })
+              }
+              .width('100%')
+              .id('collection_detail__viewer')
 
-            // 中部两张特写并排
+              if (this.viewerReady && !this.viewerFailed) {
+                this.modelControls()
+              }
+            }
+            .width('100%')
+            .opacity(this.revealN > 0 ? 1 : 0)
+            .animation({ duration: 180, curve: Curve.EaseOut })
+
+            // 中部两张特写并排（第 2 块）
             Row() {
               Image($rawfile('machine/' + this.machineKind + '-keyboard.jpg'))
                 .layoutWeight(1).height(150).objectFit(ImageFit.Cover).borderRadius(12)
@@ -66,14 +176,14 @@ export struct CollectionDetailPage {
             .opacity(this.revealN > 1 ? 1 : 0)
             .animation({ duration: 180, curve: Curve.EaseOut })
 
-            // 史实文字
+            // 史实文字（第 3 块）
             Text(M_INFO[this.machineKind])
               .fontSize(15).lineHeight(24).fontColor('rgba(232,221,201,0.75)')
               .width('100%').margin({ top: 16 })
               .opacity(this.revealN > 2 ? 1 : 0)
               .animation({ duration: 180, curve: Curve.EaseOut })
 
-            // 进度区（F14）：只显示非阈值事实；阈值条件行统一"待定"（B-3）
+            // 进度区（F14，第 4 块）：只显示非阈值事实；阈值条件行统一"待定"（B-3）
             // 注：三行直接写在本页 build 里（不用 @Builder 按值传参——本仓 2026-11-09 真机定位
             // 过"@Builder 按值传参不建立依赖，值变化不刷新"，进度数字必须随 stats props 刷新）
             Column() {
@@ -147,5 +257,6 @@ export function guideStepsForCollectionDetail(): SpotlightStep[] {
     { text: $r('app.string.guide_collection_detail_1'), anchorId: 'collection_detail__intro' },
     { text: $r('app.string.guide_collection_detail_2'), anchorId: 'collection_detail__progress' },
     { text: $r('app.string.guide_collection_detail_3'), anchorId: 'collection_detail__set_btn' },
+    { text: $r('app.string.guide_collection_detail_4'), anchorId: 'collection_detail__viewer' },
   ];
 }

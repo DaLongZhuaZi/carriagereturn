@@ -2,6 +2,13 @@ import { describe, beforeEach, it, expect } from '@ohos/hypium';
 import { DocModel, emptyDoc } from '../main/ets/model/DocModelCore';
 import { DocData, MachineKind, RibbonKind } from '../main/ets/model/DocModel';
 import { photoFileName, randomHex4 } from '../main/ets/model/PhotoNaming';
+import {
+  VIEWER_PARTS,
+  presetCount, presetAt, presetLabelKey,
+  partCount, partByNode, partIndexOfNode,
+  defaultRig, rigApplyPreset, rigOrbit, rigPitch, rigZoom, rigReset,
+  DEFAULT_DIST, DEFAULT_ELEV, DEFAULT_YAW, MIN_DIST, MAX_DIST, MAX_ELEV,
+} from '../main/ets/model/ViewerCore';
 
 /**
  * 回车 · 文档模型内核单测（本地单测，无需真机）
@@ -546,6 +553,127 @@ export default function localUnitTest() {
       expect(doc.getLines()[1].text).assertEqual('bc');
       expect(doc.getLines()[1].soft === true).assertTrue();
       expect(doc.getLines()[1].ribbon).assertEqual(RibbonKind.RED);
+    });
+  });
+
+  // ---- P1：3D 查看器纯逻辑 ----
+
+  describe('ViewerCore', () => {
+    it('preset_table_has_six_ordered_entries', 0, () => {
+      expect(presetCount()).assertEqual(6);
+      const p0 = presetAt(0);
+      expect(p0 !== null).assertTrue();
+      if (p0 !== null) { expect(p0.key).assertEqual('front'); }
+      const p1 = presetAt(1);
+      if (p1 !== null) { expect(p1.key).assertEqual('right_front'); }
+      const p2 = presetAt(2);
+      if (p2 !== null) { expect(p2.key).assertEqual('left'); }
+      const p3 = presetAt(3);
+      if (p3 !== null) { expect(p3.key).assertEqual('back'); }
+      const p4 = presetAt(4);
+      if (p4 !== null) { expect(p4.key).assertEqual('top'); }
+      const p5 = presetAt(5);
+      if (p5 !== null) { expect(p5.key).assertEqual('keyboard'); }
+    });
+
+    it('preset_lookup_rejects_out_of_range', 0, () => {
+      expect(presetAt(-1) === null).assertTrue();
+      expect(presetAt(6) === null).assertTrue();
+      expect(presetLabelKey(-1)).assertEqual('');
+      expect(presetLabelKey(6)).assertEqual('');
+    });
+
+    it('preset_label_keys_follow_naming_rule', 0, () => {
+      expect(presetLabelKey(0)).assertEqual('viewer_preset_front');
+      expect(presetLabelKey(1)).assertEqual('viewer_preset_right_front');
+      expect(presetLabelKey(5)).assertEqual('viewer_preset_keyboard');
+    });
+
+    it('part_table_maps_six_nodes_to_string_keys', 0, () => {
+      expect(partCount()).assertEqual(6);
+      const body = partByNode('body_frame');
+      expect(body !== null).assertTrue();
+      if (body !== null) { expect(body.labelKey).assertEqual('viewer_part_body_frame'); }
+      const basket = partByNode('typebar_basket');
+      expect(basket !== null).assertTrue();
+      if (basket !== null) { expect(basket.labelKey).assertEqual('viewer_part_typebar_basket'); }
+      const kb = partByNode('keyboard');
+      expect(kb !== null).assertTrue();
+      if (kb !== null) { expect(kb.descKey).assertEqual('viewer_part_keyboard_desc'); }
+      expect(partIndexOfNode('paper_sheet')).assertEqual(5);
+      expect(partIndexOfNode('carriage_platen')).assertEqual(3);
+    });
+
+    it('part_lookup_rejects_unknown_node', 0, () => {
+      expect(partByNode('nope') === null).assertTrue();
+      expect(partIndexOfNode('nope')).assertEqual(-1);
+    });
+
+    it('part_names_avoid_banned_words', 0, () => {
+      const banned: string[] = ['字杆篮', '字篮', '字杆', '旋钮'];
+      for (let i = 0; i < VIEWER_PARTS.length; i++) {
+        for (let k = 0; k < banned.length; k++) {
+          expect(VIEWER_PARTS[i].labelKey.indexOf(banned[k]) < 0).assertTrue();
+        }
+      }
+    });
+
+    it('default_rig_has_no_chip_selected', 0, () => {
+      const s = defaultRig();
+      expect(s.chipIndex).assertEqual(-1);
+      expect(s.yaw).assertEqual(DEFAULT_YAW);
+      expect(s.elev).assertEqual(DEFAULT_ELEV);
+      expect(s.dist).assertEqual(DEFAULT_DIST);
+    });
+
+    it('apply_preset_selects_chip_and_sets_camera', 0, () => {
+      const s = rigApplyPreset(defaultRig(), 2);
+      expect(s.chipIndex).assertEqual(2);
+      const p2 = presetAt(2);
+      expect(p2 !== null).assertTrue();
+      if (p2 !== null) {
+        expect(s.yaw).assertEqual(p2.yaw);
+        expect(s.dist).assertEqual(p2.dist);
+      }
+    });
+
+    it('apply_preset_invalid_index_is_noop', 0, () => {
+      const before = rigApplyPreset(defaultRig(), 1);
+      const after = rigApplyPreset(before, 99);
+      expect(after.chipIndex).assertEqual(1);
+    });
+
+    it('manual_orbit_clears_chip_and_rotates', 0, () => {
+      const selected = rigApplyPreset(defaultRig(), 0);
+      const s = rigOrbit(selected, 10);
+      expect(s.chipIndex).assertEqual(-1);
+      expect(Math.abs(s.yaw - (selected.yaw + 0.1)) < 1e-9).assertTrue();
+    });
+
+    it('manual_pitch_clears_chip_and_clamps', 0, () => {
+      const selected = rigApplyPreset(defaultRig(), 0);
+      expect(rigPitch(selected, 5).chipIndex).assertEqual(-1);
+      expect(rigPitch(defaultRig(), -100000).elev).assertEqual(MAX_ELEV);
+      expect(rigPitch(defaultRig(), 100000).elev).assertEqual(-MAX_ELEV);
+    });
+
+    it('manual_zoom_clears_chip_and_clamps', 0, () => {
+      const selected = rigApplyPreset(defaultRig(), 0);
+      expect(rigZoom(selected, 2).chipIndex).assertEqual(-1);
+      expect(rigZoom(defaultRig(), 100).dist).assertEqual(MIN_DIST);
+      expect(rigZoom(defaultRig(), 0.01).dist).assertEqual(MAX_DIST);
+      expect(rigZoom(defaultRig(), 0).dist).assertEqual(DEFAULT_DIST);
+    });
+
+    it('reset_clears_chip_and_restores_default_view', 0, () => {
+      let s = rigApplyPreset(defaultRig(), 4);
+      s = rigOrbit(s, 30);
+      s = rigZoom(s, 1.5);
+      const r = rigReset(s);
+      expect(r.chipIndex).assertEqual(-1);
+      expect(r.yaw).assertEqual(DEFAULT_YAW);
+      expect(r.elev).assertEqual(DEFAULT_ELEV);
+      expect(r.dist).assertEqual(DEFAULT_DIST);
     });
   });
 }

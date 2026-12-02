@@ -131,6 +131,50 @@
     {
       "name": "export_opt_filename",
       "value": "文件名"
+    },
+    {
+      "name": "guide_collection_detail_4",
+      "value": "拖动可以旋转模型"
+    },
+    {
+      "name": "viewer_loading",
+      "value": "正在加载模型"
+    },
+    {
+      "name": "viewer_hint",
+      "value": "拖动旋转 · 点选零件"
+    },
+    {
+      "name": "viewer_preset_front",
+      "value": "正面"
+    },
+    {
+      "name": "viewer_preset_right_front",
+      "value": "右前"
+    },
+    {
+      "name": "viewer_preset_left",
+      "value": "左侧"
+    },
+    {
+      "name": "viewer_preset_back",
+      "value": "背面"
+    },
+    {
+      "name": "viewer_preset_top",
+      "value": "俯视"
+    },
+    {
+      "name": "viewer_preset_keyboard",
+      "value": "键盘"
+    },
+    {
+      "name": "viewer_reset",
+      "value": "复位视角"
+    },
+    {
+      "name": "viewer_autorotate",
+      "value": "自动旋转"
     }
   ]
 }
