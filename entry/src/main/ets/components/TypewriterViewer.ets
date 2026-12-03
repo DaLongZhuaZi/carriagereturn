@@ -408,9 +408,13 @@ export class ViewerController {
       return;
     }
     hilog.info(DOMAIN, TAG, 'preset index=%{public}s', index.toString());
+    const hadPick: boolean = this.inter.selectedPart >= 0;
     this.clearHighlightOnly();
     this.target = { x: DEFAULT_TARGET.x, y: DEFAULT_TARGET.y, z: DEFAULT_TARGET.z };
     this.commit(rigApplyPreset(this.rig, index));
+    if (hadPick && this.cb !== null) {
+      this.cb.onClearPick();
+    }
     // 选中预设即停转台，否则自动旋转下一帧就把视角带离预设、chip 立即失效。
     this.stopFrameLoop();
     if (this.resumeTimer >= 0) {
