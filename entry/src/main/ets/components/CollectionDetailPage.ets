@@ -7,8 +7,8 @@
  * 锁定态铁律：本页只对已解锁机器开放（入口在 CollectionPage 已拦）。
  * 阈值项 Q2 未决期间一律显示"待定（阈值待批准）"，不显示 5000 字/7 天/3 次等数字。
  *
- * P1 新增区块按设计稿 D11 顺序：viewer → 零件信息条（未选中时为提示）→ 视角 chip 行
- * → 自动旋转/复位行。拆解 Slider 与零件 List 属 P2，本批不做。
+ * P1/P2 新增区块按设计稿 D11 顺序：viewer → 零件信息条（未选中时为提示）→ 视角 chip 行
+ * → 拆解 Slider → 自动旋转/复位行 → 零件 List（6 行，Toggle 显隐＋行点按定位）。
  * 加载失败（D3）时与模型绑定的全部控件一并隐藏，只留回落图与原有区块。
  */
 
@@ -37,6 +37,25 @@ const PRESET_LABELS: Resource[] = [
 
 const PRESET_INDEXES: number[] = [0, 1, 2, 3, 4, 5];
 
+// P2：6 个零件名／说明（顺序与 ViewerCore.VIEWER_PARTS 一致）
+const PART_LABELS: Resource[] = [
+  $r('app.string.viewer_part_body_frame'),
+  $r('app.string.viewer_part_top_cover'),
+  $r('app.string.viewer_part_typebar_basket'),
+  $r('app.string.viewer_part_carriage_platen'),
+  $r('app.string.viewer_part_keyboard'),
+  $r('app.string.viewer_part_paper_sheet'),
+];
+
+const PART_DESCS: Resource[] = [
+  $r('app.string.viewer_part_body_frame_desc'),
+  $r('app.string.viewer_part_top_cover_desc'),
+  $r('app.string.viewer_part_typebar_basket_desc'),
+  $r('app.string.viewer_part_carriage_platen_desc'),
+  $r('app.string.viewer_part_keyboard_desc'),
+  $r('app.string.viewer_part_paper_sheet_desc'),
+];
+
 @Component
 export struct CollectionDetailPage {
   @Prop widthVp: number = 673.7;
@@ -58,6 +77,10 @@ export struct CollectionDetailPage {
   @State viewerFailed: boolean = false;
   @State chipIndex: number = -1;
   @State autoRotate: boolean = true;
+  // P2：爆炸与零件交互状态（宿主页持有，viewer 侧为执行端）。
+  @State explodePercent: number = 0;
+  @State selectedPart: number = -1;
+  @State partVisible: boolean[] = [true, true, true, true, true, true];
 
   private viewerCtl: ViewerController = new ViewerController();
 
@@ -77,10 +100,21 @@ export struct CollectionDetailPage {
 
   @Builder
   modelControls() {
-    // 零件信息条（D11 第 2 块）：P1 无点选，常显提示。
-    Text($r('app.string.viewer_hint'))
-      .fontSize(12).fontColor('rgba(232,221,201,0.5)')
-      .width('100%').margin({ top: 8 }).maxLines(1)
+    // 零件信息条（D11 第 2 块）：选中时显示零件名＋说明，未选中时显示提示。
+    if (this.selectedPart >= 0 && this.selectedPart < PART_LABELS.length) {
+      Column() {
+        Text(PART_LABELS[this.selectedPart])
+          .fontSize(13).fontColor('#c9a45c').width('100%').maxLines(1)
+        Text(PART_DESCS[this.selectedPart])
+          .fontSize(12).fontColor('rgba(232,221,201,0.6)')
+          .width('100%').margin({ top: 2 }).maxLines(2)
+      }
+      .width('100%').margin({ top: 8 })
+    } else {
+      Text($r('app.string.viewer_hint'))
+        .fontSize(12).fontColor('rgba(232,221,201,0.5)')
+        .width('100%').margin({ top: 8 }).maxLines(1)
+    }
 
     // 视角 chip 行（D5，第 3 块）
     Scroll() {
@@ -101,6 +135,24 @@ export struct CollectionDetailPage {
     }
     .scrollable(ScrollDirection.Horizontal)
     .scrollBar(BarState.Off)
+    .width('100%').margin({ top: 12 })
+
+    // 拆解 Slider（D6，第 4 块）：0＝整机，100＝全散。
+    Row() {
+      Text($r('app.string.viewer_explode'))
+        .fontSize(12).fontColor('rgba(232,221,201,0.75)').width(40)
+      Slider({ value: this.explodePercent, min: 0, max: 100, step: 1 })
+        .layoutWeight(1)
+        .selectedColor('#c9a45c')
+        .trackColor('#2e2620')
+        .onChange((v: number) => {
+          this.explodePercent = v;
+          this.viewerCtl.setExplode(v);
+        })
+      Text(Math.round(this.explodePercent).toString() + '%')
+        .fontSize(12).fontColor('rgba(232,221,201,0.75)')
+        .width(44).textAlign(TextAlign.End)
+    }
     .width('100%').margin({ top: 12 })
 
     // 自动旋转 + 复位（D8，第 5 块）
@@ -126,10 +178,52 @@ export struct CollectionDetailPage {
       .backgroundColor('#2e2620').borderRadius(16)
       .height(32).padding({ left: 12, right: 12 })
       .onClick(() => {
+        // D8 复位语义：视角＋爆炸＋高亮全复位（显隐保持用户设置）。
         this.viewerCtl.reset();
+        this.explodePercent = 0;
+        this.selectedPart = -1;
       })
     }
     .width('100%').margin({ top: 12 })
+
+    // 零件 List（D7，第 6 块）：6 行，左侧点按定位高亮，右侧 Toggle 显隐。
+    // 左侧点按区与 Toggle 是兄弟节点，避免 Toggle 点击冒泡触发定位（显隐与点选互不干扰）。
+    Column() {
+      ForEach(PRESET_INDEXES, (i: number) => {
+        Row() {
+          Row() {
+            Column() {
+              Text(PART_LABELS[i])
+                .fontSize(15)
+                .fontColor(this.selectedPart === i ? '#c9a45c' : '#e8ddc9')
+              Text(PART_DESCS[i])
+                .fontSize(12).fontColor('rgba(232,221,201,0.5)')
+                .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+            }
+            .alignItems(HorizontalAlign.Start)
+            .layoutWeight(1)
+          }
+          .layoutWeight(1)
+          .height(48)
+          .alignItems(VerticalAlign.Center)
+          .onClick(() => {
+            this.viewerCtl.highlight(i);
+            this.selectedPart = i;
+          })
+
+          Toggle({ type: ToggleType.Switch, isOn: this.partVisible[i] })
+            .selectedColor('#c9a45c')
+            .onChange((on: boolean) => {
+              const next: boolean[] = this.partVisible.slice();
+              next[i] = on;
+              this.partVisible = next;
+              this.viewerCtl.setPartVisible(i, on);
+            })
+        }
+        .width('100%')
+      }, (i: number) => i.toString())
+    }
+    .width('100%').margin({ top: 16 })
   }
 
   @Builder
@@ -151,6 +245,12 @@ export struct CollectionDetailPage {
                   },
                   onChipChange: (index: number): void => {
                     this.chipIndex = index;
+                  },
+                  onPick: (index: number): void => {
+                    this.selectedPart = index;
+                  },
+                  onClearPick: (): void => {
+                    this.selectedPart = -1;
                   },
                 })
               }

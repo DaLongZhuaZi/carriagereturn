@@ -8,6 +8,10 @@ import {
   partCount, partByNode, partIndexOfNode,
   defaultRig, rigApplyPreset, rigOrbit, rigPitch, rigZoom, rigReset,
   DEFAULT_DIST, DEFAULT_ELEV, DEFAULT_YAW, MIN_DIST, MAX_DIST, MAX_ELEV,
+  explodeAmount, partExplodeOffset, nodeExplodeOffset,
+  partFocus, HIGHLIGHT_RADIUS_FACTOR, HIGHLIGHT_PULSE_SCALE, HIGHLIGHT_PULSE_MS,
+  defaultInteraction, interactionSetExplode, interactionSelectPart,
+  interactionClearPick, interactionReset,
 } from '../main/ets/model/ViewerCore';
 
 /**
@@ -674,6 +678,144 @@ export default function localUnitTest() {
       expect(r.yaw).assertEqual(DEFAULT_YAW);
       expect(r.elev).assertEqual(DEFAULT_ELEV);
       expect(r.dist).assertEqual(DEFAULT_DIST);
+    });
+
+    // ---- P2：爆炸位移表查表 ----
+
+    it('explode_amount_clamps_to_unit', 0, () => {
+      expect(explodeAmount(0)).assertEqual(0);
+      expect(explodeAmount(50)).assertEqual(0.5);
+      expect(explodeAmount(100)).assertEqual(1);
+      expect(explodeAmount(-10)).assertEqual(0);
+      expect(explodeAmount(150)).assertEqual(1);
+      expect(explodeAmount(Number.NaN)).assertEqual(0);
+    });
+
+    it('explode_offset_table_matches_preview_values', 0, () => {
+      // 50%：位移＝explodeDir × 0.5（preview.html PART_DEFINITIONS）。
+      const body = partExplodeOffset(0, 0.5);
+      expect(body.x).assertEqual(0);
+      expect(Math.abs(body.y - (-0.01)) < 1e-9).assertTrue();
+      expect(Math.abs(body.z - 0.005) < 1e-9).assertTrue();
+      const basket = partExplodeOffset(2, 1);
+      expect(basket.x).assertEqual(0);
+      expect(Math.abs(basket.y - 0.03) < 1e-9).assertTrue();
+      expect(Math.abs(basket.z - 0.07) < 1e-9).assertTrue();
+      const paper = partExplodeOffset(5, 0.25);
+      expect(Math.abs(paper.y - 0.0275) < 1e-9).assertTrue();
+      expect(Math.abs(paper.z - (-0.015)) < 1e-9).assertTrue();
+    });
+
+    it('explode_offset_zero_at_rest_and_invalid_index', 0, () => {
+      const rest = partExplodeOffset(3, 0);
+      expect(rest.x).assertEqual(0);
+      expect(rest.y).assertEqual(0);
+      expect(rest.z).assertEqual(0);
+      const bad = partExplodeOffset(99, 1);
+      expect(bad.x).assertEqual(0);
+      expect(bad.y).assertEqual(0);
+      expect(bad.z).assertEqual(0);
+    });
+
+    it('node_explode_offset_looks_up_by_node_name', 0, () => {
+      const kb = nodeExplodeOffset('keyboard', 0.5);
+      expect(Math.abs(kb.z - 0.045) < 1e-9).assertTrue();
+      const unknown = nodeExplodeOffset('nope', 1);
+      expect(unknown.x).assertEqual(0);
+      expect(unknown.y).assertEqual(0);
+      expect(unknown.z).assertEqual(0);
+    });
+
+    // ---- P2：节点到零件映射 ----
+
+    it('every_part_node_maps_back_to_its_index', 0, () => {
+      for (let i = 0; i < VIEWER_PARTS.length; i++) {
+        expect(partIndexOfNode(VIEWER_PARTS[i].node)).assertEqual(i);
+      }
+    });
+
+    // ---- P2：点选高亮框住 ----
+
+    it('part_focus_uses_center_and_radius', 0, () => {
+      const f = partFocus(2, 0);
+      expect(f !== null).assertTrue();
+      if (f !== null) {
+        expect(f.targetX).assertEqual(0);
+        expect(f.targetY).assertEqual(0.1541);
+        expect(f.targetZ).assertEqual(-0.0238);
+        expect(Math.abs(f.dist - 0.0785 * HIGHLIGHT_RADIUS_FACTOR) < 1e-9).assertTrue();
+      }
+      expect(partFocus(-1, 0) === null).assertTrue();
+      expect(partFocus(6, 0) === null).assertTrue();
+    });
+
+    it('part_focus_tracks_explosion_offset', 0, () => {
+      const f = partFocus(5, 1);
+      expect(f !== null).assertTrue();
+      if (f !== null) {
+        expect(Math.abs(f.targetY - (0.2769 + 0.11)) < 1e-9).assertTrue();
+        expect(Math.abs(f.targetZ - (-0.0968 - 0.06)) < 1e-9).assertTrue();
+      }
+    });
+
+    it('highlight_pulse_constants_are_documented_values', 0, () => {
+      expect(HIGHLIGHT_PULSE_SCALE).assertEqual(0.03);
+      expect(HIGHLIGHT_PULSE_MS).assertEqual(480);
+    });
+
+    // ---- P2：点选/爆炸状态机 ----
+
+    it('default_interaction_is_whole_machine_no_pick', 0, () => {
+      const s = defaultInteraction();
+      expect(s.explodePercent).assertEqual(0);
+      expect(s.selectedPart).assertEqual(-1);
+    });
+
+    it('interaction_explode_clamps_and_keeps_pick', 0, () => {
+      let s = interactionSelectPart(defaultInteraction(), 2);
+      s = interactionSetExplode(s, 150);
+      expect(s.explodePercent).assertEqual(100);
+      expect(s.selectedPart).assertEqual(2);
+      expect(interactionSetExplode(s, -5).explodePercent).assertEqual(0);
+      expect(interactionSetExplode(s, Number.NaN).explodePercent).assertEqual(0);
+    });
+
+    it('interaction_select_rejects_invalid_index', 0, () => {
+      expect(interactionSelectPart(defaultInteraction(), 3).selectedPart).assertEqual(3);
+      expect(interactionSelectPart(defaultInteraction(), -1).selectedPart).assertEqual(-1);
+      expect(interactionSelectPart(defaultInteraction(), 6).selectedPart).assertEqual(-1);
+    });
+
+    it('interaction_clear_pick_keeps_explode', 0, () => {
+      let s = interactionSetExplode(defaultInteraction(), 40);
+      s = interactionSelectPart(s, 1);
+      const cleared = interactionClearPick(s);
+      expect(cleared.selectedPart).assertEqual(-1);
+      expect(cleared.explodePercent).assertEqual(40);
+    });
+
+    it('interaction_reset_clears_explode_and_pick', 0, () => {
+      let s = interactionSetExplode(defaultInteraction(), 70);
+      s = interactionSelectPart(s, 4);
+      const r = interactionReset(s);
+      expect(r.explodePercent).assertEqual(0);
+      expect(r.selectedPart).assertEqual(-1);
+    });
+
+    it('reset_clears_view_explode_and_highlight_together', 0, () => {
+      // 复位＝视角（rigReset）＋爆炸＋高亮（interactionReset）三路全清。
+      let rig = rigApplyPreset(defaultRig(), 3);
+      rig = rigOrbit(rig, 25);
+      let inter = interactionSetExplode(defaultInteraction(), 80);
+      inter = interactionSelectPart(inter, 2);
+      const rigAfter = rigReset(rig);
+      const interAfter = interactionReset(inter);
+      expect(rigAfter.chipIndex).assertEqual(-1);
+      expect(rigAfter.yaw).assertEqual(DEFAULT_YAW);
+      expect(rigAfter.elev).assertEqual(DEFAULT_ELEV);
+      expect(rigAfter.dist).assertEqual(DEFAULT_DIST);
+      expect(interAfter.explodePercent).assertEqual(0);
+      expect(interAfter.selectedPart).assertEqual(-1);
     });
   });
 }

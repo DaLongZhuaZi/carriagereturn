@@ -434,7 +434,7 @@
     },
     {
       "name": "viewer_hint",
-      "value": "拖动旋转"
+      "value": "拖动旋转 · 点选零件"
     },
     {
       "name": "viewer_preset_front",
@@ -467,6 +467,58 @@
     {
       "name": "viewer_autorotate",
       "value": "自动旋转"
+    },
+    {
+      "name": "viewer_explode",
+      "value": "拆解"
+    },
+    {
+      "name": "viewer_part_body_frame",
+      "value": "机身"
+    },
+    {
+      "name": "viewer_part_top_cover",
+      "value": "顶盖"
+    },
+    {
+      "name": "viewer_part_typebar_basket",
+      "value": "字臂组"
+    },
+    {
+      "name": "viewer_part_carriage_platen",
+      "value": "字车滚筒"
+    },
+    {
+      "name": "viewer_part_keyboard",
+      "value": "键盘"
+    },
+    {
+      "name": "viewer_part_paper_sheet",
+      "value": "纸张"
+    },
+    {
+      "name": "viewer_part_body_frame_desc",
+      "value": "机身底座与框架"
+    },
+    {
+      "name": "viewer_part_top_cover_desc",
+      "value": "顶部盖板"
+    },
+    {
+      "name": "viewer_part_typebar_basket_desc",
+      "value": "字臂排列成的扇面"
+    },
+    {
+      "name": "viewer_part_carriage_platen_desc",
+      "value": "托纸的字车与滚筒"
+    },
+    {
+      "name": "viewer_part_keyboard_desc",
+      "value": "键帽阵列"
+    },
+    {
+      "name": "viewer_part_paper_sheet_desc",
+      "value": "卷在滚筒上的纸"
     },
     {
       "name": "guide_customize_title",
