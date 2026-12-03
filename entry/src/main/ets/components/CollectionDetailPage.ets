@@ -117,6 +117,8 @@ export struct CollectionDetailPage {
     }
 
     // 视角 chip 行（D5，第 3 块）
+    // P3：手机 6 个 chip 需完整入画（原 14vp 内边距＋8vp 间距导致「键盘」右端被裁）；
+    // 收紧到 12vp／6vp 后 6 个总宽 318vp ≤ 手机内容宽 322.7vp，窄屏仍可横向滚动。
     Scroll() {
       Row() {
         ForEach(PRESET_INDEXES, (i: number) => {
@@ -125,13 +127,14 @@ export struct CollectionDetailPage {
             .fontColor(this.chipIndex === i ? '#1a1713' : '#e8ddc9')
             .backgroundColor(this.chipIndex === i ? '#c9a45c' : '#2e2620')
             .borderRadius(16)
-            .padding({ left: 14, right: 14, top: 7, bottom: 7 })
-            .margin({ right: 8 })
+            .padding({ left: 12, right: 12, top: 7, bottom: 7 })
+            .margin({ right: 6 })
             .onClick(() => {
               this.viewerCtl.applyPreset(i);
             })
         }, (i: number) => i.toString())
       }
+      .padding({ right: 2 })
     }
     .scrollable(ScrollDirection.Horizontal)
     .scrollBar(BarState.Off)

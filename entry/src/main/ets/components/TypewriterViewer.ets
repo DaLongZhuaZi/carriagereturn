@@ -36,7 +36,8 @@ import {
   rigPitch,
   rigZoom,
   rigReset,
-  DEFAULT_DIST,
+  modelForKind,
+  ViewerModelDef,
   ViewerInteraction,
   defaultInteraction,
   interactionSetExplode,
@@ -55,9 +56,6 @@ import {
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'TypewriterViewer';
-
-/** 模型整体取景目标（P0 GLB 离线量测，1920s 基准；P3 逐台调）。 */
-const DEFAULT_TARGET: Vec3 = { x: 0, y: 0.146, z: 0.010 };
 
 /** D3：加载超时按失败处理。 */
 const LOAD_TIMEOUT_MS: number = 8000;
@@ -195,14 +193,16 @@ export class ViewerController {
   private camera: Camera | null = null;
   private cb: ViewerCallbacks | null = null;
 
-  private rig: CameraRigState = defaultRig();
+  /** P3：当前机型取景表（默认距离、最近距离、零件包围盒）。 */
+  private model: ViewerModelDef = modelForKind('1920s-upright');
+  private rig: CameraRigState = defaultRig(this.model);
   /** P2：爆炸百分比 + 选中部件（纯逻辑状态机的镜像）。 */
   private inter: ViewerInteraction = defaultInteraction();
   /** 6 个顶层部件节点（按 VIEWER_PARTS 顺序；缺失为 null）。 */
   private partNodes: Array<Node | null> = [];
   private savedPos: SavedPosition[] = [];
   /** 当前相机目标点（默认模型中心；高亮时移到部件中心）。 */
-  private target: Vec3 = { x: DEFAULT_TARGET.x, y: DEFAULT_TARGET.y, z: DEFAULT_TARGET.z };
+  private target: Vec3 = { x: this.model.targetX, y: this.model.targetY, z: this.model.targetZ };
   private pulseTimer: number = -1;
 
   private autoRotateEnabled: boolean = true;
@@ -222,8 +222,9 @@ export class ViewerController {
     return this.scene !== null && this.camera !== null;
   }
 
-  async load(uri: ResourceStr, cb: ViewerCallbacks): Promise<void> {
+  async load(kind: string, uri: ResourceStr, cb: ViewerCallbacks): Promise<void> {
     this.cb = cb;
+    this.model = modelForKind(kind);
     const t0: number = Date.now();
     try {
       const loaded: Scene = await withTimeout<Scene>(Scene.load(uri), LOAD_TIMEOUT_MS);
@@ -245,19 +246,19 @@ export class ViewerController {
       this.camera = cam;
 
       loaded.environment.backgroundType = EnvironmentBackgroundType.BACKGROUND_NONE;
-      loaded.environment.indirectDiffuseFactor = { x: 0.42, y: 0.40, z: 0.37, w: 1.0 };
+      loaded.environment.indirectDiffuseFactor = { x: 0.46, y: 0.44, z: 0.40, w: 1.0 };
       loaded.environment.indirectSpecularFactor = { x: 0.30, y: 0.29, z: 0.27, w: 1.0 };
 
-      // 暖光三灯（P0 实测参数：key/fill/rim；key 暖白 1.0/0.957/0.886）。
+      // 暖光三灯（P0 实测参数；P3 按双机实拍把补光 1.2→1.45，暗面不死黑）。
       await this.createLight(rf, 'DetailKey', 0.45, 2.15, 1.25, 1.0, 0.957, 0.886, 3.0);
-      await this.createLight(rf, 'DetailFill', -1.15, 1.05, 0.85, 0.91, 0.93, 0.97, 1.2);
-      await this.createLight(rf, 'DetailRim', 0.15, 1.35, -1.50, 1.0, 0.95, 0.87, 2.0);
+      await this.createLight(rf, 'DetailFill', -1.15, 1.05, 0.85, 0.91, 0.93, 0.97, 1.45);
+      await this.createLight(rf, 'DetailRim', 0.15, 1.35, -1.50, 1.0, 0.95, 0.87, 1.8);
 
       this.captureParts(root);
 
-      this.rig = defaultRig();
+      this.rig = defaultRig(this.model);
       this.inter = defaultInteraction();
-      this.target = { x: DEFAULT_TARGET.x, y: DEFAULT_TARGET.y, z: DEFAULT_TARGET.z };
+      this.target = { x: this.model.targetX, y: this.model.targetY, z: this.model.targetZ };
       this.applyCamera();
       loaded.renderFrame();
       if (this.camera !== null) {
@@ -289,7 +290,9 @@ export class ViewerController {
     light.shadowEnabled = false;
     const pos: Vec3 = { x: px, y: py, z: pz };
     light.position = pos;
-    light.rotation = lookAtQuat(pos, DEFAULT_TARGET, { x: 0, y: 1, z: 0 });
+    light.rotation = lookAtQuat(pos,
+      { x: this.model.targetX, y: this.model.targetY, z: this.model.targetZ },
+      { x: 0, y: 1, z: 0 });
   }
 
   private applyCamera(): void {
@@ -400,7 +403,7 @@ export class ViewerController {
     if (!this.isReady()) {
       return;
     }
-    this.commit(rigZoom(this.rig, ratio));
+    this.commit(rigZoom(this.rig, this.model, ratio));
   }
 
   applyPreset(index: number): void {
@@ -410,8 +413,8 @@ export class ViewerController {
     hilog.info(DOMAIN, TAG, 'preset index=%{public}s', index.toString());
     const hadPick: boolean = this.inter.selectedPart >= 0;
     this.clearHighlightOnly();
-    this.target = { x: DEFAULT_TARGET.x, y: DEFAULT_TARGET.y, z: DEFAULT_TARGET.z };
-    this.commit(rigApplyPreset(this.rig, index));
+    this.target = { x: this.model.targetX, y: this.model.targetY, z: this.model.targetZ };
+    this.commit(rigApplyPreset(this.rig, this.model, index));
     if (hadPick && this.cb !== null) {
       this.cb.onClearPick();
     }
@@ -432,8 +435,8 @@ export class ViewerController {
     this.setExplode(0);
     this.clearHighlightOnly();
     this.inter = interactionReset(this.inter);
-    this.target = { x: DEFAULT_TARGET.x, y: DEFAULT_TARGET.y, z: DEFAULT_TARGET.z };
-    this.commit(rigReset(this.rig));
+    this.target = { x: this.model.targetX, y: this.model.targetY, z: this.model.targetZ };
+    this.commit(rigReset(this.model));
     this.stopFrameLoop();
     this.scheduleResume();
     if (this.cb !== null) {
@@ -540,15 +543,16 @@ export class ViewerController {
     }
     this.clearPulse();
     this.inter = interactionSelectPart(this.inter, partIndex);
-    const focus: PartFocus | null = partFocus(partIndex, this.inter.explodePercent / 100);
+    const focus: PartFocus | null = partFocus(this.model, partIndex, this.inter.explodePercent / 100);
     if (focus === null) {
       return;
     }
-    // 相机框住：目标移到部件中心（含爆炸位移），距离按半径收紧；偏离预设即清 chip。
+    // 相机框住：目标移到部件中心（含爆炸位移），距离按半径收紧；
+    // P3 机位按部件固定（内部零件抬高俯角，避免键盘/纸张遮挡），偏离预设即清 chip。
     this.target = { x: focus.targetX, y: focus.targetY, z: focus.targetZ };
     this.rig = {
-      yaw: this.rig.yaw,
-      elev: this.rig.elev,
+      yaw: focus.yaw,
+      elev: focus.elev,
       dist: focus.dist,
       chipIndex: -1,
     };
@@ -585,11 +589,11 @@ export class ViewerController {
   clearHighlight(): void {
     const hadPick: boolean = this.inter.selectedPart >= 0;
     this.clearHighlightOnly();
-    this.target = { x: DEFAULT_TARGET.x, y: DEFAULT_TARGET.y, z: DEFAULT_TARGET.z };
+    this.target = { x: this.model.targetX, y: this.model.targetY, z: this.model.targetZ };
     this.rig = {
       yaw: this.rig.yaw,
       elev: this.rig.elev,
-      dist: DEFAULT_DIST,
+      dist: this.model.defaultDist,
       chipIndex: -1,
     };
     this.applyCamera();
@@ -805,9 +809,10 @@ export struct TypewriterViewer {
     this.controller.dispose();
   }
 
-  /** D2/N6：像素比上限 2.0。renderWidth 以 vp 计，实际像素 = vp × density。 */
+  /** P3/N6：像素比上限 3.0（原 2.0 在手机 density=3 上偏软；按效果优先上调，
+   *  渲染尺寸仍只有 hero 区大小，P3 实测帧率不受影响）。 */
   private updateRenderSize(): void {
-    const scale: number = this.density > 2.0 ? 2.0 : this.density;
+    const scale: number = this.density > 3.0 ? 3.0 : this.density;
     const d: number = this.density > 0 ? this.density : 1;
     this.renderW = this.contentWidth * scale / d;
     this.renderH = this.heroHeight * scale / d;
@@ -848,7 +853,7 @@ export struct TypewriterViewer {
         this.onClearPick();
       },
     };
-    this.controller.load(MODEL_RES[this.machineKind], cb);
+    this.controller.load(this.machineKind, MODEL_RES[this.machineKind], cb);
   }
 
   private onTouchStart(): void {

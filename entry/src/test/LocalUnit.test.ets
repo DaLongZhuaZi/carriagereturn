@@ -3,13 +3,14 @@ import { DocModel, emptyDoc } from '../main/ets/model/DocModelCore';
 import { DocData, MachineKind, RibbonKind } from '../main/ets/model/DocModel';
 import { photoFileName, randomHex4 } from '../main/ets/model/PhotoNaming';
 import {
-  VIEWER_PARTS,
+  VIEWER_PARTS, VIEWER_MODELS, modelForKind, modelKinds, presetDist, partMetricAt,
   presetCount, presetAt, presetLabelKey,
   partCount, partByNode, partIndexOfNode,
   defaultRig, rigApplyPreset, rigOrbit, rigPitch, rigZoom, rigReset,
-  DEFAULT_DIST, DEFAULT_ELEV, DEFAULT_YAW, MIN_DIST, MAX_DIST, MAX_ELEV,
+  DEFAULT_ELEV, DEFAULT_YAW, MAX_ELEV, ZOOM_SENSITIVITY,
   explodeAmount, partExplodeOffset, nodeExplodeOffset,
-  partFocus, HIGHLIGHT_RADIUS_FACTOR, HIGHLIGHT_PULSE_SCALE, HIGHLIGHT_PULSE_MS,
+  partFocus, HIGHLIGHT_RADIUS_FACTOR, HIGHLIGHT_MIN_MODEL_FACTOR,
+  HIGHLIGHT_PULSE_SCALE, HIGHLIGHT_PULSE_MS,
   defaultInteraction, interactionSetExplode, interactionSelectPart,
   interactionClearPick, interactionReset,
 } from '../main/ets/model/ViewerCore';
@@ -623,61 +624,131 @@ export default function localUnitTest() {
     });
 
     it('default_rig_has_no_chip_selected', 0, () => {
-      const s = defaultRig();
+      const m = modelForKind('1920s-upright');
+      const s = defaultRig(m);
       expect(s.chipIndex).assertEqual(-1);
       expect(s.yaw).assertEqual(DEFAULT_YAW);
       expect(s.elev).assertEqual(DEFAULT_ELEV);
-      expect(s.dist).assertEqual(DEFAULT_DIST);
+      expect(s.dist).assertEqual(m.defaultDist);
     });
 
     it('apply_preset_selects_chip_and_sets_camera', 0, () => {
-      const s = rigApplyPreset(defaultRig(), 2);
+      const m = modelForKind('1920s-upright');
+      const s = rigApplyPreset(defaultRig(m), m, 2);
       expect(s.chipIndex).assertEqual(2);
       const p2 = presetAt(2);
       expect(p2 !== null).assertTrue();
       if (p2 !== null) {
         expect(s.yaw).assertEqual(p2.yaw);
-        expect(s.dist).assertEqual(p2.dist);
+        expect(s.dist).assertEqual(presetDist(m, 2));
       }
     });
 
     it('apply_preset_invalid_index_is_noop', 0, () => {
-      const before = rigApplyPreset(defaultRig(), 1);
-      const after = rigApplyPreset(before, 99);
+      const m = modelForKind('1920s-upright');
+      const before = rigApplyPreset(defaultRig(m), m, 1);
+      const after = rigApplyPreset(before, m, 99);
       expect(after.chipIndex).assertEqual(1);
     });
 
     it('manual_orbit_clears_chip_and_rotates', 0, () => {
-      const selected = rigApplyPreset(defaultRig(), 0);
+      const m = modelForKind('1920s-upright');
+      const selected = rigApplyPreset(defaultRig(m), m, 0);
       const s = rigOrbit(selected, 10);
       expect(s.chipIndex).assertEqual(-1);
       expect(Math.abs(s.yaw - (selected.yaw + 0.1)) < 1e-9).assertTrue();
     });
 
     it('manual_pitch_clears_chip_and_clamps', 0, () => {
-      const selected = rigApplyPreset(defaultRig(), 0);
+      const m = modelForKind('1920s-upright');
+      const selected = rigApplyPreset(defaultRig(m), m, 0);
       expect(rigPitch(selected, 5).chipIndex).assertEqual(-1);
-      expect(rigPitch(defaultRig(), -100000).elev).assertEqual(MAX_ELEV);
-      expect(rigPitch(defaultRig(), 100000).elev).assertEqual(-MAX_ELEV);
+      expect(rigPitch(defaultRig(m), -100000).elev).assertEqual(MAX_ELEV);
+      expect(rigPitch(defaultRig(m), 100000).elev).assertEqual(-MAX_ELEV);
     });
 
     it('manual_zoom_clears_chip_and_clamps', 0, () => {
-      const selected = rigApplyPreset(defaultRig(), 0);
-      expect(rigZoom(selected, 2).chipIndex).assertEqual(-1);
-      expect(rigZoom(defaultRig(), 100).dist).assertEqual(MIN_DIST);
-      expect(rigZoom(defaultRig(), 0.01).dist).assertEqual(MAX_DIST);
-      expect(rigZoom(defaultRig(), 0).dist).assertEqual(DEFAULT_DIST);
+      const m = modelForKind('1920s-upright');
+      const selected = rigApplyPreset(defaultRig(m), m, 0);
+      expect(rigZoom(selected, m, 2).chipIndex).assertEqual(-1);
+      expect(rigZoom(defaultRig(m), m, 100).dist).assertEqual(m.minDist);
+      expect(rigZoom(defaultRig(m), m, 0.01).dist).assertEqual(m.maxDist);
+      expect(rigZoom(defaultRig(m), m, 0).dist).assertEqual(m.defaultDist);
+    });
+
+    it('zoom_damping_reduces_distance_change', 0, () => {
+      // P3：捏合灵敏度偏高，dist 按 ratio^ZOOM_SENSITIVITY 变化（阻尼 < 1）。
+      const m = modelForKind('1920s-upright');
+      const damped = rigZoom(defaultRig(m), m, 1.1).dist;
+      expect(damped < m.defaultDist).assertTrue();
+      expect(damped > m.defaultDist / 1.1).assertTrue();
+      expect(ZOOM_SENSITIVITY > 0 && ZOOM_SENSITIVITY < 1).assertTrue();
     });
 
     it('reset_clears_chip_and_restores_default_view', 0, () => {
-      let s = rigApplyPreset(defaultRig(), 4);
+      const m = modelForKind('1920s-upright');
+      let s = rigApplyPreset(defaultRig(m), m, 4);
       s = rigOrbit(s, 30);
-      s = rigZoom(s, 1.5);
-      const r = rigReset(s);
+      s = rigZoom(s, m, 1.5);
+      const r = rigReset(m);
       expect(r.chipIndex).assertEqual(-1);
       expect(r.yaw).assertEqual(DEFAULT_YAW);
       expect(r.elev).assertEqual(DEFAULT_ELEV);
-      expect(r.dist).assertEqual(DEFAULT_DIST);
+      expect(r.dist).assertEqual(m.defaultDist);
+    });
+
+    // ---- P3：逐台取景表查表 ----
+
+    it('five_kinds_have_complete_camera_tables', 0, () => {
+      expect(modelKinds().length).assertEqual(5);
+      const kinds: string[] = ['1920s-upright', '1930s-portable', '1950s-streamlined',
+        '1960s-electric', '2020s-modern'];
+      for (let k = 0; k < kinds.length; k++) {
+        const m = modelForKind(kinds[k]);
+        expect(m.kind).assertEqual(kinds[k]);
+        expect(m.presetDists.length).assertEqual(6);
+        expect(m.parts.length).assertEqual(6);
+        expect(m.defaultDist > 0).assertTrue();
+        // P3 遗留：MIN_DIST 0.32 过近，逐台最近距离一律大于 0.32。
+        expect(m.minDist > 0.32).assertTrue();
+        expect(m.minDist < m.defaultDist).assertTrue();
+        expect(m.maxDist > m.defaultDist).assertTrue();
+        for (let i = 0; i < m.presetDists.length; i++) {
+          expect(m.presetDists[i] > 0).assertTrue();
+          expect(m.presetDists[i] >= m.minDist).assertTrue();
+          expect(m.presetDists[i] <= m.maxDist).assertTrue();
+        }
+        for (let i = 0; i < m.parts.length; i++) {
+          expect(m.parts[i].radius > 0).assertTrue();
+        }
+      }
+    });
+
+    it('preset_distance_lookup_is_per_kind', 0, () => {
+      const a = modelForKind('1920s-upright');
+      const b = modelForKind('1930s-portable');
+      expect(presetDist(a, 0)).assertEqual(a.presetDists[0]);
+      expect(presetDist(b, 0)).assertEqual(b.presetDists[0]);
+      expect(presetDist(a, 0) !== presetDist(b, 0)).assertTrue();
+      expect(presetDist(a, -1)).assertEqual(a.defaultDist);
+      expect(presetDist(a, 6)).assertEqual(a.defaultDist);
+    });
+
+    it('keyboard_preset_is_closest_on_every_kind', 0, () => {
+      const kinds: string[] = ['1920s-upright', '1930s-portable', '1950s-streamlined',
+        '1960s-electric', '2020s-modern'];
+      for (let k = 0; k < kinds.length; k++) {
+        const m = modelForKind(kinds[k]);
+        for (let i = 0; i < 5; i++) {
+          expect(presetDist(m, 5) < presetDist(m, i)).assertTrue();
+        }
+      }
+    });
+
+    it('unknown_kind_falls_back_to_1920s', 0, () => {
+      const m = modelForKind('1999s-nope');
+      expect(m.kind).assertEqual('1920s-upright');
+      expect(m === VIEWER_MODELS['1920s-upright']).assertTrue();
     });
 
     // ---- P2：爆炸位移表查表 ----
@@ -736,21 +807,47 @@ export default function localUnitTest() {
 
     // ---- P2：点选高亮框住 ----
 
-    it('part_focus_uses_center_and_radius', 0, () => {
-      const f = partFocus(2, 0);
+    it('part_focus_uses_per_kind_center_and_radius', 0, () => {
+      const m = modelForKind('1920s-upright');
+      const f = partFocus(m, 2, 0);
       expect(f !== null).assertTrue();
       if (f !== null) {
-        expect(f.targetX).assertEqual(0);
-        expect(f.targetY).assertEqual(0.1541);
-        expect(f.targetZ).assertEqual(-0.0238);
-        expect(Math.abs(f.dist - 0.0785 * HIGHLIGHT_RADIUS_FACTOR) < 1e-9).assertTrue();
+        const pm = partMetricAt(m, 2);
+        expect(pm !== null).assertTrue();
+        if (pm !== null) {
+          expect(f.targetX).assertEqual(pm.centerX);
+          expect(f.targetY).assertEqual(pm.centerY);
+          expect(f.targetZ).assertEqual(pm.centerZ);
+          // P3：小部件距离＝max(自身半径×3.4, 整机半径×1.5, 最近距离)，不再贴进部件内部。
+          let want: number = pm.radius * HIGHLIGHT_RADIUS_FACTOR;
+          const floor: number = m.radius * HIGHLIGHT_MIN_MODEL_FACTOR;
+          if (want < floor) { want = floor; }
+          if (want < m.minDist) { want = m.minDist; }
+          expect(Math.abs(f.dist - want) < 1e-9).assertTrue();
+          expect(f.dist > pm.radius * 1.5).assertTrue();
+          // P3：内部零件固定抬高俯角，避免前方键盘/纸张遮挡。
+          expect(f.yaw).assertEqual(0);
+          expect(Math.abs(f.elev - 44 * Math.PI / 180) < 1e-9).assertTrue();
+          expect(f.elev > DEFAULT_ELEV).assertTrue();
+        }
       }
-      expect(partFocus(-1, 0) === null).assertTrue();
-      expect(partFocus(6, 0) === null).assertTrue();
+      expect(partFocus(m, -1, 0) === null).assertTrue();
+      expect(partFocus(m, 6, 0) === null).assertTrue();
+    });
+
+    it('part_focus_differs_by_kind', 0, () => {
+      const a = partFocus(modelForKind('1920s-upright'), 3, 0);
+      const b = partFocus(modelForKind('1930s-portable'), 3, 0);
+      expect(a !== null && b !== null).assertTrue();
+      if (a !== null && b !== null) {
+        expect(a.targetY !== b.targetY).assertTrue();
+        expect(a.dist !== b.dist).assertTrue();
+      }
     });
 
     it('part_focus_tracks_explosion_offset', 0, () => {
-      const f = partFocus(5, 1);
+      const m = modelForKind('1920s-upright');
+      const f = partFocus(m, 5, 1);
       expect(f !== null).assertTrue();
       if (f !== null) {
         expect(Math.abs(f.targetY - (0.2769 + 0.11)) < 1e-9).assertTrue();
@@ -804,16 +901,17 @@ export default function localUnitTest() {
 
     it('reset_clears_view_explode_and_highlight_together', 0, () => {
       // 复位＝视角（rigReset）＋爆炸＋高亮（interactionReset）三路全清。
-      let rig = rigApplyPreset(defaultRig(), 3);
+      const m = modelForKind('1920s-upright');
+      let rig = rigApplyPreset(defaultRig(m), m, 3);
       rig = rigOrbit(rig, 25);
       let inter = interactionSetExplode(defaultInteraction(), 80);
       inter = interactionSelectPart(inter, 2);
-      const rigAfter = rigReset(rig);
+      const rigAfter = rigReset(m);
       const interAfter = interactionReset(inter);
       expect(rigAfter.chipIndex).assertEqual(-1);
       expect(rigAfter.yaw).assertEqual(DEFAULT_YAW);
       expect(rigAfter.elev).assertEqual(DEFAULT_ELEV);
-      expect(rigAfter.dist).assertEqual(DEFAULT_DIST);
+      expect(rigAfter.dist).assertEqual(m.defaultDist);
       expect(interAfter.explodePercent).assertEqual(0);
       expect(interAfter.selectedPart).assertEqual(-1);
     });
