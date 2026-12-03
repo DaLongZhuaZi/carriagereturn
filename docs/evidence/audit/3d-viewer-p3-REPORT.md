@@ -205,5 +205,8 @@
 
 ## 9. 推送
 
-- 分支 `3d-viewer-p3`，完工后 `git push origin 3d-viewer-p3`；远端 HEAD 以 `gh api` 核对（回执见提交记录）。
+- 分支 `3d-viewer-p3`，`git push origin 3d-viewer-p3` 成功（远端新分支）。
+- `gh api repos/DaLongZhuaZi/carriagereturn/branches/3d-viewer-p3 --jq '.commit.sha'`
+  = `af112f58194311ac745693bca2b8b266d9a939ae`，与本地代码提交 HEAD 一致。
+- 本回执提交为文档变更，提交后再次 push，远端 HEAD 以同一命令复核（见交付消息）。
 - **未合 main**，等 Kit 复核后由 Kit 合 main。
