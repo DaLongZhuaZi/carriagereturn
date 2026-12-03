@@ -246,13 +246,14 @@ export class ViewerController {
       this.camera = cam;
 
       loaded.environment.backgroundType = EnvironmentBackgroundType.BACKGROUND_NONE;
-      loaded.environment.indirectDiffuseFactor = { x: 0.46, y: 0.44, z: 0.40, w: 1.0 };
-      loaded.environment.indirectSpecularFactor = { x: 0.30, y: 0.29, z: 0.27, w: 1.0 };
+      loaded.environment.indirectDiffuseFactor = { x: 0.68, y: 0.65, z: 0.59, w: 1.0 };
+      loaded.environment.indirectSpecularFactor = { x: 0.32, y: 0.31, z: 0.29, w: 1.0 };
 
-      // 暖光三灯（P0 实测参数；P3 按双机实拍把补光 1.2→1.45，暗面不死黑）。
+      // 暖光四灯（P0 三灯 + P3 左后补光；左侧/背面预设下暗机身不死黑）。
       await this.createLight(rf, 'DetailKey', 0.45, 2.15, 1.25, 1.0, 0.957, 0.886, 3.0);
-      await this.createLight(rf, 'DetailFill', -1.15, 1.05, 0.85, 0.91, 0.93, 0.97, 1.45);
+      await this.createLight(rf, 'DetailFill', -1.15, 1.05, 0.85, 0.96, 0.94, 0.90, 2.6);
       await this.createLight(rf, 'DetailRim', 0.15, 1.35, -1.50, 1.0, 0.95, 0.87, 1.8);
+      await this.createLight(rf, 'DetailLeft', -1.50, 1.00, -1.20, 1.0, 0.95, 0.90, 2.2);
 
       this.captureParts(root);
 
