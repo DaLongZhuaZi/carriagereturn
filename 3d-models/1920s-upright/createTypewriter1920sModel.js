@@ -120,6 +120,66 @@ function applyObservedFinishes(THREE, root, year) {
     textures.set(kind, texture);
     return texture;
   }
+  function wrinkleEnamelMaps() {
+    const size = 512;
+    const gridSize = 79;
+    const grid = new Float32Array(gridSize * gridSize);
+    let seed = 192405;
+    for (let i = 0; i < grid.length; i++) {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      grid[i] = (seed >>> 9) / 8388607;
+    }
+    function sample(u, v) {
+      const x = u * gridSize;
+      const y = v * gridSize;
+      const ix = Math.floor(x), iy = Math.floor(y);
+      const weight = t => t * t * (3 - 2 * t);
+      const dx = weight(x - ix), dy = weight(y - iy);
+      const lightAt = (cx, cy) => grid[((cy + gridSize) % gridSize) * gridSize + (cx + gridSize) % gridSize];
+      const lower = THREE.MathUtils.lerp(lightAt(ix, iy), lightAt(ix + 1, iy), dx);
+      const upper = THREE.MathUtils.lerp(lightAt(ix, iy + 1), lightAt(ix + 1, iy + 1), dx);
+      return THREE.MathUtils.lerp(lower, upper, dy);
+    }
+    const relief = new Float32Array(size * size);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const u = x / size, v = y / size;
+        const grain = sample(u, v);
+        const ridge = 1 - Math.abs(grain * 2 - 1);
+        relief[y * size + x] = .81 * ridge ** 2.45 + .19 * sample(v, u);
+      }
+    }
+    const normal = new Uint8Array(size * size * 4);
+    const packed = new Uint8Array(size * size * 4);
+    const at = (x, y) => relief[((y + size) % size) * size + (x + size) % size];
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const gx = .55 * (at(x - 1, y) - at(x + 1, y));
+        const gy = .55 * (at(x, y - 1) - at(x, y + 1));
+        const length = Math.hypot(gx, gy, 1);
+        const i = (y * size + x) * 4;
+        normal[i] = band(127.5 + 127.5 * gx / length);
+        normal[i + 1] = band(127.5 + 127.5 * gy / length);
+        normal[i + 2] = band(127.5 + 127.5 / length);
+        normal[i + 3] = 255;
+        packed[i] = packed[i + 2] = packed[i + 3] = 255;
+        packed[i + 1] = band(118 - 30 * at(x, y));
+      }
+    }
+    function texture(bytes, name) {
+      const result = new THREE.DataTexture(bytes, size, size);
+      result.name = name;
+      result.wrapS = result.wrapT = THREE.RepeatWrapping;
+      result.magFilter = THREE.LinearFilter;
+      result.minFilter = THREE.LinearMipmapLinearFilter;
+      result.generateMipmaps = true;
+      result.needsUpdate = true;
+      return result;
+    }
+    return { normal: texture(normal, 'Cast frame • wrinkle lacquer relief'),
+      packed: texture(packed, 'Cast frame • wrinkle lacquer roughness') };
+  }
+  const wrinkle = year === 1920 ? wrinkleEnamelMaps() : null;
   root.traverse(mesh => {
     if (!mesh.isMesh || Array.isArray(mesh.material)) return;
     const original = mesh.material;
@@ -136,7 +196,7 @@ function applyObservedFinishes(THREE, root, year) {
     else if (/chrome|burnished/.test(name)) finish = 'polished';
     else if (/satin.*steel|end plate/.test(name)) finish = 'satin';
     else if (/lacquer|upper enamel|molded skirt|enamel|apron|fascia/.test(name) ||
-      declared === 'paint' || declared === 'coat') finish = isDeck ? 'deck' : 'case';
+      declared === 'paint' || declared === 'coat') finish = isDeck || declared === 'coat' ? 'deck' : 'case';
     if (!finish) return;
     // The 1920s scale retains the functional graduation decal.
     const key = original.uuid + '/' + finish;
@@ -150,11 +210,18 @@ function applyObservedFinishes(THREE, root, year) {
       // Nickel or steel under an intact coat is optically dielectric.
       material.metalness = 0;
       material.roughness = enclosureRoughness[finish === 'deck' ? 1 : 0];
+      if (finish === 'case' && declared === 'paint' && wrinkle) {
+        material.roughness = 1;
+        material.normalMap = wrinkle.normal;
+        // Exported glTF uses its derivative-tangent Y convention.
+        material.normalScale.set(.28, -.28);
+        material.roughnessMap = material.metalnessMap = wrinkle.packed;
+      }
     } else if (finish === 'polished') {
       material.metalness = .97;
-      material.roughness = year === 1920 ? .205 : year === 2020 ? .161 : .153;
+      material.roughness = year === 1920 ? .218 : year === 2020 ? .161 : .153;
     } else if (finish === 'satin') {
-      material.metalness = .82;
+      material.metalness = .87;
       material.roughness = .30;
     } else if (finish === 'paper') {
       material.map = original.map ?? makeMap('paper');
@@ -733,6 +800,14 @@ export function createTypewriter1920sModel(THREE, options = {}) {
     keys.forEach((row, r) => row.forEach((label, c) => {
       const x = 128 * c + 64;
       const y = 128 * r + 65;
+      // The smooth resin insert has a faint optical tint at its rim.
+      const resin = ctx.createRadialGradient(x - 7, y - 10, 10, x, y, 64);
+      resin.addColorStop(0, '#f6eedc');
+      resin.addColorStop(.70, '#efe5cf');
+      resin.addColorStop(1, '#ddccab');
+      ctx.fillStyle = resin;
+      ctx.fillRect(c * 128, r * 128, 128, 128);
+      ctx.fillStyle = '#252220';
       const words = label.split(' ');
       if (words.length === 1) {
         ctx.font = '61px Arial';
@@ -745,6 +820,7 @@ export function createTypewriter1920sModel(THREE, options = {}) {
     }));
   });
   const keyFaceMaterial = ivoryMat.clone();
+  keyFaceMaterial.roughness = .235;
   keyFaceMaterial.name = 'Ivory key inserts with historic legends';
   keyFaceMaterial.color.setHex(0xffffff);
   keyFaceMaterial.map = atlas;
