@@ -442,13 +442,13 @@ export function createTypewriter1920sModel(THREE, options = {}) {
   normalizeMetricUVs(plateGeo, 18.0);
   addMesh(body, 'body_brass_nameplate', plateGeo, brassMat, [0, 0.0145, 0.1775]);
   const plateInsert = new THREE.MeshStandardMaterial({
-    name: 'Engraved brass nameplate face', map: inkTexture(512, 104, (ctx, w, h) => {
+    name: 'Engraved brass nameplate face', map: inkTexture(512, 128, (ctx, w, h) => {
       ctx.fillStyle = '#ab854a'; ctx.fillRect(0, 0, w, h);
       ctx.strokeStyle = '#dbb16a'; ctx.lineWidth = 3; ctx.strokeRect(8, 8, w - 16, h - 16);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#342819'; ctx.font = 'bold 32px Georgia';
-      ctx.fillText('UNDERWOOD', w / 2, 40);
-      ctx.font = '18px Georgia'; ctx.fillText('STANDARD No. 5', w / 2, 73);
+      ctx.fillText('UNDERWOOD', w / 2, 49);
+      ctx.font = '18px Georgia'; ctx.fillText('STANDARD No. 5', w / 2, 90);
     }), metalness: .62, roughness: .33,
   });
   addMesh(body, 'body_nameplate_inscription', new THREE.PlaneGeometry(.043, .0087), plateInsert, [0, .0145, .18105]);
@@ -790,10 +790,10 @@ export function createTypewriter1920sModel(THREE, options = {}) {
     ['SHIFT KEY','Z','X','C','V','B','N','M',',','.','/','SHIFT KEY'],
   ];
   const keyCount = keys.reduce((sum, row) => sum + row.length, 0);
-  const columns = 12;
-  const atlas = inkTexture(1536, 512, (ctx) => {
+  const atlasWidth = 2048;
+  const atlas = inkTexture(atlasWidth, 512, (ctx) => {
     ctx.fillStyle = '#f1e8d3';
-    ctx.fillRect(0, 0, 1536, 512);
+    ctx.fillRect(0, 0, atlasWidth, 512);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#252220';
@@ -853,7 +853,7 @@ export function createTypewriter1920sModel(THREE, options = {}) {
         point.y += .00528;
         point.applyMatrix4(dummy.matrix);
         coordinates.push(point.x, point.y, point.z);
-        uv.push((c * 128 + 6 + discUv.getX(i) * 116) / (columns * 128),
+        uv.push((c * 128 + 6 + discUv.getX(i) * 116) / atlasWidth,
           1 - (r * 128 + 6 + (1 - discUv.getY(i)) * 116) / 512);
       }
       for (let i = 0; i < disc.index.count; i++) index.push(k * position.count + disc.index.getX(i));
